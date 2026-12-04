@@ -47,7 +47,7 @@ export const siteConfig = {
   // Utilisé pour le JSON-LD et les métadonnées SEO
   // (l'image Open Graph est générée dynamiquement, voir app/[locale]/opengraph-image.tsx)
   seo: {
-    siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://jimi-b2b.vercel.app",
+    siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://jimi-industrie.com",
     twitterHandle: "",
   },
 
