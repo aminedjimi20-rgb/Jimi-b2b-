@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Link } from "@/i18n/navigation";
 import { buildWhatsAppLink, siteConfig } from "@/config/site.config";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import type { Part, PartCondition } from "@/lib/types";
 import { Cog, MessageCircle, Phone, MapPin } from "lucide-react";
 
@@ -12,7 +13,19 @@ const conditionTone: Record<PartCondition, "success" | "accent" | "warning"> = {
   occasion: "warning",
 };
 
-export function PartCard({ part, layout = "grid" }: { part: Part; layout?: "grid" | "list" }) {
+/** Voir MachineCard.tsx pour le détail de ces deux constantes. */
+const CARD_IMAGE_WIDTH = 600;
+const EAGER_CARD_COUNT = 4;
+
+export function PartCard({
+  part,
+  index = 0,
+  layout = "grid",
+}: {
+  part: Part;
+  index?: number;
+  layout?: "grid" | "list";
+}) {
   const t = useTranslations();
   const waMessage = t("pieces.whatsappRequest", { name: part.name, reference: part.reference });
   const detailHref = `/pieces-industrielles/${part.category}/${part.slug}`;
@@ -28,7 +41,12 @@ export function PartCard({ part, layout = "grid" }: { part: Part; layout?: "grid
   const image =
     part.photos && part.photos.length > 0 ? (
       // eslint-disable-next-line @next/next/no-img-element -- photos live on a user-configured Cloudinary domain, unknown at build time
-      <img src={part.photos[0]} alt={part.name} className="h-full w-full object-cover" />
+      <img
+        src={optimizeCloudinaryUrl(part.photos[0], CARD_IMAGE_WIDTH)}
+        alt={part.name}
+        loading={index < EAGER_CARD_COUNT ? "eager" : "lazy"}
+        className="h-full w-full object-cover"
+      />
     ) : (
       <div className="flex h-full w-full items-center justify-center text-[var(--color-text-muted)]">
         <Cog size={40} strokeWidth={1.25} />

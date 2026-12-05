@@ -2,9 +2,20 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/Badge";
 import { MachineArt } from "@/components/MachineArt";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import type { MachineStatus } from "@/lib/types";
 import type { PublicMachine } from "@/lib/data";
 import { MapPin, Gauge, Calendar, Video } from "lucide-react";
+
+/** Cartes affichées en grille (jusqu'à 4 colonnes) — une largeur de livraison
+ *  Cloudinary de 600px couvre confortablement la vignette la plus grande
+ *  (y compris en 2x sur écran rétina) sans télécharger la photo en pleine
+ *  résolution d'origine. */
+const CARD_IMAGE_WIDTH = 600;
+/** Nombre de cartes en tête de liste considérées "au-dessus de la ligne de
+ *  flottaison" (1ère rangée + marge) — chargées immédiatement (eager) pour
+ *  ne jamais retarder un éventuel LCP ; le reste passe en lazy loading. */
+const EAGER_CARD_COUNT = 4;
 
 const statusTone: Record<MachineStatus, "success" | "danger" | "warning" | "accent"> = {
   published: "success",
@@ -28,10 +39,11 @@ export function MachineCard({
 
   const photo =
     machine.photos && machine.photos.length > 0 ? (
-      // eslint-disable-next-line @next/next/no-img-element -- photos live on a user-configured Firebase Storage domain, unknown at build time
+      // eslint-disable-next-line @next/next/no-img-element -- photos live on a user-configured Cloudinary domain, unknown at build time
       <img
-        src={machine.photos[0]}
+        src={optimizeCloudinaryUrl(machine.photos[0], CARD_IMAGE_WIDTH)}
         alt={`${machine.brand} ${machine.model}`}
+        loading={index < EAGER_CARD_COUNT ? "eager" : "lazy"}
         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
       />
     ) : (
