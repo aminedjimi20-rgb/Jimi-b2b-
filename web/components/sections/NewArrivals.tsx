@@ -35,8 +35,8 @@ export async function NewArrivals() {
               {t("partsLabel")}
             </h3>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {parts.map((part) => (
-                <PartCard key={part.id} part={part} />
+              {parts.map((part, i) => (
+                <PartCard key={part.id} part={part} index={i} />
               ))}
             </div>
           </div>

@@ -39,14 +39,14 @@ export function PartsGrid({ parts }: { parts: Part[] }) {
 
       {view === "grid" ? (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {parts.map((part) => (
-            <PartCard key={part.id} part={part} />
+          {parts.map((part, i) => (
+            <PartCard key={part.id} part={part} index={i} />
           ))}
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          {parts.map((part) => (
-            <PartCard key={part.id} part={part} layout="list" />
+          {parts.map((part, i) => (
+            <PartCard key={part.id} part={part} index={i} layout="list" />
           ))}
         </div>
       )}
