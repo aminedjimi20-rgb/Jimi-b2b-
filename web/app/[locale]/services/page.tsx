@@ -14,8 +14,8 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "services" });
   return {
-    title: t("pageTitle"),
-    description: t("pageSubtitle"),
+    title: t("seoTitle"),
+    description: t("seoDescription"),
     alternates: buildAlternates("/services", locale),
   };
 }

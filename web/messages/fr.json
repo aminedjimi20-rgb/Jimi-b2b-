@@ -886,6 +886,8 @@
   "services": {
     "pageTitle": "Nos services",
     "pageSubtitle": "Une expertise technique complète pour la rénovation, l'automatisation et la maintenance de vos machines d'injection.",
+    "seoTitle": "Services machine injection plastique Algérie",
+    "seoDescription": "JIMI Industrie propose la rénovation, l'automatisation et la maintenance de machines d'injection plastique en Algérie, du diagnostic à la remise en production.",
     "categories": {
       "renovation": {
         "title": "Rénovation de machines d'injection",
@@ -946,6 +948,8 @@
     "renovation": {
       "title": "Rénovation de machines d'injection plastique",
       "subtitle": "Retrofit électrique, PLC, HMI et remise en service complète de vos machines d'injection.",
+      "seoTitle": "Rénovation machine injection plastique Algérie",
+      "seoDescription": "Rénovation de machines d'injection plastique en Algérie : retrofit électrique, PLC, HMI et remise en service complète, sans remplacer l'hydraulique encore fonctionnel.",
       "intro": "Une machine d'injection ancienne, même en bon état mécanique, devient rapidement un frein à la production lorsque son système de commande est obsolète. La rénovation permet de moderniser l'armoire électrique, le contrôle et la sécurité de la machine, sans remplacer l'ensemble hydraulique et mécanique encore fonctionnel.",
       "whatWeDo": "Ce que comprend une rénovation",
       "items": [
@@ -960,6 +964,8 @@
     "automation": {
       "title": "Automatisation industrielle",
       "subtitle": "Programmation PLC, HMI, variateurs et intégration de systèmes de contrôle modernes.",
+      "seoTitle": "Automatisation industrielle Algérie | PLC, HMI, variateurs",
+      "seoDescription": "Automatisation industrielle en Algérie : programmation PLC, interfaces HMI, variateurs de fréquence et systèmes servo pour machines d'injection et lignes de production.",
       "intro": "L'automatisation industrielle améliore la précision, la répétabilité et la sécurité de vos équipements de production. Elle s'applique aussi bien aux machines d'injection qu'à d'autres équipements industriels nécessitant un contrôle automatisé.",
       "whatWeDo": "Domaines d'intervention",
       "items": [
@@ -974,6 +980,8 @@
     "maintenance": {
       "title": "Maintenance & dépannage de machines d'injection",
       "subtitle": "Diagnostic rapide et intervention ciblée pour limiter les arrêts de production.",
+      "seoTitle": "Maintenance et réparation machine injection plastique",
+      "seoDescription": "Maintenance et réparation de machines d'injection plastique en Algérie : diagnostic de panne, régulation hydraulique, cycle d'injection et intervention rapide sur site.",
       "intro": "Un arrêt de production non planifié a un coût direct sur votre activité. Notre approche du dépannage privilégie un diagnostic précis avant toute intervention, afin d'identifier la cause réelle de la panne plutôt que de remplacer des pièces au hasard.",
       "whatWeDo": "Domaines d'intervention",
       "items": [

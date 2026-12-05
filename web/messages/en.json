@@ -886,6 +886,8 @@
   "services": {
     "pageTitle": "Our services",
     "pageSubtitle": "Complete technical expertise for the renovation, automation and maintenance of your injection machines.",
+    "seoTitle": "Plastic Injection Machine Services Algeria",
+    "seoDescription": "JIMI Industrie offers renovation, automation and maintenance of plastic injection machines in Algeria, from diagnosis to production restart.",
     "categories": {
       "renovation": {
         "title": "Injection machine renovation",
@@ -946,6 +948,8 @@
     "renovation": {
       "title": "Plastic injection machine renovation",
       "subtitle": "Electrical retrofit, PLC, HMI and full commissioning of your injection machines.",
+      "seoTitle": "Plastic Injection Machine Renovation Algeria",
+      "seoDescription": "Plastic injection machine renovation in Algeria: electrical retrofit, PLC, HMI and full commissioning, without replacing the still-functional hydraulics.",
       "intro": "An older injection machine, even in good mechanical condition, quickly becomes a production bottleneck once its control system is obsolete. Renovation modernizes the electrical cabinet, control and safety of the machine, without replacing the still-functional hydraulic and mechanical assembly.",
       "whatWeDo": "What a renovation includes",
       "items": [
@@ -960,6 +964,8 @@
     "automation": {
       "title": "Industrial automation",
       "subtitle": "PLC programming, HMI, drives and integration of modern control systems.",
+      "seoTitle": "Industrial Automation Algeria | PLC, HMI, Drives",
+      "seoDescription": "Industrial automation in Algeria: PLC programming, HMI interfaces, frequency drives and servo systems for injection machines and production lines.",
       "intro": "Industrial automation improves the precision, repeatability and safety of your production equipment. It applies to injection machines as well as other industrial equipment requiring automated control.",
       "whatWeDo": "Areas of intervention",
       "items": [
@@ -974,6 +980,8 @@
     "maintenance": {
       "title": "Injection machine maintenance & troubleshooting",
       "subtitle": "Fast diagnostics and targeted intervention to limit production downtime.",
+      "seoTitle": "Plastic Injection Machine Maintenance & Repair",
+      "seoDescription": "Maintenance and repair of plastic injection machines in Algeria: fault diagnosis, hydraulic regulation, injection cycle issues and fast on-site intervention.",
       "intro": "Unplanned production downtime has a direct cost on your business. Our troubleshooting approach favors precise diagnostics before any intervention, to identify the actual cause of the failure rather than replacing parts at random.",
       "whatWeDo": "Areas of intervention",
       "items": [
