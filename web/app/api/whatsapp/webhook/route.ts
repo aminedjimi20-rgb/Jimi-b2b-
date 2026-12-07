@@ -4,20 +4,28 @@ import {
   isWhatsAppWebhookConfigured,
   getWhatsAppVerifyToken,
   getWhatsAppAppSecret,
+  sendWhatsAppTextMessage,
 } from "@/lib/whatsapp";
-import { getOrCreateConversationByPhone, appendMessage } from "@/lib/conversationsStore";
+import { getOrCreateConversationByPhone, appendMessage, saveConversation } from "@/lib/conversationsStore";
+import { runAgentTurn, shouldAiRespond } from "@/lib/ai/agent";
 import { notifyAdminIfNeeded } from "@/lib/adminAlerts";
 
 /**
  * Webhook WhatsApp Business Platform (Meta Cloud API).
  *
- * La réponse automatique par IA a été retirée : ce endpoint n'enregistre
- * plus que les messages entrants (visibles dans l'admin) et alerte l'admin —
- * il ne répond jamais au client à la place d'un humain. Volontairement
- * INERTE tant que WHATSAPP_APP_SECRET / WHATSAPP_VERIFY_TOKEN / etc. ne sont
- * pas configurés (voir web/.env.example) : GET renvoie 503 à la vérification
- * Meta, POST renvoie 503 sans traiter le message.
+ * La réponse automatique par IA est restaurée ici, mais uniquement pour le
+ * numéro connecté à la Cloud API aujourd'hui (le numéro de test Meta) — le
+ * numéro professionnel public reste en usage manuel dans l'app WhatsApp
+ * Business classique, hors de ce code. Volontairement INERTE tant que
+ * WHATSAPP_APP_SECRET / WHATSAPP_VERIFY_TOKEN / WHATSAPP_PHONE_NUMBER_ID /
+ * WHATSAPP_ACCESS_TOKEN ne sont pas configurés (voir web/.env.example) : GET
+ * renvoie 503 à la vérification Meta, POST renvoie 503 sans traiter le
+ * message.
  */
+
+// L'appel à Claude (avec réflexion adaptative) peut dépasser la limite par
+// défaut (10s) des fonctions serverless Vercel — on l'étend explicitement.
+export const maxDuration = 60;
 
 // ---- GET : handshake de vérification Meta -----------------------------
 
@@ -97,20 +105,28 @@ export async function POST(request: NextRequest) {
         if (!text) continue;
 
         try {
-          // La réponse automatique par IA est désactivée : ce numéro est
-          // repassé en usage manuel (app WhatsApp Business classique). On se
-          // contente d'enregistrer le message entrant, pour qu'il reste
-          // visible dans l'admin, et d'alerter l'admin — jamais de réponse
-          // auto envoyée au client.
           const conversation = await getOrCreateConversationByPhone(from, contactName);
           const isNewConversation = conversation.messages.length === 0;
           const previousStatus = conversation.status;
           const previousScore = conversation.score;
 
-          const updated = await appendMessage(conversation.id, { role: "user", content: text });
-          if (updated) {
-            await notifyAdminIfNeeded({ conversation: updated, isNewConversation, previousStatus, previousScore });
+          if (!shouldAiRespond(conversation)) {
+            // Un admin a la main ou la conversation est fermée : on
+            // enregistre le message entrant sans faire répondre l'IA.
+            const updated = await appendMessage(conversation.id, { role: "user", content: text });
+            if (updated) {
+              await notifyAdminIfNeeded({ conversation: updated, isNewConversation, previousStatus, previousScore });
+            }
+            continue;
           }
+
+          const { reply, conversation: updated } = await runAgentTurn({
+            conversation,
+            userMessage: text,
+          });
+          await saveConversation(updated);
+          await sendWhatsAppTextMessage(from, reply);
+          await notifyAdminIfNeeded({ conversation: updated, isNewConversation, previousStatus, previousScore });
         } catch (error) {
           // On ne fait jamais échouer la requête webhook (Meta désactive un
           // webhook qui échoue trop souvent) : on journalise et on continue.
