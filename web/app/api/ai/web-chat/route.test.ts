@@ -80,6 +80,50 @@ describe("POST /api/ai/web-chat", () => {
     expect(notifyAdminIfNeeded).toHaveBeenCalledTimes(1);
   });
 
+  it("ne renvoie jamais les champs internes (qualification/summary/score/category/customerPhone) au navigateur", async () => {
+    const fresh = makeConversation();
+    createWebConversation.mockResolvedValue(fresh);
+    const updated = makeConversation({
+      messages: [{ id: "m1", role: "user", content: "Bonjour", createdAt: "x" }],
+      qualification: { machineType: "presse à injection" },
+      summary: "Résumé interne réservé à l'équipe JIMI.",
+      score: "HOT",
+      category: "buy_machine",
+      customerPhone: "213600000000",
+      customerName: "Karim",
+    });
+    runAgentTurn.mockResolvedValue({ reply: "...", conversation: updated });
+
+    const res = await POST(postRequest({ message: "Bonjour" }));
+    const json = await res.json();
+
+    expect(Object.keys(json.conversation).sort()).toEqual(["id", "messages", "status"]);
+    expect(JSON.stringify(json)).not.toContain("HOT");
+    expect(JSON.stringify(json)).not.toContain("Résumé interne");
+    expect(JSON.stringify(json)).not.toContain("213600000000");
+  });
+
+  it("filtre les imageUrls : seules les URLs Cloudinary (res.cloudinary.com) sont transmises à l'IA", async () => {
+    const fresh = makeConversation();
+    createWebConversation.mockResolvedValue(fresh);
+    runAgentTurn.mockResolvedValue({ reply: "...", conversation: fresh });
+
+    await POST(
+      postRequest({
+        message: "Voici une photo",
+        imageUrls: [
+          "https://res.cloudinary.com/demo/image/upload/photo.jpg",
+          "https://evil.example.com/steal.jpg",
+          "not-a-url",
+        ],
+      })
+    );
+
+    expect(runAgentTurn).toHaveBeenCalledWith(
+      expect.objectContaining({ imageUrls: ["https://res.cloudinary.com/demo/image/upload/photo.jpg"] })
+    );
+  });
+
   it("reprend une conversation existante par conversationId plutôt que d'en créer une nouvelle", async () => {
     const existing = makeConversation({ id: "web-conv-2", messages: [{ id: "m0", role: "user", content: "hey", createdAt: "x" }] });
     getConversationById.mockResolvedValue(existing);
@@ -153,6 +197,19 @@ describe("GET /api/ai/web-chat", () => {
 
     expect(res.status).toBe(200);
     expect(json.conversation.id).toBe("web-conv-4");
+  });
+
+  it("ne renvoie jamais les champs internes via GET non plus", async () => {
+    getConversationById.mockResolvedValue(
+      makeConversation({ id: "web-conv-5", score: "HOT", summary: "interne", customerPhone: "213600000001" })
+    );
+
+    const res = await GET(
+      new NextRequest("https://www.jimi-industrie.com/api/ai/web-chat?conversationId=web-conv-5")
+    );
+    const json = await res.json();
+
+    expect(Object.keys(json.conversation).sort()).toEqual(["id", "messages", "status"]);
   });
 
   it("retourne 404 pour une conversation d'un autre canal (ne doit jamais exposer un fil WhatsApp)", async () => {

@@ -35,17 +35,32 @@ export const QualificationSchema = z.object({
   quoteRequested: z.boolean(),
 });
 
+// Pas de .describe() ici, pour la même raison que QualificationSchema
+// ci-dessus (limite de complexité du schéma envoyé à l'API) — le sens de
+// chaque champ ("kind"/"slug"/"category" recopiés tels quels depuis la
+// base de connaissances) est expliqué dans le prompt système.
+const MatchedProductSchema = z.object({
+  kind: z.enum(["machine", "part"]),
+  slug: z.string(),
+  category: z.string(),
+});
+
 export const AgentTurnSchema = z.object({
   reply: z
     .string()
     .describe(
-      "Le message à envoyer au client : dans sa langue, ton commercial WhatsApp naturel et chaleureux (jamais robotique), une seule question à la fois, jamais de prix/délai/référence inventés."
+      "Le message à envoyer au client : dans sa langue, ton commercial WhatsApp naturel et chaleureux (jamais robotique), une seule question à la fois, jamais de prix/délai/référence/lien/photo inventés ou mentionnés toi-même (le système les ajoute automatiquement à partir de 'matchedProducts')."
     ),
   language: z.enum(DETECTED_LANGUAGES).describe("Langue détectée du dernier message du client."),
   category: z
     .enum(LEAD_CATEGORIES)
     .describe("Catégorie de besoin détectée à partir de toute la conversation ; 'other' si pas encore clair."),
   qualification: QualificationSchema,
+  matchedProducts: z
+    .array(MatchedProductSchema)
+    .describe(
+      "Machines/pièces de la base de connaissances identifiées comme répondant à la demande (texte ou photo) — UNIQUEMENT des éléments listés avec leur 'slug' exact dans la base de connaissances, jamais une supposition. Tableau vide si aucune correspondance claire."
+    ),
   humanHandoffRequested: z
     .boolean()
     .describe(

@@ -1,6 +1,6 @@
-import { getPublicMachines, getPublicParts } from "@/lib/data";
+import { getPublicMachines, getPublicParts, type PublicMachine } from "@/lib/data";
 import { getBusinessInfo } from "@/lib/businessInfoStore";
-import type { PartCategory } from "@/lib/types";
+import type { Part, PartCategory } from "@/lib/types";
 
 // Caps how many catalogue items are serialized into the prompt — keeps
 // token cost bounded even if the catalogue grows large. The AI is told the
@@ -21,17 +21,35 @@ const PART_CATEGORY_LABELS: Record<PartCategory, string> = {
   autre: "Autres pièces",
 };
 
-function formatPrice(price: number | null, priceOnRequest: boolean): string {
+export function formatPrice(price: number | null, priceOnRequest: boolean): string {
   if (priceOnRequest || price == null) return "prix sur demande";
   return `${price.toLocaleString("fr-FR")} DA`;
 }
 
+export interface KnowledgeBase {
+  /** Texte injecté dans le prompt système. */
+  text: string;
+  /** EXACTEMENT les machines (status "published") listées dans `text`, avec
+   *  le même plafond (MAX_MACHINES) — sert de référentiel pour vérifier,
+   *  après coup, que les "matchedProducts" renvoyés par l'IA correspondent
+   *  à des machines réellement présentes au même instant (voir
+   *  lib/ai/agent.ts), jamais une simple confiance dans le prompt. */
+  machines: PublicMachine[];
+  /** Idem pour les pièces (toutes catégories confondues, même plafond par
+   *  catégorie que dans `text`). */
+  parts: Part[];
+}
+
 /** Construit un résumé texte compact du catalogue + des informations
- *  commerciales, destiné à être injecté dans le prompt système de l'IA.
- *  C'est la SEULE source d'information factuelle autorisée pour l'IA — elle
- *  ne doit jamais répondre à partir d'autre chose que ce texte. */
-export async function buildKnowledgeBaseText(): Promise<string> {
-  const [machines, parts, businessInfo] = await Promise.all([
+ *  commerciales, destiné à être injecté dans le prompt système de l'IA,
+ *  ainsi que les listes machines/pièces exactement utilisées pour ce
+ *  texte. C'est la SEULE source d'information factuelle autorisée pour
+ *  l'IA — elle ne doit jamais répondre à partir d'autre chose que ce
+ *  texte, et chaque "correspondance catalogue" qu'elle identifie est
+ *  revérifiée par le code contre ces mêmes listes (jamais une simple
+ *  confiance dans la sortie du modèle). */
+export async function buildKnowledgeBase(): Promise<KnowledgeBase> {
+  const [allMachines, allParts, businessInfo] = await Promise.all([
     getPublicMachines(),
     getPublicParts(),
     getBusinessInfo(),
@@ -40,14 +58,14 @@ export async function buildKnowledgeBaseText(): Promise<string> {
   const sections: string[] = [];
 
   // --- Machines ---
-  const availableMachines = machines.filter((m) => m.status === "published").slice(0, MAX_MACHINES);
+  const availableMachines = allMachines.filter((m) => m.status === "published").slice(0, MAX_MACHINES);
   if (availableMachines.length > 0) {
     sections.push(
       "MACHINES DISPONIBLES (catalogue actuel — liste possiblement partielle) :\n" +
         availableMachines
           .map(
             (m) =>
-              `- ${m.brand} ${m.model}, ${m.tonnage}T, année ${m.year}, entraînement ${m.drive}, wilaya ${m.wilaya}, ${formatPrice(m.price, m.priceOnRequest)}`
+              `- ${m.brand} ${m.model}, ${m.tonnage}T, année ${m.year}, entraînement ${m.drive}, wilaya ${m.wilaya}, ${formatPrice(m.price, m.priceOnRequest)} [slug: ${m.slug}]`
           )
           .join("\n")
     );
@@ -57,9 +75,11 @@ export async function buildKnowledgeBaseText(): Promise<string> {
 
   // --- Parts / Moules by category ---
   const categories = Object.keys(PART_CATEGORY_LABELS) as PartCategory[];
+  const availableParts: Part[] = [];
   for (const category of categories) {
-    const items = parts.filter((p) => p.category === category).slice(0, MAX_PARTS_PER_CATEGORY);
+    const items = allParts.filter((p) => p.category === category).slice(0, MAX_PARTS_PER_CATEGORY);
     if (items.length === 0) continue;
+    availableParts.push(...items);
     sections.push(
       `${PART_CATEGORY_LABELS[category].toUpperCase()} DISPONIBLES :\n` +
         items
@@ -71,7 +91,7 @@ export async function buildKnowledgeBaseText(): Promise<string> {
               p.wilaya && `wilaya ${p.wilaya}`,
               formatPrice(p.price, p.priceOnRequest),
             ].filter(Boolean);
-            return `- ${p.name} (réf. ${p.reference}), ${details.join(", ")}`;
+            return `- ${p.name} (réf. ${p.reference}), ${details.join(", ")} [slug: ${p.slug}, catégorie: ${category}]`;
           })
           .join("\n")
     );
@@ -100,9 +120,10 @@ export async function buildKnowledgeBaseText(): Promise<string> {
     sections.push("NOTES COMMERCIALES INTERNES :\n" + businessInfo.notes.trim());
   }
 
-  if (sections.length === 0) {
-    return "Aucune information n'est actuellement disponible dans la base de connaissances.";
-  }
+  const text =
+    sections.length === 0
+      ? "Aucune information n'est actuellement disponible dans la base de connaissances."
+      : sections.join("\n\n");
 
-  return sections.join("\n\n");
+  return { text, machines: availableMachines, parts: availableParts };
 }

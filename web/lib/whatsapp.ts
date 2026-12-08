@@ -67,3 +67,44 @@ export async function sendWhatsAppTextMessage(to: string, body: string): Promise
     throw new Error(`Échec de l'envoi WhatsApp (${res.status}) : ${errorBody}`);
   }
 }
+
+// Les images WhatsApp sont déjà plafonnées à 5 Mo par Meta côté envoi — cette
+// limite est une seconde protection côté serveur, pas une valeur à ajuster
+// pour autoriser des fichiers plus gros.
+const MAX_MEDIA_BYTES = 10 * 1024 * 1024;
+
+/** Télécharge un média reçu sur WhatsApp (ex. `message.image.id` du
+ *  webhook) via le Graph API : l'URL de livraison de Meta exige le même
+ *  jeton d'accès et expire rapidement, donc jamais exploitable telle
+ *  quelle par un tiers (comme l'API Anthropic pour la vision) — d'où ce
+ *  téléchargement en deux temps (métadonnées puis fichier). */
+export async function downloadWhatsAppMedia(mediaId: string): Promise<{ buffer: Buffer; mimeType: string }> {
+  const { accessToken } = getConfig();
+  if (!accessToken) {
+    throw new Error("WhatsApp Cloud API non configurée (WHATSAPP_ACCESS_TOKEN manquant).");
+  }
+
+  const metaRes = await fetch(`https://graph.facebook.com/${GRAPH_API_VERSION}/${mediaId}`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!metaRes.ok) {
+    throw new Error(`Échec de récupération des métadonnées média WhatsApp (${metaRes.status}).`);
+  }
+  const meta = (await metaRes.json()) as { url?: string; mime_type?: string; file_size?: number };
+  if (!meta.url) {
+    throw new Error("URL média WhatsApp introuvable dans la réponse Graph API.");
+  }
+  if (typeof meta.file_size === "number" && meta.file_size > MAX_MEDIA_BYTES) {
+    throw new Error(`Média WhatsApp trop volumineux (${meta.file_size} octets).`);
+  }
+
+  const fileRes = await fetch(meta.url, { headers: { Authorization: `Bearer ${accessToken}` } });
+  if (!fileRes.ok) {
+    throw new Error(`Échec du téléchargement du média WhatsApp (${fileRes.status}).`);
+  }
+  const arrayBuffer = await fileRes.arrayBuffer();
+  if (arrayBuffer.byteLength > MAX_MEDIA_BYTES) {
+    throw new Error(`Média WhatsApp trop volumineux (${arrayBuffer.byteLength} octets).`);
+  }
+  return { buffer: Buffer.from(arrayBuffer), mimeType: meta.mime_type || "image/jpeg" };
+}

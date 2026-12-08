@@ -5,7 +5,9 @@ import {
   getWhatsAppVerifyToken,
   getWhatsAppAppSecret,
   sendWhatsAppTextMessage,
+  downloadWhatsAppMedia,
 } from "@/lib/whatsapp";
+import { uploadBufferToCloudinary } from "@/lib/cloudinaryServerUpload";
 import { getOrCreateConversationByPhone, appendMessage, saveConversation } from "@/lib/conversationsStore";
 import { runAgentTurn, shouldAiRespond } from "@/lib/ai/agent";
 import { notifyAdminIfNeeded } from "@/lib/adminAlerts";
@@ -95,13 +97,28 @@ export async function POST(request: NextRequest) {
         const from = message.from;
         if (!from) continue;
 
-        // Les photos WhatsApp (message.image.id) nécessitent un
-        // téléchargement authentifié via le Graph API puis un ré-upload
-        // vers Cloudinary pour obtenir une URL publique exploitable par
-        // l'IA (vision) — pipeline à brancher ici une fois Meta configuré.
-        // En attendant, on note l'intention sans URL.
         const isPhoto = message.type === "image";
-        const text = message.text?.body ?? (isPhoto ? message.image?.caption || "[Photo envoyée]" : "");
+        let text = message.text?.body ?? "";
+        let imageUrls: string[] | undefined;
+
+        if (isPhoto) {
+          // Relaie la photo vers Cloudinary pour obtenir une URL publique
+          // exploitable par la vision Claude (l'URL de livraison Meta exige
+          // un jeton et expire — jamais directement utilisable par un
+          // tiers). Un échec (média introuvable, Cloudinary indisponible,
+          // fichier trop gros...) ne bloque jamais la conversation : on
+          // retombe sur un texte générique, et le prompt système explique
+          // à l'IA comment réagir dans ce cas (lib/ai/agent.ts).
+          if (message.image?.id) {
+            try {
+              const { buffer, mimeType } = await downloadWhatsAppMedia(message.image.id);
+              imageUrls = [await uploadBufferToCloudinary(buffer, mimeType, "chat/whatsapp")];
+            } catch (error) {
+              console.error("Échec du relais d'une image WhatsApp vers Cloudinary :", error);
+            }
+          }
+          text = message.image?.caption?.trim() || "[Photo envoyée]";
+        }
         if (!text) continue;
 
         try {
@@ -114,7 +131,11 @@ export async function POST(request: NextRequest) {
           if (!shouldAiRespond(conversation)) {
             // Un admin a la main ou la conversation est fermée : on
             // enregistre le message entrant sans faire répondre l'IA.
-            const updated = await appendMessage(conversation.id, { role: "user", content: text });
+            const updated = await appendMessage(conversation.id, {
+              role: "user",
+              content: text,
+              ...(imageUrls && imageUrls.length > 0 ? { mediaUrls: imageUrls } : {}),
+            });
             if (updated) {
               await notifyAdminIfNeeded({
                 conversation: updated,
@@ -130,6 +151,7 @@ export async function POST(request: NextRequest) {
           const { reply, conversation: updated } = await runAgentTurn({
             conversation,
             userMessage: text,
+            imageUrls,
           });
           await saveConversation(updated);
           await sendWhatsAppTextMessage(from, reply);

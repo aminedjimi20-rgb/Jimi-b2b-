@@ -1262,6 +1262,11 @@
     "errorMessage": "Sorry, I'm having a technical issue. You can try again, or contact us directly on WhatsApp.",
     "whatsappFallback": "Contact on WhatsApp",
     "humanRequired": "A member of our team will take over this conversation.",
-    "closed": "This conversation is closed. Start a new one if you need anything else."
+    "closed": "This conversation is closed. Start a new one if you need anything else.",
+    "attachLabel": "Attach a photo",
+    "removeImage": "Remove photo",
+    "uploadingImage": "Uploading photo…",
+    "errorImageUpload": "Couldn't send this photo. Try again, or describe what you need in text.",
+    "errorImageUnsupported": "Unsupported image format or size (JPG, PNG or WEBP, 8 MB max)."
   }
 }

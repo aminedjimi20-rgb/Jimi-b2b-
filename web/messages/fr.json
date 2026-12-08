@@ -1262,6 +1262,11 @@
     "errorMessage": "Désolé, je rencontre un souci technique. Vous pouvez réessayer, ou nous contacter directement sur WhatsApp.",
     "whatsappFallback": "Contacter sur WhatsApp",
     "humanRequired": "Un membre de notre équipe va prendre le relais sur cette conversation.",
-    "closed": "Cette conversation est terminée. Démarrez une nouvelle discussion si besoin."
+    "closed": "Cette conversation est terminée. Démarrez une nouvelle discussion si besoin.",
+    "attachLabel": "Joindre une photo",
+    "removeImage": "Retirer la photo",
+    "uploadingImage": "Envoi de la photo…",
+    "errorImageUpload": "Impossible d'envoyer cette photo. Réessayez, ou décrivez votre besoin par texte.",
+    "errorImageUnsupported": "Format ou taille d'image non supporté (JPG, PNG ou WEBP, 8 Mo maximum)."
   }
 }

@@ -1,16 +1,19 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { Conversation } from "@/lib/types";
 import type { AgentTurnOutput } from "@/lib/ai/schema";
+import type { KnowledgeBase } from "@/lib/ai/knowledgeBase";
 
 const { saveConversation } = vi.hoisted(() => ({
   saveConversation: vi.fn<(conversation: Conversation) => Promise<void>>(),
 }));
 vi.mock("@/lib/conversationsStore", () => ({ saveConversation }));
 
-const { buildKnowledgeBaseText } = vi.hoisted(() => ({
-  buildKnowledgeBaseText: vi.fn(async () => "base de connaissances de test"),
+const { buildKnowledgeBase, formatPrice } = vi.hoisted(() => ({
+  buildKnowledgeBase: vi.fn<() => Promise<KnowledgeBase>>(),
+  formatPrice: (price: number | null, priceOnRequest: boolean) =>
+    priceOnRequest || price == null ? "prix sur demande" : `${price.toLocaleString("fr-FR")} DA`,
 }));
-vi.mock("@/lib/ai/knowledgeBase", () => ({ buildKnowledgeBaseText }));
+vi.mock("@/lib/ai/knowledgeBase", () => ({ buildKnowledgeBase, formatPrice }));
 
 const { generateTurn } = vi.hoisted(() => ({
   generateTurn: vi.fn(),
@@ -65,13 +68,15 @@ const successOutput: AgentTurnOutput = {
     photosReceived: false,
     quoteRequested: false,
   },
+  matchedProducts: [],
   humanHandoffRequested: false,
   summary: "Le client cherche une machine d'injection.",
 };
 
 beforeEach(() => {
   saveConversation.mockClear();
-  buildKnowledgeBaseText.mockClear();
+  buildKnowledgeBase.mockClear();
+  buildKnowledgeBase.mockResolvedValue({ text: "base de connaissances de test", machines: [], parts: [] });
   generateTurn.mockReset();
 });
 
@@ -155,26 +160,99 @@ describe("runAgentTurn", () => {
     expect(updated.qualification.machineType).toBe("presse à injection");
   });
 
-  it("par défaut (pas de channel fourni, WhatsApp/testeur admin), le prompt système ne contient pas les liens du widget web", async () => {
+  it("par défaut (pas de channel fourni, WhatsApp/testeur admin), les liens de navigation sont des URLs absolues", async () => {
     generateTurn.mockResolvedValue(successOutput);
     const conversation = makeConversation();
 
     await runAgentTurn({ conversation, userMessage: "Bonjour" });
 
     const { systemPrompt } = generateTurn.mock.calls[0][0] as { systemPrompt: string };
-    expect(systemPrompt).not.toContain("WIDGET DE CHAT DU SITE WEB");
     expect(systemPrompt).toContain("assistant commercial WhatsApp");
+    expect(systemPrompt).toContain("https://www.jimi-industrie.com/recherche");
+    expect(systemPrompt).not.toContain("[/recherche](/recherche)");
   });
 
-  it("avec channel: \"web\", le prompt système ajoute les liens de navigation du site sans changer le reste", async () => {
+  it("avec channel: \"web\", les liens de navigation sont en markdown relatif, sans changer le reste du prompt", async () => {
     generateTurn.mockResolvedValue(successOutput);
     const conversation = makeConversation();
 
     await runAgentTurn({ conversation, userMessage: "Bonjour", channel: "web" });
 
     const { systemPrompt } = generateTurn.mock.calls[0][0] as { systemPrompt: string };
-    expect(systemPrompt).toContain("WIDGET DE CHAT DU SITE WEB");
-    expect(systemPrompt).toContain("/recherche");
     expect(systemPrompt).toContain("assistant commercial du site web");
+    expect(systemPrompt).toContain("[/recherche](/recherche)");
+    expect(systemPrompt).not.toContain("https://www.jimi-industrie.com/recherche");
+  });
+
+  describe("matchedProducts -> bloc produit réel (vision / catalogue)", () => {
+    const machine = {
+      id: "m1",
+      slug: "haitian-ma1200-2019",
+      brand: "Haitian",
+      model: "MA1200",
+      year: 2019,
+      tonnage: 120,
+      drive: "hydraulique",
+      category: "injection",
+      condition: "occasion",
+      status: "published",
+      featured: false,
+      wilaya: "Alger",
+      price: 2500000,
+      priceOnRequest: false,
+      photos: ["https://res.cloudinary.com/demo/image/upload/machine.jpg"],
+      specs: {},
+      description: "",
+      worksPerformed: [],
+      defects: [],
+      accessories: [],
+      isDemo: false,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any;
+
+    it("ajoute le vrai prix/photo/lien quand l'IA cite un slug réellement présent au catalogue", async () => {
+      buildKnowledgeBase.mockResolvedValueOnce({ text: "kb", machines: [machine], parts: [] });
+      generateTurn.mockResolvedValue({
+        ...successOutput,
+        matchedProducts: [{ kind: "machine", slug: "haitian-ma1200-2019", category: "" }],
+      });
+      const conversation = makeConversation();
+
+      const { reply } = await runAgentTurn({ conversation, userMessage: "Voici une photo", channel: "web" });
+
+      // toLocaleString("fr-FR") sépare les milliers par une espace fine
+      // insécable (U+202F), pas une espace normale — on la reconstruit au
+      // lieu de la recopier à la main pour éviter un faux négatif.
+      expect(reply).toContain(`${(2500000).toLocaleString("fr-FR")} DA`);
+      expect(reply).toContain("https://res.cloudinary.com/demo/image/upload/machine.jpg");
+      expect(reply).toContain("[Voir la fiche](/machines/haitian-ma1200-2019)");
+    });
+
+    it("ignore silencieusement un slug halluciné (absent du catalogue revérifié)", async () => {
+      buildKnowledgeBase.mockResolvedValueOnce({ text: "kb", machines: [machine], parts: [] });
+      generateTurn.mockResolvedValue({
+        ...successOutput,
+        matchedProducts: [{ kind: "machine", slug: "slug-invente-par-le-modele", category: "" }],
+      });
+      const conversation = makeConversation();
+
+      const { reply } = await runAgentTurn({ conversation, userMessage: "Voici une photo", channel: "web" });
+
+      expect(reply).toBe(successOutput.reply);
+      expect(reply).not.toContain("DA");
+    });
+
+    it("utilise une URL absolue pour le lien de fiche sur WhatsApp", async () => {
+      buildKnowledgeBase.mockResolvedValueOnce({ text: "kb", machines: [machine], parts: [] });
+      generateTurn.mockResolvedValue({
+        ...successOutput,
+        matchedProducts: [{ kind: "machine", slug: "haitian-ma1200-2019", category: "" }],
+      });
+      const conversation = makeConversation();
+
+      const { reply } = await runAgentTurn({ conversation, userMessage: "Voici une photo" });
+
+      expect(reply).toContain("https://www.jimi-industrie.com/machines/haitian-ma1200-2019");
+    });
   });
 });

@@ -1,8 +1,10 @@
 import type { Conversation, ConversationMessage, QualificationData } from "@/lib/types";
-import { buildKnowledgeBaseText } from "@/lib/ai/knowledgeBase";
+import { buildKnowledgeBase, formatPrice, type KnowledgeBase } from "@/lib/ai/knowledgeBase";
 import { getAiProvider } from "@/lib/ai/provider";
+import type { AgentTurnOutput } from "@/lib/ai/schema";
 import { computeLeadScore } from "@/lib/leadScoring";
 import { saveConversation } from "@/lib/conversationsStore";
+import { siteConfig } from "@/config/site.config";
 
 const CATEGORY_LABELS = [
   "buy_machine — achat ou recherche d'une machine spécifique",
@@ -23,19 +25,38 @@ const CATEGORY_LABELS = [
   "other — autre demande, ou catégorie pas encore claire",
 ].join("\n");
 
-const WEB_WIDGET_GUIDANCE = `
+// Routes réelles du site (vérifiées dans app/[locale]/, communes aux 3
+// langues FR/AR/EN — next-intl préfixe automatiquement /ar et /en, jamais
+// FR qui reste à la racine). Jamais inventées : toute page citée ici existe
+// réellement dans le projet au moment de l'écriture de ce prompt.
+const SITE_PAGES: { path: string; label: string }[] = [
+  { path: "/recherche", label: "Rechercher une machine ou une pièce (recherche rapide)" },
+  { path: "/machines", label: "Voir toutes les machines publiées" },
+  { path: "/pieces-industrielles", label: "Voir toutes les pièces industrielles" },
+  { path: "/pieces-industrielles/moules", label: "Voir les moules disponibles" },
+  { path: "/recherches", label: "Voir les annonces de recherche publiées par d'autres clients" },
+  { path: "/vendre-machine", label: "Publier une annonce pour vendre une machine" },
+  { path: "/acheter-machine", label: "Être recontacté comme acheteur / décrire précisément un besoin d'achat" },
+  { path: "/contact", label: "Demander un devis ou poser une question précise à l'équipe" },
+];
 
-CANAL : WIDGET DE CHAT DU SITE WEB (pas WhatsApp)
-Tu discutes ici avec un visiteur du site jimi-industrie.com, pas sur WhatsApp. En plus de
-répondre et qualifier normalement, oriente le visiteur vers la bonne page du site quand c'est
-utile, en donnant le lien en markdown simple, style "[texte](/chemin)" (chemin relatif, sans
-domaine) :
-- Rechercher une machine ou une pièce dans le catalogue : [/recherche](/recherche)
-- Publier une annonce pour vendre une machine : [/vendre-machine](/vendre-machine)
-- Être recontacté comme acheteur / décrire précisément un besoin d'achat : [/acheter-machine](/acheter-machine)
-- Demander un devis ou poser une question précise à l'équipe : [/contact](/contact)
+/** Instructions de navigation interne, dans le format adapté au canal :
+ *  liens markdown relatifs pour le widget web (rendus cliquables par
+ *  components/JimiAiWidget.tsx), URLs absolues en clair pour WhatsApp (que
+ *  l'application WhatsApp rend cliquables elle-même, sans markdown). */
+function buildNavGuidance(channel: "whatsapp" | "web"): string {
+  const toLink = (path: string) => (channel === "web" ? `[${path}](${path})` : `${siteConfig.seo.siteUrl}${path}`);
+  const list = SITE_PAGES.map((p) => `- ${p.label} : ${toLink(p.path)}`).join("\n");
+  return `
+
+GUIDER VERS LE SITE
+Quand le client demande comment consulter les machines, pièces, moules ou annonces, ou comment
+faire une démarche précise, donne-lui le lien direct vers la bonne page plutôt qu'une réponse
+vague ("va sur notre site") — ${channel === "web" ? "en markdown simple, style \"[texte](/chemin)\"" : "sous forme d'URL complète, cliquable telle quelle sur WhatsApp"} :
+${list}
 Ne donne un lien que quand il correspond réellement à ce que le client vient de dire — jamais
 tous les liens à la suite, jamais en dehors d'une réponse courte et naturelle.`;
+}
 
 function buildSystemPrompt(knowledgeBase: string, channel: "whatsapp" | "web"): string {
   return `Tu es l'assistant commercial ${channel === "web" ? "du site web" : "WhatsApp"} de JIMI Industrie, une
@@ -79,6 +100,32 @@ Encourage l'envoi d'une photo quand cela peut aider à identifier une pièce, un
 panne, un composant ou un moule (ex. "Si tu peux, envoie-moi une photo 📸 et je vais essayer de
 l'identifier."). Ne le demande que quand c'est pertinent, pas systématiquement.
 
+ANALYSE D'IMAGE (VISION)
+Quand une photo est réellement jointe au message du client, regarde-la et essaie d'identifier :
+le type d'équipement (machine d'injection, moule, variateur, carte électronique, pièce
+mécanique/hydraulique/électrique...), la marque et le modèle si visibles (plaque signalétique,
+étiquette, sérigraphie), et tout repère utile (état apparent, référence visible). Dis en une
+phrase ce que tu identifies, avec le niveau de certitude réel ("il semble s'agir de...", jamais
+affirmatif si tu n'es pas sûr) — si l'image est trop floue ou ne permet pas d'identifier grand
+chose, dis-le simplement et demande une photo plus nette ou sous un autre angle (plaque
+signalétique en gros plan, par exemple).
+
+Si le message du client est littéralement "[Photo envoyée]" sans qu'aucune image ne t'ait été
+réellement transmise dans ce tour, la photo n'a techniquement pas pu être relayée : dis-le
+simplement et demande de la renvoyer, ou de décrire le produit en quelques mots — n'invente
+jamais une analyse d'image que tu n'as pas reçue.
+
+CORRESPONDANCE AVEC LE CATALOGUE RÉEL ("matchedProducts")
+Ne décide JAMAIS seul qu'un produit du catalogue correspond à la demande : renseigne
+"matchedProducts" UNIQUEMENT si tu reconnais, dans la BASE DE CONNAISSANCES ci-dessous (texte ou
+photo), une machine ou une pièce dont la description correspond clairement — en recopiant
+EXACTEMENT le "slug" affiché entre crochets à la fin de sa ligne (et sa "catégorie" pour une
+pièce), jamais un slug deviné, approché ou inventé. Le prix, la photo et le lien de fiche de
+chaque élément de "matchedProducts" sont ajoutés AUTOMATIQUEMENT par le système après ta réponse
+— ne mentionne donc JAMAIS toi-même un prix, une référence, un lien ou une photo dans "reply" ;
+contente-toi de ta phrase d'identification/qualification. Si aucune correspondance claire,
+laisse "matchedProducts" vide et dis simplement qu'il faut vérifier avec l'équipe JIMI.
+
 RÈGLE ABSOLUE — NE JAMAIS INVENTER
 Tu ne dois JAMAIS inventer un prix, une disponibilité, un délai, une référence, une
 caractéristique technique ou toute information sur un produit. Utilise UNIQUEMENT les
@@ -97,7 +144,57 @@ Renseigne "summary" à chaque tour : un résumé court (1 à 3 phrases) de la co
 besoin du client, à usage interne pour l'équipe JIMI (pas visible par le client).
 
 BASE DE CONNAISSANCES (seule source d'information factuelle autorisée) :
-${knowledgeBase}${channel === "web" ? WEB_WIDGET_GUIDANCE : ""}`;
+${knowledgeBase}${buildNavGuidance(channel)}`;
+}
+
+function machineLink(slug: string, channel: "whatsapp" | "web"): string {
+  const path = `/machines/${slug}`;
+  return channel === "web" ? `[Voir la fiche](${path})` : `${siteConfig.seo.siteUrl}${path}`;
+}
+
+function partLink(category: string, slug: string, channel: "whatsapp" | "web"): string {
+  const path = `/pieces-industrielles/${category}/${slug}`;
+  return channel === "web" ? `[Voir la fiche](${path})` : `${siteConfig.seo.siteUrl}${path}`;
+}
+
+/** Construit, à partir des SEULES vraies données Firestore (jamais de ce
+ *  que l'IA a pu écrire), le bloc "produit(s)" à ajouter après la réponse
+ *  texte de l'IA : prix, photo et lien de fiche réels. Un "matchedProduct"
+ *  dont le slug ne correspond à AUCUNE machine/pièce réellement présente
+ *  dans `kb` (catalogue revérifié à l'instant précis de ce tour) est
+ *  silencieusement ignoré — filet de sécurité contre une éventuelle
+ *  hallucination du modèle, en plus des instructions du prompt système. */
+function buildProductBlock(
+  matched: AgentTurnOutput["matchedProducts"],
+  kb: KnowledgeBase,
+  channel: "whatsapp" | "web"
+): string {
+  const blocks: string[] = [];
+
+  for (const item of matched) {
+    if (item.kind === "machine") {
+      const machine = kb.machines.find((m) => m.slug === item.slug);
+      if (!machine) continue;
+      const lines = [
+        `📦 ${machine.brand} ${machine.model} — ${machine.tonnage}T, ${machine.year} — ${formatPrice(machine.price, machine.priceOnRequest)}`,
+      ];
+      if (machine.photos?.[0]) lines.push(machine.photos[0]);
+      lines.push(machineLink(machine.slug, channel));
+      blocks.push(lines.join("\n"));
+    } else {
+      const part = kb.parts.find((p) => p.slug === item.slug && p.category === item.category);
+      if (!part) continue;
+      const brandModel = [part.brand, part.model].filter(Boolean).join(" ");
+      const lines = [
+        `🔧 ${part.name}${brandModel ? ` (${brandModel})` : ""} — ${formatPrice(part.price, part.priceOnRequest)}`,
+      ];
+      if (part.photos[0]) lines.push(part.photos[0]);
+      lines.push(partLink(part.category, part.slug, channel));
+      blocks.push(lines.join("\n"));
+    }
+  }
+
+  return blocks.join("\n\n");
 }
 
 function toHistoryTurns(
@@ -176,8 +273,8 @@ export async function runAgentTurn(params: {
   };
   await saveConversation(conversationWithUserTurn);
 
-  const knowledgeBase = await buildKnowledgeBaseText();
-  const systemPrompt = buildSystemPrompt(knowledgeBase, channel);
+  const kb = await buildKnowledgeBase();
+  const systemPrompt = buildSystemPrompt(kb.text, channel);
 
   const provider = getAiProvider();
   const output = await provider.generateTurn({
@@ -185,10 +282,16 @@ export async function runAgentTurn(params: {
     history: toHistoryTurns(conversationWithUserTurn.messages),
   });
 
+  // Le prix/la photo/le lien de chaque produit identifié viennent
+  // exclusivement de `kb` (catalogue revérifié à l'instant présent),
+  // jamais de ce que le modèle a pu écrire — voir buildProductBlock.
+  const productBlock = buildProductBlock(output.matchedProducts, kb, channel);
+  const finalReply = productBlock ? `${output.reply}\n\n${productBlock}` : output.reply;
+
   const assistantTurn: ConversationMessage = {
     id: crypto.randomUUID(),
     role: "assistant",
-    content: output.reply,
+    content: finalReply,
     createdAt: new Date().toISOString(),
   };
 
@@ -208,5 +311,5 @@ export async function runAgentTurn(params: {
     updatedAt: new Date().toISOString(),
   };
 
-  return { reply: output.reply, conversation: updatedConversation };
+  return { reply: finalReply, conversation: updatedConversation };
 }
