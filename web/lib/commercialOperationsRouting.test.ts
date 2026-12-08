@@ -70,6 +70,31 @@ describe("createFromOperation", () => {
     expect(created?.sourceConversationId).toBe("conv-1");
   });
 
+  // Régression : le champ "tonnage" de l'opération est vide par défaut tant
+  // que l'admin ne l'a pas renseigné lui-même — la création doit alors
+  // retomber sur requestedTonnage/detectedTonnageFromPhoto, qui sont du
+  // texte libre (ex. "160T"), jamais un nombre pur.
+  it("sell_machine sans le champ 'tonnage' rempli : retombe sur requestedTonnage même au format texte (\"160T\")", async () => {
+    const op = makeOperation({
+      kind: "sell_machine",
+      fields: {
+        ...emptyOperationFields(),
+        brand: "Haitian",
+        model: "MA1200",
+        tonnage: "",
+        requestedTonnage: "160T",
+        location: "Alger",
+      },
+    });
+    const result = await createFromOperation(op);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    const machines = await getMachines();
+    const created = machines.find((m) => m.id === result.resultRef.id);
+    expect(created?.tonnage).toBe(160);
+  });
+
   // Scénario 3 : une demande de pièce (buy_part) est routée vers les
   // recherches publiées ("Recherché"), jamais vers les annonces de vente.
   it("buy_part : crée une recherche de pièce en brouillon, jamais publiée automatiquement", async () => {

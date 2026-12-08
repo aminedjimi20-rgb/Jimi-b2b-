@@ -97,12 +97,20 @@ function parsePrice(raw: string): { price: number | null; priceOnRequest: boolea
   return { price: null, priceOnRequest: true };
 }
 
+/** requestedTonnage/detectedTonnageFromPhoto sont du texte libre tel que
+ *  déclaré par le client ou lu sur une photo (ex. "160T", "160 tonnes") —
+ *  jamais un nombre pur, contrairement à ce que `Number()` seul suppose. */
+function parseTonnage(raw: string): number {
+  const digits = raw.replace(/[^\d.]/g, "");
+  return digits ? Number(digits) : NaN;
+}
+
 async function createSellMachine(op: CommercialOperation): Promise<ConfirmResult> {
   const errors: ConfirmValidationError[] = [];
   const { fields } = op;
   if (!fields.brand.trim()) errors.push({ field: "brand", message: "La marque est requise." });
   if (!fields.model.trim()) errors.push({ field: "model", message: "Le modèle est requis." });
-  const tonnage = Number(fields.tonnage || fields.requestedTonnage || fields.detectedTonnageFromPhoto);
+  const tonnage = parseTonnage(fields.tonnage || fields.requestedTonnage || fields.detectedTonnageFromPhoto);
   if (!Number.isFinite(tonnage) || tonnage <= 0) {
     errors.push({ field: "tonnage", message: "Le tonnage (nombre) est requis — vérifiez avec le client en cas de doute." });
   }
