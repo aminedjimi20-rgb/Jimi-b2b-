@@ -45,6 +45,7 @@ export type SellerListingInput = {
   videoUrl?: string | null;
   photos?: string[];
   sellerId: string;
+  sourceConversationId?: string | null;
 };
 
 const COLLECTION = "machines";
@@ -102,6 +103,7 @@ function buildMachine(id: string, slug: string, input: AdminMachineInput, now: s
     adminNote: null,
     submittedAt: now,
     reviewedAt: now,
+    sourceConversationId: null,
   };
 }
 
@@ -138,6 +140,7 @@ function buildSellerMachine(id: string, slug: string, input: SellerListingInput,
     adminNote: null,
     submittedAt: now,
     reviewedAt: null,
+    sourceConversationId: input.sourceConversationId ?? null,
   };
 }
 

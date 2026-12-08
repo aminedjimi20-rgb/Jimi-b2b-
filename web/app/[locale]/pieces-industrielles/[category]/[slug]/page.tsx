@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/Button";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { GenericBuyRequestForm } from "@/components/forms/BuyEquipmentForm";
+import { CallNowButton } from "@/components/CallNowButton";
 import { getPublicPartBySlug } from "@/lib/data";
 import { buildAlternates, absoluteUrl } from "@/lib/seo";
-import { buildWhatsAppLink, siteConfig } from "@/config/site.config";
+import { buildWhatsAppLink } from "@/config/site.config";
 import type { PartCategory, PartCondition } from "@/lib/types";
-import { MessageCircle, Phone, Cog } from "lucide-react";
+import { MessageCircle, Cog } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -209,14 +210,7 @@ export default async function PartDetailPage({
                   >
                     {t("pieces.requestPrice")}
                   </Button>
-                  <Button
-                    href={`tel:${siteConfig.contact.phoneHref}`}
-                    external
-                    variant="outline"
-                    icon={<Phone size={17} />}
-                  >
-                    {t("cta.callNow")}
-                  </Button>
+                  <CallNowButton />
                 </div>
 
                 <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-2)] p-6">

@@ -10,7 +10,9 @@ import type { PublicMachine } from "@/lib/data";
  *  probables pour la demande du client — l'IA garde la main pour choisir
  *  lesquelles sont réellement pertinentes (voir "matchedProducts"). */
 
-function normalize(value: string): string {
+/** Exportée pour être réutilisée par la détection de doublons
+ *  (lib/commercialOperationsRouting.ts) — même normalisation texte. */
+export function normalize(value: string): string {
   return value
     .toLowerCase()
     .normalize("NFD")

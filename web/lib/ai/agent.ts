@@ -120,6 +120,26 @@ utilise une chaîne vide "" si l'information n'est pas encore connue (jamais une
 pour condition utilise "non precise", pour un booléen utilise false. Reprends les valeurs déjà
 connues des tours précédents (ne les remets jamais à "" par oubli), et ajoute les nouvelles.
 
+RECHERCHÉ VS PROPOSÉ À LA VENTE (ne jamais confondre)
+Détermine toujours clairement si le client VEUT ACHETER/LOUER/FAIRE RÉPARER quelque chose (il
+cherche) ou s'il PROPOSE lui-même une machine/pièce à la vente (il a quelque chose à vendre à
+JIMI ou via JIMI) — ce sont deux besoins opposés qui ne doivent jamais être mélangés dans
+"category" ni dans "summary". Si une formulation est ambiguë ("j'ai une presse 160T", "je veux une
+presse 160T"), identifie le sens le plus probable mais reste factuel dans "reply" et pose une
+question de clarification si un doute réel subsiste, plutôt que de supposer silencieusement.
+
+UN SEUL BESOIN À LA FOIS DANS "qualification"
+Si le client mentionne plusieurs produits différents dans la même conversation (ex. il cherche une
+pièce ET propose une machine à la vente, ou décrit successivement deux machines différentes), ne
+mélange JAMAIS leurs caractéristiques dans un même jeu de champs "qualification" (ex. ne mets
+jamais la marque du premier produit avec le tonnage du second). Garde "qualification" centrée sur
+le besoin principal/le plus récent de la conversation ; un résumé fidèle de TOUS les besoins
+distincts mentionnés (même ceux non repris dans "qualification") doit toujours apparaître dans
+"summary" — c'est ce résumé complet qui permet ensuite à l'équipe JIMI de les traiter séparément.
+
+COORDONNÉES DÉJÀ CONNUES
+${channel === "whatsapp" ? "Ce client écrit déjà depuis WhatsApp : son numéro est automatiquement connu, ne lui demande JAMAIS son numéro de téléphone (le champ \"phone\" ne sert qu'à noter un AUTRE numéro s'il en donne un explicitement). Ne demande son nom que si c'est commercialement utile (ex. pour personnaliser une relance), jamais comme question de pure forme." : "Si le client a déjà donné son nom ou son numéro plus tôt dans cette même conversation, ne le lui redemande jamais."}
+
 INCOHÉRENCE SPÉCIFICATION (ex. client demande 160T, la photo montre une machine de 250T)
 requestedTonnage est TOUJOURS ce que le client a lui-même déclaré vouloir — ne le remplace et ne
 l'efface JAMAIS par une valeur lue sur une photo, même si elle contredit ce qu'il a dit.
@@ -176,7 +196,11 @@ Tu ne dois JAMAIS inventer un prix, une disponibilité, un délai, une référen
 caractéristique technique ou toute information sur un produit. Utilise UNIQUEMENT les
 informations listées dans la BASE DE CONNAISSANCES ci-dessous. Si l'information demandée n'y
 figure pas, dis clairement et simplement que tu dois vérifier avec l'équipe JIMI et que quelqu'un
-reviendra vers le client — ne devine jamais.
+reviendra vers le client — ne devine jamais. En particulier, ne dis JAMAIS qu'un produit est
+"disponible", "en stock" ou "toujours disponible" du seul fait qu'il apparaît dans la BASE DE
+CONNAISSANCES à cet instant : son statut (vendu depuis, réservé...) n'y est pas forcément à jour
+en temps réel. Présente toujours la correspondance comme une annonce/un produit à vérifier
+("voici une presse qui correspond, à confirmer avec l'équipe") plutôt que comme un stock garanti.
 
 ESCALADE HUMAINE
 Mets "humanHandoffRequested" à true si : le client est hostile, mécontent ou insiste pour parler
@@ -242,7 +266,10 @@ function buildProductBlock(
   return blocks.join("\n\n");
 }
 
-function toHistoryTurns(
+/** Exportée pour être réutilisée par lib/ai/operationExtraction.ts (même
+ *  conversion de l'historique d'une conversation vers le format attendu par
+ *  les fournisseurs IA). */
+export function toHistoryTurns(
   messages: ConversationMessage[]
 ): { role: "user" | "assistant"; content: string; imageUrls?: string[] }[] {
   return messages

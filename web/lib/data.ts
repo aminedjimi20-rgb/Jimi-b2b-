@@ -27,7 +27,10 @@ function isPublic(m: Machine): boolean {
  *  identity and every internal admin-only field are dropped here, at the
  *  data layer, so no client bundle, RSC payload, or public API response can
  *  ever carry them (frontend-only hiding would not be enough). */
-export type PublicMachine = Omit<Machine, "sellerId" | "adminNote" | "submittedAt" | "reviewedAt">;
+export type PublicMachine = Omit<
+  Machine,
+  "sellerId" | "adminNote" | "submittedAt" | "reviewedAt" | "sourceConversationId"
+>;
 
 // Deliberately an allow-list, not a deny-list: a new private field added to
 // Machine later stays excluded by default instead of silently leaking here.

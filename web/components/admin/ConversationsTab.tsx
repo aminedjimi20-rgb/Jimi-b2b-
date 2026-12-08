@@ -8,7 +8,41 @@ import type {
   LeadScoreLevel,
   QualificationData,
 } from "@/lib/types";
-import { Bot, User, Flame, MessageCircle, PhoneOutgoing, Pause, Play, CheckCircle2 } from "lucide-react";
+import type { CommercialOperation, ConversionStatus } from "@/lib/commercialOperations";
+import { CommercialOperationCard } from "@/components/admin/CommercialOperationCard";
+import {
+  Bot,
+  User,
+  Flame,
+  MessageCircle,
+  PhoneOutgoing,
+  Pause,
+  Play,
+  CheckCircle2,
+  Sparkles,
+  Loader2,
+} from "lucide-react";
+
+/** Conversation enrichie côté API (GET /api/admin/conversations) de
+ *  l'indicateur de conversion — jamais stocké sur la Conversation elle-même,
+ *  voir lib/commercialOperations.ts computeConversionStatus(). */
+type ConversationWithStatus = Conversation & { conversionStatus?: ConversionStatus };
+
+const CONVERSION_STATUS_LABELS: Record<ConversionStatus, string> = {
+  not_processed: "Non traitée",
+  extracted: "Informations extraites",
+  pending_review: "Opérations à valider",
+  partially_converted: "Partiellement convertie",
+  converted: "Convertie",
+};
+
+const CONVERSION_STATUS_STYLES: Record<ConversionStatus, string> = {
+  not_processed: "bg-slate-100 text-slate-500 ring-1 ring-slate-200",
+  extracted: "bg-sky-50 text-sky-700 ring-1 ring-sky-200",
+  pending_review: "bg-amber-50 text-amber-700 ring-1 ring-amber-200",
+  partially_converted: "bg-violet-50 text-violet-700 ring-1 ring-violet-200",
+  converted: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
+};
 
 const POLL_INTERVAL_MS = 5000;
 
@@ -75,7 +109,7 @@ const CHANNEL_LABELS: Record<Conversation["channel"], string> = {
 };
 
 export function ConversationsTab({ initialSelectedId = null }: { initialSelectedId?: string | null }) {
-  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [conversations, setConversations] = useState<ConversationWithStatus[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);
   const appliedDeepLinkRef = useRef(!initialSelectedId);
   const [statusFilter, setStatusFilter] = useState<ConversationStatus | "all">("all");
@@ -84,6 +118,10 @@ export function ConversationsTab({ initialSelectedId = null }: { initialSelected
   const [replyText, setReplyText] = useState("");
   const [sendingReply, setSendingReply] = useState(false);
   const [actionPending, setActionPending] = useState(false);
+  const [operations, setOperations] = useState<CommercialOperation[]>([]);
+  const [loadingOperations, setLoadingOperations] = useState(false);
+  const [extracting, setExtracting] = useState(false);
+  const [extractError, setExtractError] = useState<string | null>(null);
   const transcriptEndRef = useRef<HTMLDivElement>(null);
 
   async function fetchConversations(silent = false) {
@@ -91,7 +129,7 @@ export function ConversationsTab({ initialSelectedId = null }: { initialSelected
       const res = await fetch("/api/admin/conversations");
       const json = await res.json();
       if (res.ok) {
-        setConversations(json.conversations as Conversation[]);
+        setConversations(json.conversations as ConversationWithStatus[]);
         setError(null);
       } else if (!silent) {
         setError(json.error || "Erreur inconnue.");
@@ -139,6 +177,53 @@ export function ConversationsTab({ initialSelectedId = null }: { initialSelected
     transcriptEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [selected?.messages.length]);
 
+  // Opérations commerciales déjà proposées/créées/ignorées pour la
+  // conversation ouverte — rechargées à chaque changement de sélection.
+  useEffect(() => {
+    const id = selectedId;
+    if (!id) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setOperations([]);
+      return;
+    }
+    setLoadingOperations(true);
+    setExtractError(null);
+    void fetch(`/api/admin/commercial-operations?conversationId=${id}`)
+      .then((res) => res.json())
+      .then((json) => setOperations((json.operations as CommercialOperation[]) ?? []))
+      .catch(() => setOperations([]))
+      .finally(() => setLoadingOperations(false));
+  }, [selectedId]);
+
+  async function transformToOperations() {
+    if (!selected || extracting) return;
+    setExtracting(true);
+    setExtractError(null);
+    try {
+      const res = await fetch(`/api/admin/conversations/${selected.id}/extract-operations`, { method: "POST" });
+      const json = await res.json();
+      if (res.ok) {
+        setOperations(json.operations as CommercialOperation[]);
+        void fetchConversations(true);
+      } else {
+        setExtractError(
+          json.error === "no_phone"
+            ? "Cette conversation n'a pas de numéro WhatsApp associé."
+            : "Échec de l'analyse de la conversation."
+        );
+      }
+    } catch {
+      setExtractError("Impossible de contacter le serveur.");
+    } finally {
+      setExtracting(false);
+    }
+  }
+
+  function handleOperationUpdated(updated: CommercialOperation) {
+    setOperations((prev) => prev.map((op) => (op.id === updated.id ? updated : op)));
+    void fetchConversations(true);
+  }
+
   const filtered = useMemo(
     () => (statusFilter === "all" ? conversations : conversations.filter((c) => c.status === statusFilter)),
     [conversations, statusFilter]
@@ -155,7 +240,9 @@ export function ConversationsTab({ initialSelectedId = null }: { initialSelected
       });
       const json = await res.json();
       if (res.ok) {
-        setConversations((prev) => prev.map((c) => (c.id === selected.id ? (json.conversation as Conversation) : c)));
+        setConversations((prev) =>
+          prev.map((c) => (c.id === selected.id ? { ...c, ...(json.conversation as Conversation) } : c))
+        );
       }
     } finally {
       setActionPending(false);
@@ -174,7 +261,9 @@ export function ConversationsTab({ initialSelectedId = null }: { initialSelected
       });
       const json = await res.json();
       if (res.ok) {
-        setConversations((prev) => prev.map((c) => (c.id === selected.id ? (json.conversation as Conversation) : c)));
+        setConversations((prev) =>
+          prev.map((c) => (c.id === selected.id ? { ...c, ...(json.conversation as Conversation) } : c))
+        );
         setReplyText("");
       } else {
         setError(json.error === "send_failed" ? "Échec de l'envoi WhatsApp." : json.error || "Erreur inconnue.");
@@ -283,6 +372,13 @@ export function ConversationsTab({ initialSelectedId = null }: { initialSelected
                         {c.category}
                       </span>
                     )}
+                    {c.conversionStatus && (
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${CONVERSION_STATUS_STYLES[c.conversionStatus]}`}
+                      >
+                        {CONVERSION_STATUS_LABELS[c.conversionStatus]}
+                      </span>
+                    )}
                   </div>
                 </button>
               );
@@ -291,7 +387,8 @@ export function ConversationsTab({ initialSelectedId = null }: { initialSelected
         </div>
 
         {/* Détail de la conversation */}
-        {selected ? (
+        {selected && (
+          <div className="flex flex-col gap-4">
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_300px]">
             <div className="flex flex-col rounded-xl border border-[var(--color-border)] bg-white">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] px-4 py-3">
@@ -304,6 +401,14 @@ export function ConversationsTab({ initialSelectedId = null }: { initialSelected
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
+                  <button
+                    onClick={() => void transformToOperations()}
+                    disabled={extracting}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-accent)] bg-[var(--color-accent)]/10 px-3 py-1.5 text-xs font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent)]/20 disabled:opacity-50"
+                  >
+                    {extracting ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
+                    Transformer en opérations commerciales
+                  </button>
                   {selected.status !== "HUMAN_ACTIVE" && selected.status !== "CLOSED" && (
                     <button
                       onClick={() => changeStatus("HUMAN_ACTIVE")}
@@ -465,7 +570,31 @@ export function ConversationsTab({ initialSelectedId = null }: { initialSelected
               </div>
             </div>
           </div>
-        ) : (
+
+          <div className="flex flex-col gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-2)]/40 p-4">
+            <div className="flex items-center gap-2">
+              <Sparkles size={16} className="text-[var(--color-accent)]" />
+              <h3 className="text-sm font-bold text-[var(--color-ink)]">Opérations commerciales détectées</h3>
+            </div>
+            {extractError && (
+              <div className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-700">{extractError}</div>
+            )}
+            {loadingOperations && <p className="text-sm text-[var(--color-text-muted)]">Chargement…</p>}
+            {!loadingOperations && operations.length === 0 && !extractError && (
+              <p className="text-sm text-[var(--color-text-muted)]">
+                Aucune opération détectée pour l&apos;instant — cliquez sur « Transformer en opérations commerciales »
+                pour analyser toute la conversation.
+              </p>
+            )}
+            <div className="flex flex-col gap-3">
+              {operations.map((op) => (
+                <CommercialOperationCard key={op.id} operation={op} onUpdated={handleOperationUpdated} />
+              ))}
+            </div>
+          </div>
+          </div>
+        )}
+        {!selected && (
           <div className="flex items-center justify-center rounded-xl border border-dashed border-[var(--color-border)] bg-white p-12 text-sm text-[var(--color-text-muted)]">
             Sélectionnez une conversation pour voir le détail.
           </div>

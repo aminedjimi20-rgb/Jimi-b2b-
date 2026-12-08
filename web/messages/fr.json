@@ -1269,5 +1269,10 @@
     "uploadingImage": "Envoi de la photo…",
     "errorImageUpload": "Impossible d'envoyer cette photo. Réessayez, ou décrivez votre besoin par texte.",
     "errorImageUnsupported": "Format ou taille d'image non supporté (JPG, PNG ou WEBP, 8 Mo maximum)."
+  },
+  "callModal": {
+    "title": "Qui souhaitez-vous appeler ?",
+    "subtitle": "Choisissez un numéro pour lancer l'appel.",
+    "cancel": "Annuler"
   }
 }

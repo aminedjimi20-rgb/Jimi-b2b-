@@ -30,6 +30,11 @@ export const siteConfig = {
     // réponses automatiques passe par WHATSAPP_PHONE_NUMBER_ID (Graph API),
     // pas par cette valeur.
     whatsappNumberAi: process.env.NEXT_PUBLIC_WHATSAPP_AI_NUMBER || "213562772539",
+    // Version "tel:" (avec indicatif +) du numéro assistant IA ci-dessus —
+    // utilisée uniquement par le sélecteur du bouton "Appeler" (voir
+    // callNumbers plus bas / components/CallButton.tsx), jamais pour WhatsApp.
+    phoneDisplayAi: process.env.NEXT_PUBLIC_PHONE_DISPLAY_AI || "+213 562 772 539",
+    phoneHrefAi: process.env.NEXT_PUBLIC_PHONE_HREF_AI || "+213562772539",
     // Second numéro joignable (WhatsApp et téléphone) — affiché en complément sur la page Contact et le footer.
     whatsappNumberSecondary: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER_2 || "213777168962",
     phoneDisplaySecondary: process.env.NEXT_PUBLIC_PHONE_DISPLAY_2 || "+213 777 168 962",
@@ -76,6 +81,17 @@ export const siteConfig = {
 } as const;
 
 export type SiteConfig = typeof siteConfig;
+
+/** Les 3 numéros proposés par le sélecteur du bouton "Appeler" (voir
+ *  components/CallButton.tsx) — centralisés ici, à partir des mêmes
+ *  valeurs que le reste du site (rien de nouveau à synchroniser ailleurs).
+ *  Modifier l'ordre ou les libellés ici suffit à mettre à jour le
+ *  sélecteur partout où il est utilisé. */
+export const callNumbers: { label: string; href: string }[] = [
+  { label: siteConfig.contact.phoneDisplayAi, href: siteConfig.contact.phoneHrefAi },
+  { label: siteConfig.contact.phoneDisplay, href: siteConfig.contact.phoneHref },
+  { label: siteConfig.contact.phoneDisplaySecondary, href: siteConfig.contact.phoneHrefSecondary },
+];
 
 /** Construit un lien wa.me avec un message pré-rempli et encodé. */
 export function buildWhatsAppLink(message: string, number: string = siteConfig.contact.whatsappNumber) {

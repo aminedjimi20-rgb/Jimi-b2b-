@@ -1,0 +1,142 @@
+import { z } from "zod";
+import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import { getAnthropicClient } from "@/lib/ai/anthropicClient";
+import { toAnthropicMessages } from "@/lib/ai/anthropicProvider";
+import { toHistoryTurns } from "@/lib/ai/agent";
+import type { ConversationMessage, QualificationData } from "@/lib/types";
+
+/**
+ * Analyse "Transformer en opérations commerciales" (Dashboard admin) : un
+ * seul appel Claude (vision incluse) sur TOUTE la conversation, qui détecte
+ * chaque intention commerciale distincte et la restitue sous une forme
+ * structurée — jamais de prix/référence/photo inventés, jamais de
+ * publication automatique (voir lib/commercialOperations.ts, qui ne crée
+ * rien de réel tant que l'admin n'a pas validé chaque proposition).
+ *
+ * Pas de .describe() sur les champs de OperationFieldsSchema, même raison
+ * que QualificationSchema dans lib/ai/schema.ts (limite de complexité de
+ * schéma côté API) — le sens de chaque champ est expliqué dans le prompt.
+ */
+
+const OperationFieldsSchema = z.object({
+  brand: z.string(),
+  model: z.string(),
+  partReference: z.string(),
+  machineType: z.string(),
+  requestedTonnage: z.string(),
+  detectedTonnageFromPhoto: z.string(),
+  condition: z.enum(["neuf", "occasion", "non precise"]),
+  location: z.string(),
+  quantity: z.string(),
+  price: z.string(),
+  description: z.string(),
+  issueDescription: z.string(),
+  title: z.string(),
+});
+
+const OperationSchema = z.object({
+  kind: z.enum(["sell_machine", "buy_machine", "sell_part", "buy_part", "service", "other"]),
+  fields: OperationFieldsSchema,
+  missingFields: z.array(z.string()),
+});
+
+export const OperationExtractionSchema = z.object({
+  operations: z
+    .array(OperationSchema)
+    .describe(
+      "Une entrée par intention commerciale distincte et réellement actionnable détectée dans toute la conversation. Tableau vide si rien d'actionnable (ex. simple salutation, question déjà répondue)."
+    ),
+});
+
+export type ExtractedOperation = z.infer<typeof OperationSchema>;
+export type OperationExtractionOutput = z.infer<typeof OperationExtractionSchema>;
+
+const MODEL = "claude-sonnet-5";
+const MAX_TOKENS = 4096;
+
+function buildExtractionPrompt(params: { summary: string | null; qualification: QualificationData }): string {
+  const { summary, qualification } = params;
+  const knownQualification = Object.entries(qualification)
+    .filter(([, v]) => v !== null && v !== undefined && v !== "" && v !== false && v !== "non precise")
+    .map(([k, v]) => `- ${k}: ${v}`)
+    .join("\n");
+
+  return `Tu analyses une conversation commerciale complète (WhatsApp) entre un client et JIMI Industrie
+(machines d'injection plastique d'occasion, pièces industrielles, moules, rénovation,
+automatisation, maintenance) pour la transformer en fiches commerciales exploitables par l'équipe.
+
+TÂCHE
+Lis TOUS les messages de la conversation (pas seulement le dernier) ainsi que les photos jointes,
+et identifie CHAQUE intention commerciale distincte et réellement actionnable. Une même
+conversation peut contenir PLUSIEURS intentions indépendantes (ex. le client vend une machine, ET
+cherche une pièce, ET veut acheter une autre machine) : crée une entrée séparée par intention,
+SANS jamais mélanger les informations de deux intentions différentes dans la même entrée.
+
+TYPES D'OPÉRATION ("kind")
+- sell_machine : le client propose SA machine à la vente (il la possède, veut s'en débarrasser).
+- buy_machine : le client cherche/veut ACHETER une machine (il ne la possède pas).
+- sell_part : le client propose UNE PIÈCE à la vente.
+- buy_part : le client cherche une pièce/référence qu'il veut acheter ou faire réparer/remplacer.
+- service : demande de maintenance, dépannage, installation, mise en service — sur une machine
+  que le client possède déjà (pas un achat/vente).
+- other : toute autre demande commerciale qui ne rentre dans aucune catégorie ci-dessus.
+Ne confonds JAMAIS une machine que le client VEUT ACHETER avec une machine qu'il PROPOSE À LA
+VENTE — relis le sens exact de la phrase, ne suppose jamais.
+
+CHAMPS ("fields") — renseigne une chaîne vide "" pour tout ce qui n'est pas confirmé, jamais une
+valeur inventée ou plausible :
+- brand, model : marque/modèle si identifiés (texte ou photo).
+- partReference : référence de pièce si mentionnée ou lisible sur une photo.
+- machineType : type de machine/équipement en texte libre si pas de marque/modèle précis.
+- requestedTonnage : capacité/tonnage EXPLICITEMENT demandé ou déclaré par le client en toutes
+  lettres — jamais déduit d'une photo.
+- detectedTonnageFromPhoto : capacité/tonnage lu INDÉPENDAMMENT sur une photo (plaque
+  signalétique, étiquette) — jamais recopié depuis requestedTonnage. Si les deux sont connus et
+  diffèrent, renseigne-les TOUS LES DEUX tels quels (ne tranche jamais toi-même) : l'admin verra
+  l'écart et confirmera avec le client.
+- condition : "neuf", "occasion" ou "non precise".
+- location : wilaya/ville si mentionnée.
+- quantity : quantité si pertinent (pièces).
+- price : prix si communiqué par le client, en texte tel quel (ex. "2 500 000 DA", "à négocier").
+- description : résumé factuel court (1-3 phrases) de cette intention précise, sans extrapoler.
+- issueDescription : pour "service" uniquement — description de la panne/besoin.
+- title : titre court (5-8 mots) utile pour une annonce "Recherché" (buy_machine/buy_part).
+
+missingFields : liste les clés de "fields" ci-dessus que tu n'as PAS pu déterminer avec confiance
+pour cette intention (ex. ["brand", "price"]) — sert à les signaler à l'admin, jamais à les
+deviner.
+
+NE JAMAIS INVENTER
+Aucun prix, aucune référence, aucune caractéristique technique non explicitement dite ou visible
+sur une photo. En cas de doute, laisse le champ vide et ajoute-le à missingFields plutôt que de
+supposer.
+
+${knownQualification ? `INFORMATIONS DÉJÀ EXTRAITES PENDANT LA CONVERSATION (à réutiliser si pertinent, ne pas contredire sans raison) :\n${knownQualification}\n` : ""}${summary ? `RÉSUMÉ INTERNE DÉJÀ DISPONIBLE :\n${summary}\n` : ""}
+Réponds uniquement avec la structure demandée ("operations" : tableau, vide si rien
+d'actionnable).`;
+}
+
+/** Lance l'extraction sur toute la conversation (historique + images) —
+ *  un seul appel Claude, jamais par tour comme la conversation live. */
+export async function extractOperations(params: {
+  messages: ConversationMessage[];
+  summary: string | null;
+  qualification: QualificationData;
+}): Promise<ExtractedOperation[]> {
+  const client = getAnthropicClient();
+  const systemPrompt = buildExtractionPrompt({ summary: params.summary, qualification: params.qualification });
+
+  const response = await client.messages.parse({
+    model: MODEL,
+    max_tokens: MAX_TOKENS,
+    thinking: { type: "adaptive" },
+    output_config: { effort: "low", format: zodOutputFormat(OperationExtractionSchema) },
+    system: [{ type: "text", text: systemPrompt }],
+    messages: toAnthropicMessages(toHistoryTurns(params.messages)),
+  });
+
+  if (!response.parsed_output) {
+    throw new Error("L'analyse de la conversation n'a pas pu être traitée (parsed_output vide).");
+  }
+  return response.parsed_output.operations;
+}

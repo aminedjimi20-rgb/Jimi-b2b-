@@ -20,6 +20,8 @@ export type AdminPartInput = {
   priceOnRequest: boolean;
   photos?: string[];
   isPromo?: boolean;
+  sellerId?: string | null;
+  sourceConversationId?: string | null;
 };
 
 const COLLECTION = "parts";
@@ -61,6 +63,8 @@ function buildPart(id: string, slug: string, input: AdminPartInput): Part {
     status: input.status,
     isDemo: false,
     isPromo: input.isPromo ?? false,
+    sellerId: input.sellerId ?? null,
+    sourceConversationId: input.sourceConversationId ?? null,
   };
 }
 

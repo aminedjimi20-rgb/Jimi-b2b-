@@ -1,0 +1,187 @@
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { promises as fs } from "fs";
+import os from "os";
+import path from "path";
+import { findPossibleDuplicate, createFromOperation } from "@/lib/commercialOperationsRouting";
+import { emptyOperationFields, type CommercialOperation, type OperationFields, type OperationKind } from "@/lib/commercialOperations";
+import { getMachines } from "@/lib/data";
+import { getWantedListings } from "@/lib/wantedListingsStore";
+import { getSellers } from "@/lib/sellers";
+import { getLeads } from "@/lib/leads";
+
+/**
+ * lib/commercialOperationsRouting.ts route les propositions validées vers
+ * les stores RÉELS (machines/pièces/recherches/leads) — ces tests exercent
+ * les vrais stores de secours sur fichier (pas de Firestore dans cet
+ * environnement), comme le reste du projet.
+ */
+
+const DATA_DIRS = [
+  "jimi-machines-store",
+  "jimi-parts-store",
+  "jimi-wanted-listings-store",
+  "jimi-sellers-store",
+  "jimi-buyers-store",
+  "jimi-leads",
+].map((name) => path.join(os.tmpdir(), name));
+
+async function resetStores() {
+  await Promise.all(DATA_DIRS.map((dir) => fs.rm(dir, { recursive: true, force: true })));
+}
+
+beforeEach(resetStores);
+afterEach(resetStores);
+
+function makeOperation(overrides: Partial<CommercialOperation> = {}): CommercialOperation {
+  const fields: OperationFields = { ...emptyOperationFields(), ...overrides.fields };
+  return {
+    id: "op-1",
+    conversationId: "conv-1",
+    contactPhone: "0654486224",
+    contactName: "Karim",
+    kind: "sell_machine",
+    status: "proposed",
+    missingFields: [],
+    photos: [],
+    selectedPhotos: [],
+    possibleDuplicate: null,
+    resultRef: null,
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+    ...overrides,
+    fields,
+  };
+}
+
+describe("createFromOperation", () => {
+  it("sell_machine complet : crée une machine en attente de revue, jamais publiée directement", async () => {
+    const op = makeOperation({
+      kind: "sell_machine",
+      fields: { ...emptyOperationFields(), brand: "Haitian", model: "MA1200", tonnage: "120", location: "Alger" },
+    });
+    const result = await createFromOperation(op);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.resultRef.collection).toBe("machines");
+
+    const machines = await getMachines();
+    const created = machines.find((m) => m.id === result.resultRef.id);
+    expect(created?.status).toBe("pending");
+    expect(created?.sourceConversationId).toBe("conv-1");
+  });
+
+  // Scénario 3 : une demande de pièce (buy_part) est routée vers les
+  // recherches publiées ("Recherché"), jamais vers les annonces de vente.
+  it("buy_part : crée une recherche de pièce en brouillon, jamais publiée automatiquement", async () => {
+    const op = makeOperation({
+      kind: "buy_part",
+      fields: { ...emptyOperationFields(), partReference: "SSR-40LA", title: "Recherche SSR-40LA" },
+    });
+    const result = await createFromOperation(op);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.resultRef.collection).toBe("wantedListings");
+
+    const listings = await getWantedListings();
+    const created = listings.find((l) => l.id === result.resultRef.id);
+    expect(created?.category).toBe("piece");
+    expect(created?.status).toBe("draft");
+    expect(created?.buyerId).toBeTruthy();
+  });
+
+  // Scénario 4 : un client déjà connu (même numéro WhatsApp) ne doit jamais
+  // créer un deuxième contact — un seul SellerProfile par numéro normalisé,
+  // réutilisé entre deux opérations différentes.
+  it("un même numéro de contact est réutilisé entre deux opérations distinctes (jamais dupliqué)", async () => {
+    const first = makeOperation({
+      id: "op-1",
+      contactPhone: "0654486224",
+      kind: "sell_machine",
+      fields: { ...emptyOperationFields(), brand: "Haitian", model: "MA1200", tonnage: "120", location: "Alger" },
+    });
+    const second = makeOperation({
+      id: "op-2",
+      contactPhone: "0654486224",
+      kind: "sell_part",
+      fields: { ...emptyOperationFields(), partReference: "SSR-40LA" },
+    });
+
+    await createFromOperation(first);
+    await createFromOperation(second);
+
+    const sellers = await getSellers();
+    const matching = sellers.filter((s) => s.phone.replace(/\D/g, "") === "0654486224".replace(/\D/g, ""));
+    expect(matching).toHaveLength(1);
+  });
+
+  // Scénario 6 : informations incomplètes — aucune donnée inventée, aucune
+  // création réelle, l'erreur précise ce qui manque.
+  it("sell_machine incomplet (pas de tonnage ni de localisation) : rejeté sans rien créer ni inventer", async () => {
+    const op = makeOperation({
+      kind: "sell_machine",
+      fields: { ...emptyOperationFields(), brand: "Haitian", model: "MA1200" },
+    });
+    const before = await getMachines();
+
+    const result = await createFromOperation(op);
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    const fieldsWithErrors = result.errors.map((e) => e.field);
+    expect(fieldsWithErrors).toContain("tonnage");
+    expect(fieldsWithErrors).toContain("location");
+
+    const after = await getMachines();
+    expect(after).toHaveLength(before.length);
+  });
+
+  it("service : crée un lead de type service à partir de issueDescription", async () => {
+    const op = makeOperation({
+      kind: "service",
+      fields: { ...emptyOperationFields(), issueDescription: "La presse ne chauffe plus" },
+    });
+    const result = await createFromOperation(op);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    const leads = await getLeads();
+    const created = leads.find((l) => l.id === result.resultRef.id);
+    expect(created?.type).toBe("service");
+    expect(created?.data.sourceConversationId).toBe("conv-1");
+  });
+
+  it("other sans description : rejeté plutôt que de créer un lead vide", async () => {
+    const op = makeOperation({ kind: "other", fields: { ...emptyOperationFields() } });
+    const result = await createFromOperation(op);
+    expect(result.ok).toBe(false);
+  });
+});
+
+describe("findPossibleDuplicate", () => {
+  it("détecte une machine déjà créée par le même contact avec la même marque/modèle", async () => {
+    const op = makeOperation({
+      kind: "sell_machine",
+      contactPhone: "0777168962",
+      fields: { ...emptyOperationFields(), brand: "Haitian", model: "MA1200", tonnage: "120", location: "Oran" },
+    });
+    const created = await createFromOperation(op);
+    expect(created.ok).toBe(true);
+
+    const duplicate = await findPossibleDuplicate(
+      "sell_machine" as OperationKind,
+      "0777168962",
+      { ...emptyOperationFields(), brand: "Haitian", model: "MA1200" }
+    );
+    expect(duplicate).not.toBeNull();
+    expect(duplicate?.collection).toBe("machines");
+  });
+
+  it("ne signale aucun doublon pour un numéro sans historique", async () => {
+    const duplicate = await findPossibleDuplicate(
+      "sell_machine" as OperationKind,
+      "0600000000",
+      { ...emptyOperationFields(), brand: "Haitian", model: "MA1200" }
+    );
+    expect(duplicate).toBeNull();
+  });
+});

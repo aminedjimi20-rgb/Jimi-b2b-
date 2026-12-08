@@ -64,6 +64,11 @@ export interface Machine {
   adminNote?: string | null;
   submittedAt?: string | null;
   reviewedAt?: string | null;
+  /** Conversation WhatsApp à l'origine de cette machine, quand elle a été
+   *  créée via la conversion d'une conversation (voir
+   *  lib/commercialOperations.ts) — purement une trace admin, jamais
+   *  exposée publiquement (voir PublicMachine dans lib/data.ts). */
+  sourceConversationId?: string | null;
 }
 
 // Pièces industrielles : catalogue admin-only, séparé des machines (pas de
@@ -113,6 +118,16 @@ export interface Part {
   /** Mise en avant commerciale (badge "Promo" sur le site) — bascule admin,
    *  n'affecte pas le prix affiché. */
   isPromo?: boolean;
+  /** Référence au SellerProfile (lib/sellers.ts) quand la pièce provient
+   *  d'un client plutôt qu'ajoutée directement par l'admin — même
+   *  convention que Machine.sellerId. Optionnel, jamais exposé publiquement
+   *  au-delà de ce que l'admin choisit d'afficher. */
+  sellerId?: string | null;
+  /** Conversation WhatsApp à l'origine de cette pièce, quand elle a été
+   *  créée via la conversion d'une conversation (voir
+   *  lib/commercialOperations.ts) — purement une trace admin, jamais
+   *  affiché publiquement. */
+  sourceConversationId?: string | null;
 }
 
 export type ProjectStatus = "draft" | "published";

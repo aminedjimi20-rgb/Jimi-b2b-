@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { buildWhatsAppLink, siteConfig } from "@/config/site.config";
+import { buildWhatsAppLink } from "@/config/site.config";
+import { CallNumberModal } from "@/components/CallNumberModal";
 import { MessageCircle, Phone, X } from "lucide-react";
 
 export function WhatsAppFloatingButton() {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
+  const [callOpen, setCallOpen] = useState(false);
   const waLink = buildWhatsAppLink(t("whatsappMessages.generalContact"));
 
   return (
@@ -22,14 +24,16 @@ export function WhatsAppFloatingButton() {
           >
             <MessageCircle size={17} className="text-[#1fa855]" /> WhatsApp
           </a>
-          <a
-            href={`tel:${siteConfig.contact.phoneHref}`}
+          <button
+            type="button"
+            onClick={() => setCallOpen(true)}
             className="flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-surface-2)]"
           >
             <Phone size={17} className="text-[var(--color-accent)]" /> {t("cta.callNow")}
-          </a>
+          </button>
         </div>
       )}
+      <CallNumberModal open={callOpen} onClose={() => setCallOpen(false)} />
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}

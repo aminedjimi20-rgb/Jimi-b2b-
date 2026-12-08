@@ -21,6 +21,13 @@ export interface WantedListing {
   wilaya?: string;
   status: WantedStatus;
   createdAt: string;
+  /** Référence au BuyerProfile (lib/buyers.ts) demandeur — admin-only,
+   *  jamais exposée publiquement (voir /recherches, qui n'affiche jamais
+   *  les coordonnées du demandeur par design). */
+  buyerId?: string | null;
+  /** Conversation WhatsApp à l'origine de cette recherche, quand elle a été
+   *  créée via la conversion d'une conversation (lib/commercialOperations.ts). */
+  sourceConversationId?: string | null;
 }
 
 export type WantedListingInput = {
@@ -29,6 +36,8 @@ export type WantedListingInput = {
   description: string;
   wilaya?: string;
   status: WantedStatus;
+  buyerId?: string | null;
+  sourceConversationId?: string | null;
 };
 
 const COLLECTION = "wantedListings";
@@ -61,6 +70,8 @@ function buildListing(id: string, slug: string, input: WantedListingInput, now: 
     wilaya: input.wilaya || undefined,
     status: input.status,
     createdAt: now,
+    buyerId: input.buyerId ?? null,
+    sourceConversationId: input.sourceConversationId ?? null,
   };
 }
 

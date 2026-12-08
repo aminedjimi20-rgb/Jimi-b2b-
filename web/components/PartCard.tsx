@@ -1,8 +1,12 @@
+"use client";
+
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Link } from "@/i18n/navigation";
-import { buildWhatsAppLink, siteConfig } from "@/config/site.config";
+import { buildWhatsAppLink } from "@/config/site.config";
+import { CallNumberModal } from "@/components/CallNumberModal";
 import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import type { Part, PartCondition } from "@/lib/types";
 import { Cog, MessageCircle, Phone, MapPin } from "lucide-react";
@@ -27,6 +31,7 @@ export function PartCard({
   layout?: "grid" | "list";
 }) {
   const t = useTranslations();
+  const [callOpen, setCallOpen] = useState(false);
   const waMessage = t("pieces.whatsappRequest", { name: part.name, reference: part.reference });
   const detailHref = `/pieces-industrielles/${part.category}/${part.slug}`;
   const brandModel = [part.brand, part.model].filter(Boolean).join(" ");
@@ -65,13 +70,7 @@ export function PartCard({
       >
         {t("pieces.requestPrice")}
       </Button>
-      <Button
-        href={`tel:${siteConfig.contact.phoneHref}`}
-        external
-        variant="outline"
-        size="sm"
-        icon={<Phone size={15} />}
-      >
+      <Button type="button" onClick={() => setCallOpen(true)} variant="outline" size="sm" icon={<Phone size={15} />}>
         {t("cta.callNow")}
       </Button>
     </div>
@@ -79,6 +78,7 @@ export function PartCard({
 
   if (layout === "list") {
     return (
+      <>
       <div className="flex flex-row overflow-hidden rounded-xl border border-[var(--color-border)] bg-white shadow-sm transition-shadow hover:shadow-lg">
         <Link href={detailHref} className="relative w-28 shrink-0 overflow-hidden bg-[var(--color-surface-2)] sm:w-56">
           {image}
@@ -123,10 +123,13 @@ export function PartCard({
           </div>
         </div>
       </div>
+      <CallNumberModal open={callOpen} onClose={() => setCallOpen(false)} />
+      </>
     );
   }
 
   return (
+    <>
     <div className="flex flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-white shadow-sm transition-shadow hover:shadow-lg">
       <Link href={detailHref} className="relative aspect-[4/3] overflow-hidden bg-[var(--color-surface-2)]">
         {image}
@@ -167,5 +170,7 @@ export function PartCard({
         </div>
       </div>
     </div>
+    <CallNumberModal open={callOpen} onClose={() => setCallOpen(false)} />
+    </>
   );
 }
