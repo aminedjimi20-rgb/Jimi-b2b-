@@ -108,6 +108,10 @@ export interface Part {
   /** Machines/modèles compatibles (texte libre, ex: "Arburg Allrounder
    *  série 370-570, Engel Victory") — optionnel. */
   compatibility?: string;
+  /** Quantité disponible, en texte libre (ex: "5 unités") — optionnel,
+   *  notamment renseigné depuis une conversion de conversation (voir
+   *  lib/commercialOperations.ts). */
+  quantity?: string | null;
   description: string;
   condition: PartCondition;
   price: number | null;

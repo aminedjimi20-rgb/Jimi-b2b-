@@ -255,6 +255,12 @@ export function PartsTab({ initialParts }: { initialParts: Part[] }) {
             placeholder="Compatibilité (ex: Arburg Allrounder 370-570)"
             className="admin-input sm:col-span-3"
           />
+          <input
+            name="quantity"
+            defaultValue={editingPart?.quantity ?? ""}
+            placeholder="Quantité disponible (optionnel, ex: 5 unités)"
+            className="admin-input"
+          />
           <textarea
             name="description"
             defaultValue={editingPart?.description}
@@ -341,9 +347,11 @@ export function PartsTab({ initialParts }: { initialParts: Part[] }) {
               <tr key={p.id} className="border-b border-[var(--color-border)] last:border-0">
                 <td className="px-4 py-3 font-medium text-[var(--color-ink)]">
                   {p.name}
-                  {(p.brand || p.model || p.wilaya) && (
+                  {(p.brand || p.model || p.wilaya || p.quantity) && (
                     <p className="mt-0.5 text-xs font-normal text-[var(--color-text-muted)]">
-                      {[p.brand, p.model, p.wilaya].filter(Boolean).join(" · ")}
+                      {[p.brand, p.model, p.wilaya, p.quantity ? `Qté : ${p.quantity}` : null]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </p>
                   )}
                 </td>

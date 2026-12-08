@@ -87,6 +87,10 @@ export function CommercialOperationCard({ operation, onUpdated }: Props) {
   const [selectedPhotos, setSelectedPhotos] = useState<string[]>(operation.selectedPhotos);
   const [pending, setPending] = useState<"save" | "confirm" | "ignore" | null>(null);
   const [errors, setErrors] = useState<{ field: string; message: string }[] | null>(null);
+  // Étape de confirmation explicite, distincte du clic "Confirmer et créer",
+  // exigée uniquement quand un doublon potentiel a été détecté — jamais un
+  // blocage : l'admin reste toujours libre de créer malgré le doublon.
+  const [duplicateGate, setDuplicateGate] = useState(false);
 
   const dirty =
     JSON.stringify(fields) !== JSON.stringify(operation.fields) ||
@@ -103,18 +107,28 @@ export function CommercialOperationCard({ operation, onUpdated }: Props) {
     setSelectedPhotos((prev) => (prev.includes(url) ? prev.filter((p) => p !== url) : [...prev, url]));
   }
 
-  async function act(action: "save" | "confirm" | "ignore") {
+  async function act(action: "save" | "confirm" | "ignore", options?: { confirmDuplicate?: boolean }) {
     setPending(action);
     setErrors(null);
     try {
       const res = await fetch(`/api/admin/commercial-operations/${operation.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, fields, selectedPhotos }),
+        body: JSON.stringify({
+          action,
+          fields,
+          selectedPhotos,
+          ...(options?.confirmDuplicate ? { confirmDuplicate: true } : {}),
+        }),
       });
       const json = await res.json();
       if (res.ok) {
+        setDuplicateGate(false);
         onUpdated(json.operation as CommercialOperation);
+      } else if (json.error === "duplicate_confirmation_required") {
+        // Jamais un échec silencieux : on affiche l'étape de confirmation
+        // explicite plutôt que de bloquer l'opération.
+        setDuplicateGate(true);
       } else if (json.error === "validation_failed" || json.error === "already_decided") {
         if (json.error === "validation_failed") setErrors(json.errors);
         onUpdated(json.operation as CommercialOperation);
@@ -122,6 +136,14 @@ export function CommercialOperationCard({ operation, onUpdated }: Props) {
     } finally {
       setPending(null);
     }
+  }
+
+  function handleConfirmClick() {
+    if (operation.possibleDuplicate && !duplicateGate) {
+      setDuplicateGate(true);
+      return;
+    }
+    void act("confirm", { confirmDuplicate: Boolean(operation.possibleDuplicate) });
   }
 
   if (operation.status === "ignored") {
@@ -246,6 +268,38 @@ export function CommercialOperationCard({ operation, onUpdated }: Props) {
         </div>
       )}
 
+      {!isCreated && duplicateGate && operation.possibleDuplicate && (
+        <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+          <p className="flex items-start gap-2 font-semibold">
+            <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+            Une annonce existe déjà pour ce contact : <strong>{operation.possibleDuplicate.label}</strong> (
+            {operation.possibleDuplicate.collection}).
+          </p>
+          <p className="mt-1.5">
+            Confirmez-vous vouloir créer une nouvelle opération malgré ce doublon potentiel ? Cette action ne
+            modifie pas l&apos;annonce existante.
+          </p>
+          <div className="mt-2.5 flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setDuplicateGate(false)}
+              disabled={pending !== null}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-50"
+            >
+              Annuler
+            </button>
+            <button
+              type="button"
+              onClick={() => act("confirm", { confirmDuplicate: true })}
+              disabled={pending !== null}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
+            >
+              <Check size={13} /> Oui, créer malgré le doublon
+            </button>
+          </div>
+        </div>
+      )}
+
       {!isCreated && (
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           <button
@@ -266,7 +320,7 @@ export function CommercialOperationCard({ operation, onUpdated }: Props) {
           </button>
           <button
             type="button"
-            onClick={() => act("confirm")}
+            onClick={handleConfirmClick}
             disabled={pending !== null}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0b58ad] disabled:opacity-50"
           >

@@ -4,7 +4,7 @@ import os from "os";
 import path from "path";
 import { findPossibleDuplicate, createFromOperation } from "@/lib/commercialOperationsRouting";
 import { emptyOperationFields, type CommercialOperation, type OperationFields, type OperationKind } from "@/lib/commercialOperations";
-import { getMachines } from "@/lib/data";
+import { getMachines, getParts } from "@/lib/data";
 import { getWantedListings } from "@/lib/wantedListingsStore";
 import { getSellers } from "@/lib/sellers";
 import { getLeads } from "@/lib/leads";
@@ -97,10 +97,17 @@ describe("createFromOperation", () => {
 
   // Scénario 3 : une demande de pièce (buy_part) est routée vers les
   // recherches publiées ("Recherché"), jamais vers les annonces de vente.
-  it("buy_part : crée une recherche de pièce en brouillon, jamais publiée automatiquement", async () => {
+  // Vérifie aussi que la quantité extraite de la conversation est conservée
+  // sur l'enregistrement créé (risque résiduel corrigé après l'audit).
+  it("buy_part : crée une recherche de pièce en brouillon avec la quantité conservée, jamais publiée automatiquement", async () => {
     const op = makeOperation({
       kind: "buy_part",
-      fields: { ...emptyOperationFields(), partReference: "SSR-40LA", title: "Recherche SSR-40LA" },
+      fields: {
+        ...emptyOperationFields(),
+        partReference: "SSR-40LA",
+        title: "Recherche SSR-40LA",
+        quantity: "3 unités",
+      },
     });
     const result = await createFromOperation(op);
     expect(result.ok).toBe(true);
@@ -112,6 +119,35 @@ describe("createFromOperation", () => {
     expect(created?.category).toBe("piece");
     expect(created?.status).toBe("draft");
     expect(created?.buyerId).toBeTruthy();
+    expect(created?.quantity).toBe("3 unités");
+  });
+
+  it("sell_part : la quantité extraite de la conversation est conservée sur la pièce créée", async () => {
+    const op = makeOperation({
+      kind: "sell_part",
+      fields: { ...emptyOperationFields(), partReference: "SSR-40LA", quantity: "5 pièces" },
+    });
+    const result = await createFromOperation(op);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    const parts = await getParts();
+    const created = parts.find((p) => p.id === result.resultRef.id);
+    expect(created?.quantity).toBe("5 pièces");
+  });
+
+  it("sell_part sans quantité renseignée : quantity reste null, jamais une valeur inventée", async () => {
+    const op = makeOperation({
+      kind: "sell_part",
+      fields: { ...emptyOperationFields(), partReference: "SSR-40LA" },
+    });
+    const result = await createFromOperation(op);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    const parts = await getParts();
+    const created = parts.find((p) => p.id === result.resultRef.id);
+    expect(created?.quantity).toBeNull();
   });
 
   // Scénario 4 : un client déjà connu (même numéro WhatsApp) ne doit jamais

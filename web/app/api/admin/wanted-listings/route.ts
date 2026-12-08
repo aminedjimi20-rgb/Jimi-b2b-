@@ -31,6 +31,7 @@ export async function POST(request: NextRequest) {
     category,
     description: typeof body?.description === "string" ? body.description.trim().slice(0, 3000) : "",
     wilaya: typeof body?.wilaya === "string" ? body.wilaya.trim().slice(0, 100) : undefined,
+    quantity: typeof body?.quantity === "string" ? body.quantity.trim().slice(0, 100) || undefined : undefined,
     status,
   });
   return NextResponse.json({ ok: true, listing });

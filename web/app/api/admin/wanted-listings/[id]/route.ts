@@ -19,6 +19,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   if (typeof body.title === "string") patch.title = body.title.trim().slice(0, 200);
   if (typeof body.description === "string") patch.description = body.description.trim().slice(0, 3000);
   if (typeof body.wilaya === "string") patch.wilaya = body.wilaya.trim().slice(0, 100) || undefined;
+  if (typeof body.quantity === "string") patch.quantity = body.quantity.trim().slice(0, 100) || undefined;
   if (VALID_CATEGORIES.includes(body.category as WantedCategory)) patch.category = body.category;
   if (VALID_STATUSES.includes(body.status as WantedStatus)) patch.status = body.status;
 

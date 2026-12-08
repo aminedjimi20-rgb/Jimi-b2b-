@@ -19,6 +19,10 @@ export interface WantedListing {
   category: WantedCategory;
   description: string;
   wilaya?: string;
+  /** Quantité recherchée, en texte libre (ex: "2 unités") — optionnel,
+   *  notamment renseigné depuis une conversion de conversation (voir
+   *  lib/commercialOperations.ts). */
+  quantity?: string | null;
   status: WantedStatus;
   createdAt: string;
   /** Référence au BuyerProfile (lib/buyers.ts) demandeur — admin-only,
@@ -35,6 +39,7 @@ export type WantedListingInput = {
   category: WantedCategory;
   description: string;
   wilaya?: string;
+  quantity?: string | null;
   status: WantedStatus;
   buyerId?: string | null;
   sourceConversationId?: string | null;
@@ -68,6 +73,7 @@ function buildListing(id: string, slug: string, input: WantedListingInput, now: 
     category: input.category,
     description: input.description,
     wilaya: input.wilaya || undefined,
+    quantity: input.quantity ?? null,
     status: input.status,
     createdAt: now,
     buyerId: input.buyerId ?? null,

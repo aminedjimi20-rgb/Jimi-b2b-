@@ -173,4 +173,56 @@ describe("PATCH /api/admin/commercial-operations/[id]", () => {
       resultRef: { collection: "machines", id: "m-42" },
     });
   });
+
+  // Risque résiduel traité après l'audit : un doublon potentiel ne doit
+  // jamais être créé silencieusement, mais ne doit jamais non plus bloquer
+  // définitivement l'opération — une confirmation explicite suffit.
+  describe("doublon potentiel : confirmation explicite requise avant création", () => {
+    const duplicate = { collection: "machines" as const, id: "m-existing", label: "Haitian MA1200 (pending)" };
+
+    it("'confirm' sans confirmDuplicate sur une opération avec doublon potentiel : ne crée rien, renvoie le doublon", async () => {
+      const op = makeOperation({ possibleDuplicate: duplicate });
+      getOperationById.mockResolvedValue(op);
+      updateOperation.mockResolvedValueOnce(op);
+
+      const res = await patchRequest("op-1", { action: "confirm" });
+
+      expect(res.status).toBe(409);
+      const json = await res.json();
+      expect(json.error).toBe("duplicate_confirmation_required");
+      expect(json.duplicate).toEqual(duplicate);
+      // Jamais de création réelle sans confirmation explicite, mais pas non
+      // plus de changement d'état définitif : l'opération reste "proposed".
+      expect(createFromOperation).not.toHaveBeenCalled();
+      expect(updateOperation).toHaveBeenCalledTimes(1);
+    });
+
+    it("'confirm' avec confirmDuplicate: true : crée malgré le doublon, sans jamais bloquer l'admin", async () => {
+      const op = makeOperation({ possibleDuplicate: duplicate });
+      getOperationById.mockResolvedValue(op);
+      updateOperation.mockResolvedValueOnce(op).mockResolvedValueOnce({ ...op, status: "created" });
+      createFromOperation.mockResolvedValue({ ok: true, resultRef: { collection: "machines", id: "m-99" } });
+
+      const res = await patchRequest("op-1", { action: "confirm", confirmDuplicate: true });
+
+      expect(res.status).toBe(200);
+      expect(createFromOperation).toHaveBeenCalledTimes(1);
+      expect(updateOperation).toHaveBeenNthCalledWith(2, "op-1", {
+        status: "created",
+        resultRef: { collection: "machines", id: "m-99" },
+      });
+    });
+
+    it("'confirm' sans doublon potentiel : ne demande jamais de confirmation supplémentaire (pas de régression)", async () => {
+      const op = makeOperation({ possibleDuplicate: null });
+      getOperationById.mockResolvedValue(op);
+      updateOperation.mockResolvedValueOnce(op).mockResolvedValueOnce({ ...op, status: "created" });
+      createFromOperation.mockResolvedValue({ ok: true, resultRef: { collection: "machines", id: "m-100" } });
+
+      const res = await patchRequest("op-1", { action: "confirm" });
+
+      expect(res.status).toBe(200);
+      expect(createFromOperation).toHaveBeenCalledTimes(1);
+    });
+  });
 });

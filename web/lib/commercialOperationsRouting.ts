@@ -172,6 +172,7 @@ async function createSellPart(op: CommercialOperation): Promise<ConfirmResult> {
     brand: fields.brand || undefined,
     model: fields.model || undefined,
     wilaya: fields.location || undefined,
+    quantity: fields.quantity || null,
     description: fields.description,
     condition,
     status: "draft",
@@ -203,6 +204,7 @@ async function createWanted(op: CommercialOperation, category: WantedCategory): 
     category,
     description: fields.description,
     wilaya: fields.location || undefined,
+    quantity: fields.quantity || null,
     // Jamais publiée automatiquement : l'admin la publie explicitement
     // depuis l'onglet "Recherches publiées" une fois relue.
     status: "draft",

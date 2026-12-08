@@ -13,6 +13,7 @@ export type AdminPartInput = {
   model?: string;
   wilaya?: string;
   compatibility?: string;
+  quantity?: string | null;
   description: string;
   condition: Part["condition"];
   status: Part["status"];
@@ -55,6 +56,7 @@ function buildPart(id: string, slug: string, input: AdminPartInput): Part {
     model: input.model || undefined,
     wilaya: input.wilaya || undefined,
     compatibility: input.compatibility || undefined,
+    quantity: input.quantity ?? null,
     description: input.description,
     condition: input.condition,
     price: input.price,

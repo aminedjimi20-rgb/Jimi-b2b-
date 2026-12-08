@@ -51,6 +51,7 @@ export function WantedListingsTab({ initialListings }: { initialListings: Wanted
       category: String(form.get("category") ?? "autre") as WantedCategory,
       description: String(form.get("description") ?? ""),
       wilaya: String(form.get("wilaya") ?? ""),
+      quantity: String(form.get("quantity") ?? ""),
       status: String(form.get("status") ?? "draft") as WantedStatus,
     };
 
@@ -166,6 +167,12 @@ export function WantedListingsTab({ initialListings }: { initialListings: Wanted
                 </option>
               ))}
             </select>
+            <input
+              name="quantity"
+              defaultValue={editingListing?.quantity ?? ""}
+              placeholder="Quantité recherchée (optionnel, ex: 2 unités)"
+              className="admin-input"
+            />
             <textarea
               name="description"
               defaultValue={editingListing?.description}
@@ -213,7 +220,13 @@ export function WantedListingsTab({ initialListings }: { initialListings: Wanted
                     </span>
                   </div>
                   <p className="mt-1.5 text-sm font-bold text-[var(--color-ink)]">{listing.title}</p>
-                  {listing.wilaya && <p className="text-xs text-[var(--color-text-muted)]">{listing.wilaya}</p>}
+                  {(listing.wilaya || listing.quantity) && (
+                    <p className="text-xs text-[var(--color-text-muted)]">
+                      {[listing.wilaya, listing.quantity ? `Qté : ${listing.quantity}` : null]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  )}
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button

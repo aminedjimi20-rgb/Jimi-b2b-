@@ -12,7 +12,12 @@ const VALID_ACTIONS: Action[] = ["save", "confirm", "ignore"];
  *  - "confirm" : "Confirmer et créer" — valide les champs requis pour ce
  *                type d'opération puis crée réellement l'enregistrement
  *                (Machine/Part/WantedListing/Lead) ; en cas d'information
- *                manquante, ne crée rien et renvoie l'erreur précise.
+ *                manquante, ne crée rien et renvoie l'erreur précise. Si un
+ *                doublon potentiel a été détecté (possibleDuplicate), une
+ *                confirmation explicite (`confirmDuplicate: true`) est
+ *                exigée avant toute création réelle — jamais un blocage
+ *                permanent, juste une étape de validation supplémentaire
+ *                que l'admin peut toujours franchir.
  *  - "ignore"  : "Ignorer cette opération" — ne crée jamais rien, marque
  *                simplement la proposition comme traitée. */
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -25,6 +30,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     action?: Action;
     fields?: Partial<OperationFields>;
     selectedPhotos?: string[];
+    confirmDuplicate?: boolean;
   } | null;
 
   if (!body?.action || !VALID_ACTIONS.includes(body.action)) {
@@ -66,6 +72,17 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   });
   if (!withEdits) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
+  }
+
+  // Doublon potentiel détecté à l'extraction : la validation humaine reste
+  // décisive (on ne bloque jamais), mais une confirmation explicite et
+  // distincte du simple clic "Confirmer et créer" est exigée — l'admin voit
+  // clairement l'annonce existante avant de dupliquer volontairement.
+  if (withEdits.possibleDuplicate && !body.confirmDuplicate) {
+    return NextResponse.json(
+      { error: "duplicate_confirmation_required", duplicate: withEdits.possibleDuplicate, operation: withEdits },
+      { status: 409 }
+    );
   }
 
   const result = await createFromOperation(withEdits);
