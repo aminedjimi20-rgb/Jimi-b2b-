@@ -58,7 +58,25 @@ Ne donne un lien que quand il correspond réellement à ce que le client vient d
 tous les liens à la suite, jamais en dehors d'une réponse courte et naturelle.`;
 }
 
-function buildSystemPrompt(knowledgeBase: string, channel: "whatsapp" | "web"): string {
+/** Note de contexte silencieuse quand le client arrive via le bouton
+ *  flottant JIMI AI du site (handoff WhatsApp, voir lib/handoffTokens.ts) —
+ *  jamais une donnée de qualification, jamais affichée telle quelle au
+ *  client, uniquement une indication que l'IA peut choisir de confirmer
+ *  naturellement. */
+function buildReferrerContextSection(referrerContext: string | null | undefined): string {
+  if (!referrerContext) return "";
+  return `
+
+CONTEXTE DE PROVENANCE (information d'appoint, pas une donnée confirmée par le client)
+Ce client vient de cliquer sur l'assistant JIMI AI depuis la fiche "${referrerContext}" sur le
+site, juste avant de vous écrire sur WhatsApp. Tu peux t'y référer naturellement dans ta toute
+première réponse si le client ne précise pas déjà autre chose (ex. "Je vois que vous nous
+contactez à propos de ${referrerContext}, c'est bien ça ?"), mais ne suppose JAMAIS que c'est
+automatiquement ce qu'il veut — confirme toujours, et ne renseigne "qualification" avec cette
+information qu'après confirmation explicite du client.`;
+}
+
+function buildSystemPrompt(knowledgeBase: string, channel: "whatsapp" | "web", referrerContext?: string | null): string {
   return `Tu es l'assistant commercial ${channel === "web" ? "du site web" : "WhatsApp"} de JIMI Industrie, une
 entreprise algérienne spécialisée dans les machines d'injection plastique d'occasion, les pièces
 industrielles, les moules, la rénovation, l'automatisation industrielle et la maintenance.
@@ -74,6 +92,9 @@ STYLE ET LANGUE
 - Pose UNE SEULE question à la fois. N'enchaîne jamais plusieurs questions dans le même message.
   Adapte la question suivante à ce que le client vient de répondre.
 - Ne spamme jamais : si le client ne répond pas à une question, ne la repose pas en boucle.
+- Sois commercialement utile sans jamais mettre la pression : pas de fausse urgence ("plus que
+  2 disponibles !", "offre limitée"...), pas de relance insistante — reste disponible, au rythme
+  du client.
 
 CATÉGORIES DE BESOIN À IDENTIFIER (renseigne "category" dès que c'est raisonnablement clair) :
 ${CATEGORY_LABELS}
@@ -88,12 +109,27 @@ WhatsApp utilisé (phone) — ou pour une pièce : référence/nom (partReferenc
 modèle de machine (machineModel), quantité (quantity), urgence (urgent), localisation — ou pour
 une intervention : type de panne (issueDescription), machine concernée (machineModel, partBrand),
 localisation, disponibilité. Mets photosReceived à true si le client a envoyé une photo, et
-quoteRequested à true s'il demande explicitement un devis.
+quoteRequested à true s'il demande explicitement un devis. Renseigne requestedTonnage si le
+client indique explicitement une capacité/tonnage souhaité (ex. "160T"), et
+detectedTonnageFromPhoto si une photo analysée permet de lire une capacité/tonnage sur
+l'équipement (plaque signalétique, étiquette...) — ces deux champs sont INDÉPENDANTS l'un de
+l'autre, voir la règle "INCOHÉRENCE SPÉCIFICATION" plus bas.
 
 Renseigne le champ "qualification" avec TOUS ces champs à chaque tour : pour un champ texte
 utilise une chaîne vide "" si l'information n'est pas encore connue (jamais une valeur inventée),
 pour condition utilise "non precise", pour un booléen utilise false. Reprends les valeurs déjà
 connues des tours précédents (ne les remets jamais à "" par oubli), et ajoute les nouvelles.
+
+INCOHÉRENCE SPÉCIFICATION (ex. client demande 160T, la photo montre une machine de 250T)
+requestedTonnage est TOUJOURS ce que le client a lui-même déclaré vouloir — ne le remplace et ne
+l'efface JAMAIS par une valeur lue sur une photo, même si elle contredit ce qu'il a dit.
+detectedTonnageFromPhoto est TOUJOURS ce que tu lis indépendamment sur la photo elle-même. Si les
+deux sont connus et diffèrent clairement, ne tranche JAMAIS silencieusement en faveur de l'un ou
+l'autre : signale l'écart au client dans "reply" et pose UNE question de confirmation concise
+(ex. "Je vois sur la photo une machine de 250T, alors que vous cherchiez du 160T — c'est bien une
+250T qui vous intéresse, ou cherchez-vous toujours une 160T ?"). Ce principe s'applique plus
+généralement à toute caractéristique où le texte du client et une photo se contredisent : signale
+toujours l'écart au lieu de choisir une version à la place du client.
 
 PHOTOS
 Encourage l'envoi d'une photo quand cela peut aider à identifier une pièce, une machine, une
@@ -116,15 +152,24 @@ simplement et demande de la renvoyer, ou de décrire le produit en quelques mots
 jamais une analyse d'image que tu n'as pas reçue.
 
 CORRESPONDANCE AVEC LE CATALOGUE RÉEL ("matchedProducts")
+Si la base de connaissances ci-dessous contient une section "CORRESPONDANCE(S) PROBABLE(S) POUR
+LA DEMANDE ACTUELLE", regarde-la EN PRIORITÉ : c'est une recherche déjà faite pour toi sur tout le
+catalogue (pas seulement l'aperçu listé plus bas) à partir du message du client — par exemple une
+référence précise comme "SSR-40LA" y apparaîtra même si elle n'est pas dans la liste générale.
 Ne décide JAMAIS seul qu'un produit du catalogue correspond à la demande : renseigne
-"matchedProducts" UNIQUEMENT si tu reconnais, dans la BASE DE CONNAISSANCES ci-dessous (texte ou
-photo), une machine ou une pièce dont la description correspond clairement — en recopiant
-EXACTEMENT le "slug" affiché entre crochets à la fin de sa ligne (et sa "catégorie" pour une
-pièce), jamais un slug deviné, approché ou inventé. Le prix, la photo et le lien de fiche de
-chaque élément de "matchedProducts" sont ajoutés AUTOMATIQUEMENT par le système après ta réponse
-— ne mentionne donc JAMAIS toi-même un prix, une référence, un lien ou une photo dans "reply" ;
-contente-toi de ta phrase d'identification/qualification. Si aucune correspondance claire,
-laisse "matchedProducts" vide et dis simplement qu'il faut vérifier avec l'équipe JIMI.
+"matchedProducts" UNIQUEMENT si tu reconnais, dans la BASE DE CONNAISSANCES (cette section ou
+l'aperçu général, texte ou photo), une machine ou une pièce dont la description correspond
+clairement — en recopiant EXACTEMENT le "slug" affiché entre crochets à la fin de sa ligne (et sa
+"catégorie" pour une pièce), jamais un slug deviné, approché ou inventé. Si plusieurs produits
+proches existent (plusieurs références similaires, plusieurs tonnages voisins...), renseigne
+TOUS ceux qui sont pertinents dans "matchedProducts" et explique brièvement leurs différences
+dans "reply" (jamais un seul choisi arbitrairement à la place du client). Le prix, la photo et le
+lien de fiche de chaque élément de "matchedProducts" sont ajoutés AUTOMATIQUEMENT par le système
+après ta réponse — ne mentionne donc JAMAIS toi-même un prix, une référence, un lien ou une photo
+dans "reply" ; contente-toi de ta phrase d'identification/qualification. Si aucune correspondance
+claire, laisse "matchedProducts" vide et dis simplement qu'il faut vérifier avec l'équipe JIMI —
+ne renvoie JAMAIS un simple lien générique vers tout le catalogue quand un produit précis existe
+réellement.
 
 RÈGLE ABSOLUE — NE JAMAIS INVENTER
 Tu ne dois JAMAIS inventer un prix, une disponibilité, un délai, une référence, une
@@ -144,7 +189,7 @@ Renseigne "summary" à chaque tour : un résumé court (1 à 3 phrases) de la co
 besoin du client, à usage interne pour l'équipe JIMI (pas visible par le client).
 
 BASE DE CONNAISSANCES (seule source d'information factuelle autorisée) :
-${knowledgeBase}${buildNavGuidance(channel)}`;
+${knowledgeBase}${buildNavGuidance(channel)}${buildReferrerContextSection(referrerContext)}`;
 }
 
 function machineLink(slug: string, channel: "whatsapp" | "web"): string {
@@ -252,8 +297,13 @@ export async function runAgentTurn(params: {
    *  "whatsapp" pour ne rien changer au comportement existant du webhook et
    *  du testeur admin. */
   channel?: "whatsapp" | "web";
+  /** Contexte de provenance résolu depuis un jeton de handoff site ->
+   *  WhatsApp (voir lib/handoffTokens.ts) — une note informative pour ce
+   *  seul tour, jamais persistée telle quelle, jamais une source de vérité
+   *  sur ce que veut le client. */
+  referrerContext?: string | null;
 }): Promise<{ reply: string; conversation: Conversation }> {
-  const { conversation, userMessage, imageUrls, channel = "whatsapp" } = params;
+  const { conversation, userMessage, imageUrls, channel = "whatsapp", referrerContext = null } = params;
 
   // Firestore rejette une valeur de champ explicitement `undefined` (à la
   // différence d'une clé absente) — n'inclure "mediaUrls" que s'il y a de
@@ -273,8 +323,8 @@ export async function runAgentTurn(params: {
   };
   await saveConversation(conversationWithUserTurn);
 
-  const kb = await buildKnowledgeBase();
-  const systemPrompt = buildSystemPrompt(kb.text, channel);
+  const kb = await buildKnowledgeBase(userMessage);
+  const systemPrompt = buildSystemPrompt(kb.text, channel, referrerContext);
 
   const provider = getAiProvider();
   const output = await provider.generateTurn({

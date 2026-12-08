@@ -49,6 +49,8 @@ const QUALIFICATION_LABELS: Record<keyof QualificationData, string> = {
   urgent: "Urgent",
   photosReceived: "Photo reçue",
   quoteRequested: "Devis demandé",
+  requestedTonnage: "Tonnage demandé",
+  detectedTonnageFromPhoto: "Tonnage détecté (photo)",
 };
 
 function timeAgo(iso: string): string {

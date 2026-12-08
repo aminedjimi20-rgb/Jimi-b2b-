@@ -23,6 +23,13 @@ export const siteConfig = {
     whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "213654486224", // format international sans "+" ni espaces
     phoneDisplay: process.env.NEXT_PUBLIC_PHONE_DISPLAY || "+213 654 486 224",
     phoneHref: process.env.NEXT_PUBLIC_PHONE_HREF || "+213654486224",
+    // Numéro WhatsApp Cloud API connecté à l'assistant JIMI AI — distinct du
+    // numéro professionnel ci-dessus (usage manuel, app WhatsApp Business
+    // classique). Utilisé uniquement pour ouvrir wa.me depuis le bouton
+    // flottant JIMI AI (voir components/JimiAiWidget.tsx) ; l'envoi réel des
+    // réponses automatiques passe par WHATSAPP_PHONE_NUMBER_ID (Graph API),
+    // pas par cette valeur.
+    whatsappNumberAi: process.env.NEXT_PUBLIC_WHATSAPP_AI_NUMBER || "213562772539",
     // Second numéro joignable (WhatsApp et téléphone) — affiché en complément sur la page Contact et le footer.
     whatsappNumberSecondary: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER_2 || "213777168962",
     phoneDisplaySecondary: process.env.NEXT_PUBLIC_PHONE_DISPLAY_2 || "+213 777 168 962",

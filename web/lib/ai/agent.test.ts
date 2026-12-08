@@ -67,6 +67,8 @@ const successOutput: AgentTurnOutput = {
     urgent: false,
     photosReceived: false,
     quoteRequested: false,
+    requestedTonnage: "",
+    detectedTonnageFromPhoto: "",
   },
   matchedProducts: [],
   humanHandoffRequested: false,
@@ -253,6 +255,60 @@ describe("runAgentTurn", () => {
       const { reply } = await runAgentTurn({ conversation, userMessage: "Voici une photo" });
 
       expect(reply).toContain("https://www.jimi-industrie.com/machines/haitian-ma1200-2019");
+    });
+  });
+
+  describe("contexte de provenance (handoff site -> WhatsApp)", () => {
+    it("injecte le contexte de provenance dans le prompt système quand il est fourni", async () => {
+      generateTurn.mockResolvedValue(successOutput);
+      const conversation = makeConversation();
+
+      await runAgentTurn({
+        conversation,
+        userMessage: "Bonjour",
+        referrerContext: "Haitian MA1200 (120T)",
+      });
+
+      const { systemPrompt } = generateTurn.mock.calls[0][0] as { systemPrompt: string };
+      expect(systemPrompt).toContain("CONTEXTE DE PROVENANCE");
+      expect(systemPrompt).toContain("Haitian MA1200 (120T)");
+    });
+
+    it("n'ajoute aucune section de contexte de provenance quand il n'y en a pas (comportement par défaut)", async () => {
+      generateTurn.mockResolvedValue(successOutput);
+      const conversation = makeConversation();
+
+      await runAgentTurn({ conversation, userMessage: "Bonjour" });
+
+      const { systemPrompt } = generateTurn.mock.calls[0][0] as { systemPrompt: string };
+      expect(systemPrompt).not.toContain("CONTEXTE DE PROVENANCE");
+    });
+  });
+
+  describe("incohérence spécification déclarée vs photo (ex. 160T demandé, photo montre 250T)", () => {
+    it("le prompt système interdit d'écraser la capacité déclarée par une valeur lue sur une photo", async () => {
+      generateTurn.mockResolvedValue(successOutput);
+      const conversation = makeConversation();
+
+      await runAgentTurn({ conversation, userMessage: "Je cherche une 160T" });
+
+      const { systemPrompt } = generateTurn.mock.calls[0][0] as { systemPrompt: string };
+      expect(systemPrompt).toContain("INCOHÉRENCE SPÉCIFICATION");
+      expect(systemPrompt).toContain("requestedTonnage");
+      expect(systemPrompt).toContain("detectedTonnageFromPhoto");
+    });
+
+    it("conserve requestedTonnage déjà connu même si l'IA renvoie un detectedTonnageFromPhoto différent", async () => {
+      generateTurn.mockResolvedValue({
+        ...successOutput,
+        qualification: { ...successOutput.qualification, detectedTonnageFromPhoto: "250T" },
+      });
+      const conversation = makeConversation({ qualification: { requestedTonnage: "160T" } });
+
+      const { conversation: updated } = await runAgentTurn({ conversation, userMessage: "Voici la photo" });
+
+      expect(updated.qualification.requestedTonnage).toBe("160T");
+      expect(updated.qualification.detectedTonnageFromPhoto).toBe("250T");
     });
   });
 });

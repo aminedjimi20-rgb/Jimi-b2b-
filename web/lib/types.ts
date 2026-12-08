@@ -238,6 +238,15 @@ export interface QualificationData {
   urgent?: boolean | null;
   photosReceived?: boolean | null;
   quoteRequested?: boolean | null;
+  /** Capacité/tonnage EXPLICITEMENT demandé par le client (texte libre, ex.
+   *  "160T") — ne doit jamais être écrasé par une valeur lue sur une photo,
+   *  voir detectedTonnageFromPhoto et lib/ai/agent.ts. */
+  requestedTonnage?: string | null;
+  /** Capacité/tonnage lu sur une photo envoyée par le client (plaque
+   *  signalétique, étiquette...) — distinct de requestedTonnage : les deux
+   *  peuvent diverger (ex. client demande 160T, photo montre une machine de
+   *  250T), auquel cas l'IA doit signaler l'écart plutôt que trancher. */
+  detectedTonnageFromPhoto?: string | null;
 }
 
 export interface Conversation {

@@ -11,6 +11,8 @@ import { uploadBufferToCloudinary } from "@/lib/cloudinaryServerUpload";
 import { getOrCreateConversationByPhone, appendMessage, saveConversation } from "@/lib/conversationsStore";
 import { runAgentTurn, shouldAiRespond } from "@/lib/ai/agent";
 import { notifyAdminIfNeeded } from "@/lib/adminAlerts";
+import { HANDOFF_REF_PATTERN, consumeHandoffToken } from "@/lib/handoffTokens";
+import { wasAlreadyProcessed, markProcessed } from "@/lib/webhookDedup";
 
 /**
  * Webhook WhatsApp Business Platform (Meta Cloud API).
@@ -55,6 +57,7 @@ interface WhatsAppWebhookPayload {
       value?: {
         contacts?: { profile?: { name?: string }; wa_id?: string }[];
         messages?: {
+          id?: string;
           from?: string;
           type?: string;
           text?: { body?: string };
@@ -97,6 +100,13 @@ export async function POST(request: NextRequest) {
         const from = message.from;
         if (!from) continue;
 
+        // Meta peut renvoyer le même webhook (timeout réseau, absence
+        // d'accusé 200 à temps...) — l'id de message WhatsApp (wamid) est
+        // stable d'un envoi à l'autre, contrairement au contenu, donc un
+        // identifiant fiable pour ignorer un doublon avant tout traitement
+        // (message dupliqué, réponse IA dupliquée, alerte admin dupliquée).
+        if (message.id && (await wasAlreadyProcessed(message.id))) continue;
+
         const isPhoto = message.type === "image";
         let text = message.text?.body ?? "";
         let imageUrls: string[] | undefined;
@@ -118,6 +128,20 @@ export async function POST(request: NextRequest) {
             }
           }
           text = message.image?.caption?.trim() || "[Photo envoyée]";
+        }
+
+        // Handoff site -> WhatsApp (bouton flottant JIMI AI, voir
+        // lib/handoffTokens.ts) : le message pré-rempli porte une référence
+        // "[ref:xxxxxxxxxx]" sur sa propre ligne, jamais montrée à l'IA ni
+        // au client — un jeton absent, expiré ou déjà consommé retombe
+        // simplement sur une conversation WhatsApp normale, sans contexte.
+        let referrerContext: string | null = null;
+        const refMatch = text.match(HANDOFF_REF_PATTERN);
+        if (refMatch) {
+          text = text.replace(HANDOFF_REF_PATTERN, "").trim();
+          const context = await consumeHandoffToken(refMatch[1]);
+          if (context) referrerContext = context.label;
+          if (!text) text = "Bonjour 👋";
         }
         if (!text) continue;
 
@@ -145,6 +169,7 @@ export async function POST(request: NextRequest) {
                 previousQualification,
               });
             }
+            if (message.id) await markProcessed(message.id);
             continue;
           }
 
@@ -152,9 +177,11 @@ export async function POST(request: NextRequest) {
             conversation,
             userMessage: text,
             imageUrls,
+            referrerContext,
           });
           await saveConversation(updated);
           await sendWhatsAppTextMessage(from, reply);
+          if (message.id) await markProcessed(message.id);
           await notifyAdminIfNeeded({
             conversation: updated,
             isNewConversation,

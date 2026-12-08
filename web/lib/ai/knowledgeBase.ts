@@ -1,5 +1,6 @@
 import { getPublicMachines, getPublicParts, type PublicMachine } from "@/lib/data";
 import { getBusinessInfo } from "@/lib/businessInfoStore";
+import { searchMachines, searchParts } from "@/lib/catalogSearch";
 import type { Part, PartCategory } from "@/lib/types";
 
 // Caps how many catalogue items are serialized into the prompt — keeps
@@ -47,8 +48,15 @@ export interface KnowledgeBase {
  *  l'IA — elle ne doit jamais répondre à partir d'autre chose que ce
  *  texte, et chaque "correspondance catalogue" qu'elle identifie est
  *  revérifiée par le code contre ces mêmes listes (jamais une simple
- *  confiance dans la sortie du modèle). */
-export async function buildKnowledgeBase(): Promise<KnowledgeBase> {
+ *  confiance dans la sortie du modèle).
+ *
+ *  `searchQuery` (typiquement le dernier message du client) déclenche en
+ *  plus une recherche déterministe sur le catalogue COMPLET (lib/catalogSearch.ts),
+ *  présentée en tête de prompt — une référence précise (ex. "SSR-40LA")
+ *  reste ainsi trouvable même si elle n'apparaît pas dans l'aperçu plafonné
+ *  ci-dessous, et ses correspondances rejoignent `machines`/`parts` pour que
+ *  la vérification de "matchedProducts" les accepte aussi. */
+export async function buildKnowledgeBase(searchQuery?: string): Promise<KnowledgeBase> {
   const [allMachines, allParts, businessInfo] = await Promise.all([
     getPublicMachines(),
     getPublicParts(),
@@ -56,6 +64,26 @@ export async function buildKnowledgeBase(): Promise<KnowledgeBase> {
   ]);
 
   const sections: string[] = [];
+
+  // --- Correspondances probables pour la demande actuelle (hors plafond) ---
+  const searchedMachines = searchQuery ? searchMachines(searchQuery, allMachines) : [];
+  const searchedParts = searchQuery ? searchParts(searchQuery, allParts) : [];
+  if (searchedMachines.length > 0 || searchedParts.length > 0) {
+    const lines = [
+      ...searchedMachines.map(
+        (m) =>
+          `- [MACHINE] ${m.brand} ${m.model}, ${m.tonnage}T, année ${m.year}, ${formatPrice(m.price, m.priceOnRequest)} [slug: ${m.slug}]`
+      ),
+      ...searchedParts.map(
+        (p) =>
+          `- [PIÈCE] ${p.name} (réf. ${p.reference})${p.brand ? `, marque ${p.brand}` : ""} — ${formatPrice(p.price, p.priceOnRequest)} [slug: ${p.slug}, catégorie: ${p.category}]`
+      ),
+    ];
+    sections.push(
+      "CORRESPONDANCE(S) PROBABLE(S) POUR LA DEMANDE ACTUELLE DU CLIENT (déjà recherchées pour toi dans tout le catalogue, y compris au-delà de l'aperçu ci-dessous — vérifie si l'une correspond vraiment avant de répondre) :\n" +
+        lines.join("\n")
+    );
+  }
 
   // --- Machines ---
   const availableMachines = allMachines.filter((m) => m.status === "published").slice(0, MAX_MACHINES);
@@ -125,5 +153,13 @@ export async function buildKnowledgeBase(): Promise<KnowledgeBase> {
       ? "Aucune information n'est actuellement disponible dans la base de connaissances."
       : sections.join("\n\n");
 
-  return { text, machines: availableMachines, parts: availableParts };
+  // Union avec les correspondances de recherche (dédoublonnées par slug) :
+  // un slug trouvé par la recherche mais absent de l'aperçu plafonné doit
+  // quand même être accepté si l'IA le recopie dans "matchedProducts".
+  const machinesBySlug = new Map(availableMachines.map((m) => [m.slug, m]));
+  for (const m of searchedMachines) machinesBySlug.set(m.slug, m);
+  const partsBySlug = new Map(availableParts.map((p) => [p.slug, p]));
+  for (const p of searchedParts) partsBySlug.set(p.slug, p);
+
+  return { text, machines: [...machinesBySlug.values()], parts: [...partsBySlug.values()] };
 }

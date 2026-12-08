@@ -1210,7 +1210,8 @@
     "generalContact": "Hello JIMI, I'd like more information about your services.",
     "buyRequest": "Hello JIMI, I'm looking for an injection machine. I'd like to send you my criteria.",
     "sellRequest": "Hello JIMI, I'd like to offer an injection machine for sale.",
-    "sellEquipmentRequest": "Hello JIMI, I'd like to offer equipment for sale (machine, part or mold)."
+    "sellEquipmentRequest": "Hello JIMI, I'd like to offer equipment for sale (machine, part or mold).",
+    "aiAssistant": "Hello 👋 I'd like to talk to the JIMI AI assistant."
   },
   "notFound": {
     "title": "Page not found",

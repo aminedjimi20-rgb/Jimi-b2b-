@@ -1210,7 +1210,8 @@
     "generalContact": "Bonjour JIMI, j'aimerais avoir plus d'informations sur vos services.",
     "buyRequest": "Bonjour JIMI, je recherche une machine d'injection. Je souhaite vous transmettre mes critères.",
     "sellRequest": "Bonjour JIMI, je souhaite vous proposer une machine d'injection à la vente.",
-    "sellEquipmentRequest": "Bonjour JIMI, je souhaite vous proposer à la vente un équipement (machine, pièce ou moule)."
+    "sellEquipmentRequest": "Bonjour JIMI, je souhaite vous proposer à la vente un équipement (machine, pièce ou moule).",
+    "aiAssistant": "Bonjour 👋 je souhaite être conseillé par l'assistant JIMI AI."
   },
   "notFound": {
     "title": "Page introuvable",

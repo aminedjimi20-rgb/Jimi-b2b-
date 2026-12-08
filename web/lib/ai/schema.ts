@@ -33,6 +33,8 @@ export const QualificationSchema = z.object({
   urgent: z.boolean(),
   photosReceived: z.boolean(),
   quoteRequested: z.boolean(),
+  requestedTonnage: z.string(),
+  detectedTonnageFromPhoto: z.string(),
 });
 
 // Pas de .describe() ici, pour la même raison que QualificationSchema
