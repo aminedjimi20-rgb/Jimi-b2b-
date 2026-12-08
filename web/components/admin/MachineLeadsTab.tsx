@@ -5,6 +5,7 @@ import type { MachineLead, LeadStatus, CommissionType, CommissionStatus } from "
 import type { SellerProfile } from "@/lib/sellers";
 import type { BuyerProfile } from "@/lib/buyers";
 import { RefreshCw, MessageCircle, Phone, Mail, Trash2, Clock } from "lucide-react";
+import { useDeepLinkHighlight } from "./useDeepLinkHighlight";
 
 const STATUS_LABELS: Record<LeadStatus, string> = {
   new: "Nouveau",
@@ -41,15 +42,19 @@ export function MachineLeadsTab({
   initialLeads,
   sellers,
   buyers,
+  focusId = null,
 }: {
   initialLeads: MachineLead[];
   sellers: SellerProfile[];
   buyers: BuyerProfile[];
+  focusId?: string | null;
 }) {
   const [leads, setLeads] = useState(initialLeads);
   const [loading, setLoading] = useState(false);
   const sellerById = new Map(sellers.map((s) => [s.id, s]));
   const buyerById = new Map(buyers.map((b) => [b.id, b]));
+
+  useDeepLinkHighlight(focusId ? `machine-lead-${focusId}` : null, leads.length);
 
   async function refresh() {
     setLoading(true);
@@ -125,7 +130,13 @@ export function MachineLeadsTab({
             const buyer = buyerById.get(l.buyerId);
             const seller = l.sellerId ? sellerById.get(l.sellerId) : null;
             return (
-              <div key={l.id} className="rounded-xl border border-[var(--color-border)] bg-white p-4 md:p-5">
+              <div
+                key={l.id}
+                id={`machine-lead-${l.id}`}
+                className={`rounded-xl border bg-white p-4 md:p-5 ${
+                  l.id === focusId ? "border-[var(--color-accent)] ring-2 ring-[var(--color-accent)]" : "border-[var(--color-border)]"
+                }`}
+              >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${STATUS_TONE[l.status]}`}>

@@ -66,9 +66,16 @@ function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });
 }
 
-export function ConversationsTab() {
+const CHANNEL_LABELS: Record<Conversation["channel"], string> = {
+  whatsapp: "WhatsApp",
+  web: "Site web",
+  test: "Test",
+};
+
+export function ConversationsTab({ initialSelectedId = null }: { initialSelectedId?: string | null }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);
+  const appliedDeepLinkRef = useRef(!initialSelectedId);
   const [statusFilter, setStatusFilter] = useState<ConversationStatus | "all">("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -109,6 +116,22 @@ export function ConversationsTab() {
     () => conversations.find((c) => c.id === selectedId) ?? null,
     [conversations, selectedId]
   );
+
+  // Lien profond depuis une notification admin (?tab=conversations&id=...) :
+  // une fois la conversation visée chargée, on s'assure qu'elle est visible
+  // (filtre "Toutes") et on scrolle la liste jusqu'à sa ligne — une seule
+  // fois, pour ne pas reposer le filtre si l'admin le change ensuite.
+  useEffect(() => {
+    if (appliedDeepLinkRef.current || !initialSelectedId) return;
+    if (!conversations.some((c) => c.id === initialSelectedId)) return;
+    // Un seul ajustement de filtre, déclenché une fois par l'arrivée réseau
+    // de la conversation visée (pas par un re-render) — appliedDeepLinkRef
+    // empêche toute cascade.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setStatusFilter("all");
+    document.getElementById(`conversation-row-${initialSelectedId}`)?.scrollIntoView({ block: "center" });
+    appliedDeepLinkRef.current = true;
+  }, [initialSelectedId, conversations]);
 
   useEffect(() => {
     transcriptEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -183,11 +206,11 @@ export function ConversationsTab() {
       <div className="rounded-xl border border-[var(--color-border)] bg-white p-5">
         <div className="mb-1 flex items-center gap-2">
           <MessageCircle size={18} className="text-[var(--color-accent)]" />
-          <h2 className="text-base font-bold text-[var(--color-ink)]">Conversations WhatsApp</h2>
+          <h2 className="text-base font-bold text-[var(--color-ink)]">Conversations</h2>
         </div>
         <p className="text-sm text-[var(--color-text-muted)]">
-          Suivi en temps réel des conversations réelles avec les clients. L&apos;IA continue de
-          répondre automatiquement même si vous n&apos;êtes pas sur cette page.
+          Suivi en temps réel des conversations WhatsApp et du widget IA du site. L&apos;IA continue
+          de répondre automatiquement même si vous n&apos;êtes pas sur cette page.
         </p>
       </div>
 
@@ -223,6 +246,7 @@ export function ConversationsTab() {
               return (
                 <button
                   key={c.id}
+                  id={`conversation-row-${c.id}`}
                   onClick={() => setSelectedId(c.id)}
                   className={`flex flex-col gap-1 border-b border-[var(--color-border)] p-3.5 text-left transition-colors last:border-b-0 ${
                     selectedId === c.id ? "bg-[var(--color-surface-2)]" : "hover:bg-[var(--color-surface-2)]/60"
@@ -230,7 +254,9 @@ export function ConversationsTab() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm font-semibold text-[var(--color-ink)]">
-                      {c.customerName || c.customerPhone || "Test"}
+                      {c.customerName ||
+                        c.customerPhone ||
+                        (c.channel === "web" ? "Visiteur site" : c.channel === "test" ? "Test" : "Client")}
                     </span>
                     <span className="shrink-0 text-[11px] text-[var(--color-text-muted)]">{timeAgo(c.updatedAt)}</span>
                   </div>
@@ -246,6 +272,9 @@ export function ConversationsTab() {
                     </span>
                     <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${STATUS_STYLES[c.status]}`}>
                       {STATUS_LABELS[c.status]}
+                    </span>
+                    <span className="rounded-full bg-[var(--color-surface-2)] px-2 py-0.5 text-[10px] text-[var(--color-text-muted)]">
+                      {CHANNEL_LABELS[c.channel]}
                     </span>
                     {c.category && (
                       <span className="rounded-full bg-[var(--color-surface-2)] px-2 py-0.5 text-[10px] text-[var(--color-text-muted)]">

@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Machine } from "@/lib/types";
 import type { SellerProfile } from "@/lib/sellers";
 import { RefreshCw, MessageCircle, Phone, Mail } from "lucide-react";
+import { useDeepLinkHighlight } from "./useDeepLinkHighlight";
 
 const STATUS_LABELS: Record<string, string> = {
   draft: "Brouillon",
@@ -26,12 +27,16 @@ const STATUS_TONE: Record<string, string> = {
 export function SellersTab({
   initialSellers,
   machines,
+  focusId = null,
 }: {
   initialSellers: SellerProfile[];
   machines: Machine[];
+  focusId?: string | null;
 }) {
   const [sellers, setSellers] = useState(initialSellers);
   const [loading, setLoading] = useState(false);
+
+  useDeepLinkHighlight(focusId ? `seller-${focusId}` : null, sellers.length);
 
   async function refresh() {
     setLoading(true);
@@ -67,7 +72,13 @@ export function SellersTab({
           {sellers.map((s) => {
             const sellerMachines = machines.filter((m) => m.sellerId === s.id);
             return (
-              <div key={s.id} className="rounded-xl border border-[var(--color-border)] bg-white p-4 md:p-5">
+              <div
+                key={s.id}
+                id={`seller-${s.id}`}
+                className={`rounded-xl border bg-white p-4 md:p-5 ${
+                  s.id === focusId ? "border-[var(--color-accent)] ring-2 ring-[var(--color-accent)]" : "border-[var(--color-border)]"
+                }`}
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-sm font-bold text-[var(--color-ink)]">

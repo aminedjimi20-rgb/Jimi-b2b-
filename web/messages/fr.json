@@ -1249,5 +1249,19 @@
     "subtitle": "Quelque chose s'est mal passé de notre côté. Vous pouvez réessayer ou revenir à l'accueil.",
     "retry": "Réessayer",
     "home": "Retour à l'accueil"
+  },
+  "aiWidget": {
+    "openLabel": "Assistant JIMI AI",
+    "closeLabel": "Fermer l'assistant",
+    "title": "JIMI AI",
+    "subtitle": "Assistant commercial JIMI Industrie",
+    "placeholder": "Écrivez votre message…",
+    "send": "Envoyer",
+    "welcome": "Bonjour 👋 Je suis l'assistant JIMI AI. Je peux vous aider à rechercher une machine ou une pièce, publier une annonce, ou demander un devis. Comment puis-je vous aider ?",
+    "thinking": "JIMI AI écrit…",
+    "errorMessage": "Désolé, je rencontre un souci technique. Vous pouvez réessayer, ou nous contacter directement sur WhatsApp.",
+    "whatsappFallback": "Contacter sur WhatsApp",
+    "humanRequired": "Un membre de notre équipe va prendre le relais sur cette conversation.",
+    "closed": "Cette conversation est terminée. Démarrez une nouvelle discussion si besoin."
   }
 }

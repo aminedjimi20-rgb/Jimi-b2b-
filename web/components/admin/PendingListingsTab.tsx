@@ -4,6 +4,7 @@ import { useState, FormEvent } from "react";
 import type { Machine, MachineDrive } from "@/lib/types";
 import type { SellerProfile } from "@/lib/sellers";
 import { PhotoUploader } from "@/components/forms/MediaUploader";
+import { useDeepLinkHighlight } from "./useDeepLinkHighlight";
 import {
   RefreshCw,
   Check,
@@ -36,13 +37,17 @@ const STATUS_TONE: Record<string, string> = {
 export function PendingListingsTab({
   initialMachines,
   sellers,
+  focusId = null,
 }: {
   initialMachines: Machine[];
   sellers: SellerProfile[];
+  focusId?: string | null;
 }) {
   const [machines, setMachines] = useState(initialMachines);
   const sellerById = new Map(sellers.map((s) => [s.id, s]));
   const [loading, setLoading] = useState(false);
+
+  useDeepLinkHighlight(focusId ? `pending-machine-${focusId}` : null, machines.length);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editPhotos, setEditPhotos] = useState<string[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -147,7 +152,13 @@ export function PendingListingsTab({
       ) : (
         <div className="flex flex-col gap-4">
           {machines.map((m) => (
-            <div key={m.id} className="rounded-xl border border-[var(--color-border)] bg-white p-4 md:p-5">
+            <div
+              key={m.id}
+              id={`pending-machine-${m.id}`}
+              className={`rounded-xl border bg-white p-4 md:p-5 ${
+                m.id === focusId ? "border-[var(--color-accent)] ring-2 ring-[var(--color-accent)]" : "border-[var(--color-border)]"
+              }`}
+            >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${STATUS_TONE[m.status]}`}>

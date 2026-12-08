@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { submitMachineForReview, type SellerListingInput } from "@/lib/machinesStore";
 import { findOrCreateSeller } from "@/lib/sellers";
-import { notifyAdminNewListing } from "@/lib/notifications";
+import { notifyAdminNewListing, notifyAdminNewRegistration } from "@/lib/notifications";
 import { isRateLimited } from "@/lib/rateLimit";
 import { sanitizeUrl } from "@/lib/sanitize";
 import type { MachineDrive } from "@/lib/types";
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
     description = `${description}\nDisponibilité : ${b.availability.trim()}`;
   }
 
-  const seller = await findOrCreateSeller({
+  const { seller, isNew } = await findOrCreateSeller({
     name,
     phone,
     whatsapp,
@@ -82,6 +82,7 @@ export async function POST(request: NextRequest) {
     wilaya: sellerWilaya,
     company,
   });
+  if (isNew) await notifyAdminNewRegistration("seller", seller);
 
   const input: SellerListingInput = {
     brand,

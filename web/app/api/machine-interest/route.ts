@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getMachines } from "@/lib/data";
 import { findOrCreateBuyer } from "@/lib/buyers";
 import { addMachineLead } from "@/lib/machineLeads";
-import { notifyAdminNewInterest } from "@/lib/notifications";
+import { notifyAdminNewInterest, notifyAdminNewRegistration } from "@/lib/notifications";
 import { isRateLimited } from "@/lib/rateLimit";
 
 const MAX_TEXT = 2000;
@@ -57,7 +57,8 @@ export async function POST(request: NextRequest) {
   const wilaya = typeof b.wilaya === "string" && b.wilaya.trim() ? b.wilaya.trim().slice(0, 100) : null;
   const message = typeof b.message === "string" ? b.message.trim().slice(0, MAX_TEXT) : "";
 
-  const buyer = await findOrCreateBuyer({ name, company, phone, whatsapp, email, wilaya });
+  const { buyer, isNew } = await findOrCreateBuyer({ name, company, phone, whatsapp, email, wilaya });
+  if (isNew) await notifyAdminNewRegistration("buyer", buyer);
 
   const lead = await addMachineLead({
     machineId: machine.id,
@@ -68,7 +69,7 @@ export async function POST(request: NextRequest) {
     message,
   });
 
-  await notifyAdminNewInterest(machine);
+  await notifyAdminNewInterest(machine, lead.id);
 
   return NextResponse.json({ ok: true, id: lead.id });
 }

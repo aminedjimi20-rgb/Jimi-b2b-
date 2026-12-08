@@ -146,6 +146,16 @@ export async function createTestConversation(): Promise<Conversation> {
   return conversation;
 }
 
+/** Crée une nouvelle conversation pour le widget IA du site (channel
+ *  "web") — un visiteur anonyme n'a pas de numéro de téléphone, la
+ *  conversation est donc identifiée uniquement par son id, que le widget
+ *  conserve côté client (localStorage) pour les tours suivants. */
+export async function createWebConversation(): Promise<Conversation> {
+  const conversation = newConversation("web", null);
+  await saveConversation(conversation);
+  return conversation;
+}
+
 export async function saveConversation(conversation: Conversation): Promise<void> {
   conversation.updatedAt = new Date().toISOString();
   return isFirebaseConfigured() ? dbSaveConversation(conversation) : fileSaveConversation(conversation);

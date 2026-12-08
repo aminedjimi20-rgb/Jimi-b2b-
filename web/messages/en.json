@@ -1249,5 +1249,19 @@
     "subtitle": "Something went wrong on our end. You can try again or go back home.",
     "retry": "Try again",
     "home": "Back to home"
+  },
+  "aiWidget": {
+    "openLabel": "JIMI AI Assistant",
+    "closeLabel": "Close assistant",
+    "title": "JIMI AI",
+    "subtitle": "JIMI Industrie sales assistant",
+    "placeholder": "Type your message…",
+    "send": "Send",
+    "welcome": "Hi 👋 I'm the JIMI AI assistant. I can help you search for a machine or part, list an item for sale, or request a quote. How can I help?",
+    "thinking": "JIMI AI is typing…",
+    "errorMessage": "Sorry, I'm having a technical issue. You can try again, or contact us directly on WhatsApp.",
+    "whatsappFallback": "Contact on WhatsApp",
+    "humanRequired": "A member of our team will take over this conversation.",
+    "closed": "This conversation is closed. Start a new one if you need anything else."
   }
 }

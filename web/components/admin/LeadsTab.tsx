@@ -5,6 +5,7 @@ import type { Lead, LeadType } from "@/lib/leads";
 import type { PartCategory } from "@/lib/types";
 import type { WantedCategory } from "@/lib/wantedListingsStore";
 import { Trash2, RefreshCw, MessageCircle, Phone, Mail, Check, CheckCircle2 } from "lucide-react";
+import { useDeepLinkHighlight } from "./useDeepLinkHighlight";
 
 const TYPE_LABELS: Record<LeadType, string> = {
   buy: "Recherche machine",
@@ -111,7 +112,13 @@ function buildWantedListingFromBuyLead(lead: Lead) {
   };
 }
 
-export function LeadsTab({ initialLeads }: { initialLeads: Lead[] }) {
+export function LeadsTab({
+  initialLeads,
+  focusId = null,
+}: {
+  initialLeads: Lead[];
+  focusId?: string | null;
+}) {
   const [leads, setLeads] = useState(initialLeads);
   const [filterType, setFilterType] = useState<LeadType | "all">("all");
   const [loading, setLoading] = useState(false);
@@ -122,6 +129,8 @@ export function LeadsTab({ initialLeads }: { initialLeads: Lead[] }) {
     () => (filterType === "all" ? leads : leads.filter((l) => l.type === filterType)),
     [leads, filterType]
   );
+
+  useDeepLinkHighlight(focusId ? `lead-${focusId}` : null, filtered.length);
 
   async function refresh() {
     setLoading(true);
@@ -273,7 +282,10 @@ export function LeadsTab({ initialLeads }: { initialLeads: Lead[] }) {
           {filtered.map((lead) => (
             <div
               key={lead.id}
-              className="rounded-xl border border-[var(--color-border)] bg-white p-4 md:p-5"
+              id={`lead-${lead.id}`}
+              className={`rounded-xl border bg-white p-4 md:p-5 ${
+                lead.id === focusId ? "border-[var(--color-accent)] ring-2 ring-[var(--color-accent)]" : "border-[var(--color-border)]"
+              }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">

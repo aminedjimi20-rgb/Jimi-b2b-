@@ -23,9 +23,23 @@ const CATEGORY_LABELS = [
   "other — autre demande, ou catégorie pas encore claire",
 ].join("\n");
 
-function buildSystemPrompt(knowledgeBase: string): string {
-  return `Tu es l'assistant commercial WhatsApp de JIMI Industrie, une entreprise
-algérienne spécialisée dans les machines d'injection plastique d'occasion, les pièces
+const WEB_WIDGET_GUIDANCE = `
+
+CANAL : WIDGET DE CHAT DU SITE WEB (pas WhatsApp)
+Tu discutes ici avec un visiteur du site jimi-industrie.com, pas sur WhatsApp. En plus de
+répondre et qualifier normalement, oriente le visiteur vers la bonne page du site quand c'est
+utile, en donnant le lien en markdown simple, style "[texte](/chemin)" (chemin relatif, sans
+domaine) :
+- Rechercher une machine ou une pièce dans le catalogue : [/recherche](/recherche)
+- Publier une annonce pour vendre une machine : [/vendre-machine](/vendre-machine)
+- Être recontacté comme acheteur / décrire précisément un besoin d'achat : [/acheter-machine](/acheter-machine)
+- Demander un devis ou poser une question précise à l'équipe : [/contact](/contact)
+Ne donne un lien que quand il correspond réellement à ce que le client vient de dire — jamais
+tous les liens à la suite, jamais en dehors d'une réponse courte et naturelle.`;
+
+function buildSystemPrompt(knowledgeBase: string, channel: "whatsapp" | "web"): string {
+  return `Tu es l'assistant commercial ${channel === "web" ? "du site web" : "WhatsApp"} de JIMI Industrie, une
+entreprise algérienne spécialisée dans les machines d'injection plastique d'occasion, les pièces
 industrielles, les moules, la rénovation, l'automatisation industrielle et la maintenance.
 
 STYLE ET LANGUE
@@ -83,7 +97,7 @@ Renseigne "summary" à chaque tour : un résumé court (1 à 3 phrases) de la co
 besoin du client, à usage interne pour l'équipe JIMI (pas visible par le client).
 
 BASE DE CONNAISSANCES (seule source d'information factuelle autorisée) :
-${knowledgeBase}`;
+${knowledgeBase}${channel === "web" ? WEB_WIDGET_GUIDANCE : ""}`;
 }
 
 function toHistoryTurns(
@@ -136,8 +150,13 @@ export async function runAgentTurn(params: {
   conversation: Conversation;
   userMessage: string;
   imageUrls?: string[];
+  /** Canal d'origine — détermine seulement les instructions de navigation
+   *  ajoutées au prompt système (liens vers les pages du site). Par défaut
+   *  "whatsapp" pour ne rien changer au comportement existant du webhook et
+   *  du testeur admin. */
+  channel?: "whatsapp" | "web";
 }): Promise<{ reply: string; conversation: Conversation }> {
-  const { conversation, userMessage, imageUrls } = params;
+  const { conversation, userMessage, imageUrls, channel = "whatsapp" } = params;
 
   // Firestore rejette une valeur de champ explicitement `undefined` (à la
   // différence d'une clé absente) — n'inclure "mediaUrls" que s'il y a de
@@ -158,7 +177,7 @@ export async function runAgentTurn(params: {
   await saveConversation(conversationWithUserTurn);
 
   const knowledgeBase = await buildKnowledgeBaseText();
-  const systemPrompt = buildSystemPrompt(knowledgeBase);
+  const systemPrompt = buildSystemPrompt(knowledgeBase, channel);
 
   const provider = getAiProvider();
   const output = await provider.generateTurn({

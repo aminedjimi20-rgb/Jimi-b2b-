@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
   if (!name || !phone) {
     return NextResponse.json({ error: "missing_fields" }, { status: 400 });
   }
-  const buyer = await findOrCreateBuyer({
+  const { buyer } = await findOrCreateBuyer({
     name,
     phone,
     whatsapp: typeof body?.whatsapp === "string" && body.whatsapp.trim() ? body.whatsapp.trim().slice(0, 50) : null,
@@ -32,5 +32,7 @@ export async function POST(request: NextRequest) {
     company: null,
     email: null,
   });
+  // Création manuelle par l'admin : pas d'alerte "nouvelle inscription",
+  // elle ne concerne que les créations déclenchées par un visiteur public.
   return NextResponse.json({ ok: true, buyer });
 }

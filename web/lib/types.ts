@@ -169,7 +169,7 @@ export interface Testimonial {
 // client (identifié par son numéro WhatsApp, ou "test" pour le simulateur
 // admin), avec ses messages, son statut de prise en charge, sa catégorie de
 // besoin, les informations extraites et son score commercial.
-export type ConversationChannel = "whatsapp" | "test";
+export type ConversationChannel = "whatsapp" | "web" | "test";
 
 // AI_ACTIVE : l'IA répond automatiquement.
 // HUMAN_REQUIRED : l'IA a détecté qu'un humain doit reprendre la main mais

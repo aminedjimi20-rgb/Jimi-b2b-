@@ -63,6 +63,37 @@ type Tab =
   | "aiTester"
   | "settings";
 
+const TAB_KEYS: Tab[] = [
+  "leads",
+  "pending",
+  "machines",
+  "parts",
+  "projects",
+  "articles",
+  "testimonials",
+  "sellers",
+  "buyers",
+  "machineLeads",
+  "conversations",
+  "contactNotes",
+  "wantedListings",
+  "aiTester",
+  "settings",
+];
+
+/** Lien profond depuis une alerte WhatsApp admin
+ *  (ex. /admin/dashboard?tab=conversations&id=...) : ouvre directement le
+ *  bon onglet, et l'id visé (si fourni) au composant concerné. Lu une
+ *  seule fois au montage — changer d'onglet ensuite est un choix de
+ *  l'admin, pas quelque chose que l'URL doit reposer. */
+function readDeepLinkFromUrl(): { tab: Tab | null; id: string | null } {
+  if (typeof window === "undefined") return { tab: null, id: null };
+  const params = new URLSearchParams(window.location.search);
+  const tabParam = params.get("tab");
+  const tab = TAB_KEYS.includes(tabParam as Tab) ? (tabParam as Tab) : null;
+  return { tab, id: params.get("id") };
+}
+
 export function AdminDashboard({
   initialLeads,
   initialMachines,
@@ -98,7 +129,8 @@ export function AdminDashboard({
   initialHomeVideo: HomeVideo;
   usingDefaultPassword: boolean;
 }) {
-  const [tab, setTab] = useState<Tab>("leads");
+  const [{ tab: initialTab, id: focusId }] = useState(readDeepLinkFromUrl);
+  const [tab, setTab] = useState<Tab>(initialTab ?? "leads");
 
   const pendingMachines = initialMachines.filter((m) => m.status === "pending" || m.status === "draft");
   const pendingTestimonials = initialTestimonials.filter((t) => t.status === "pending");
@@ -149,15 +181,16 @@ export function AdminDashboard({
         ))}
       </div>
 
-      {tab === "leads" && <LeadsTab initialLeads={initialLeads} />}
+      {tab === "leads" && <LeadsTab initialLeads={initialLeads} focusId={focusId} />}
       {tab === "pending" && (
-        <PendingListingsTab initialMachines={pendingMachines} sellers={initialSellers} />
+        <PendingListingsTab initialMachines={pendingMachines} sellers={initialSellers} focusId={focusId} />
       )}
       {tab === "machineLeads" && (
         <MachineLeadsTab
           initialLeads={initialMachineLeads}
           sellers={initialSellers}
           buyers={initialBuyers}
+          focusId={focusId}
         />
       )}
       {tab === "machines" && <MachinesTab initialMachines={initialMachines} />}
@@ -165,11 +198,13 @@ export function AdminDashboard({
       {tab === "projects" && <ProjectsTab initialProjects={initialProjects} />}
       {tab === "articles" && <ArticlesTab initialArticles={initialArticles} />}
       {tab === "testimonials" && <TestimonialsTab initialTestimonials={initialTestimonials} />}
-      {tab === "sellers" && <SellersTab initialSellers={initialSellers} machines={initialMachines} />}
-      {tab === "buyers" && <BuyersTab initialBuyers={initialBuyers} leads={initialMachineLeads} />}
+      {tab === "sellers" && (
+        <SellersTab initialSellers={initialSellers} machines={initialMachines} focusId={focusId} />
+      )}
+      {tab === "buyers" && <BuyersTab initialBuyers={initialBuyers} leads={initialMachineLeads} focusId={focusId} />}
       {tab === "contactNotes" && <ContactNotesTab initialNotes={initialContactNotes} />}
       {tab === "wantedListings" && <WantedListingsTab initialListings={initialWantedListings} />}
-      {tab === "conversations" && <ConversationsTab />}
+      {tab === "conversations" && <ConversationsTab initialSelectedId={focusId} />}
       {tab === "aiTester" && <AiTesterTab />}
       {tab === "settings" && (
         <SettingsTab

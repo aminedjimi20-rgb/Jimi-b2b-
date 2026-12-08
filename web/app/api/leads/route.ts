@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
   }
 
   const lead = await addLead(type as LeadType, cleanData);
-  await notifyAdminNewLead(type, cleanData);
+  await notifyAdminNewLead(type, cleanData, lead.id);
 
   return NextResponse.json({ ok: true, id: lead.id });
 }

@@ -30,16 +30,16 @@ async function dbGetSellers(): Promise<SellerProfile[]> {
   return snap.docs.map((d) => d.data() as SellerProfile);
 }
 
-async function dbFindOrCreateSeller(input: SellerInput): Promise<SellerProfile> {
+async function dbFindOrCreateSeller(input: SellerInput): Promise<{ seller: SellerProfile; isNew: boolean }> {
   const db = getFirestoreAdmin();
   const phoneNormalized = normalizePhone(input.phone);
   const existing = await db.collection(COLLECTION).where("phoneNormalized", "==", phoneNormalized).limit(1).get();
-  if (!existing.empty) return existing.docs[0].data() as SellerProfile;
+  if (!existing.empty) return { seller: existing.docs[0].data() as SellerProfile, isNew: false };
 
   const ref = db.collection(COLLECTION).doc();
   const seller: SellerProfile = { id: ref.id, createdAt: new Date().toISOString(), ...input };
   await ref.set({ ...seller, phoneNormalized });
-  return seller;
+  return { seller, isNew: true };
 }
 
 async function dbUpdateSeller(id: string, patch: Partial<SellerInput>): Promise<SellerProfile | null> {
@@ -78,15 +78,15 @@ async function fileGetSellers(): Promise<SellerProfile[]> {
   }
 }
 
-async function fileFindOrCreateSeller(input: SellerInput): Promise<SellerProfile> {
+async function fileFindOrCreateSeller(input: SellerInput): Promise<{ seller: SellerProfile; isNew: boolean }> {
   const sellers = await fileGetSellers();
   const existing = sellers.find((s) => normalizePhone(s.phone) === normalizePhone(input.phone));
-  if (existing) return existing;
+  if (existing) return { seller: existing, isNew: false };
   const seller: SellerProfile = { id: randomUUID(), createdAt: new Date().toISOString(), ...input };
   sellers.unshift(seller);
   await ensureStore();
   await fs.writeFile(FILE, JSON.stringify(sellers, null, 2), "utf-8");
-  return seller;
+  return { seller, isNew: true };
 }
 
 async function fileUpdateSeller(id: string, patch: Partial<SellerInput>): Promise<SellerProfile | null> {
@@ -113,8 +113,10 @@ export async function getSellerById(id: string): Promise<SellerProfile | undefin
 /** Finds an existing seller by phone number, or creates a new profile.
  *  Sellers have no login, so phone number is the de-duplication key. An
  *  existing profile is never silently overwritten by a later submission —
- *  admins edit it explicitly if it needs correcting. */
-export async function findOrCreateSeller(input: SellerInput): Promise<SellerProfile> {
+ *  admins edit it explicitly if it needs correcting. "isNew" permet à
+ *  l'appelant de ne notifier l'admin d'une "inscription" que lors d'une
+ *  vraie première création. */
+export async function findOrCreateSeller(input: SellerInput): Promise<{ seller: SellerProfile; isNew: boolean }> {
   return isFirebaseConfigured() ? dbFindOrCreateSeller(input) : fileFindOrCreateSeller(input);
 }
 

@@ -109,13 +109,20 @@ export async function POST(request: NextRequest) {
           const isNewConversation = conversation.messages.length === 0;
           const previousStatus = conversation.status;
           const previousScore = conversation.score;
+          const previousQualification = conversation.qualification;
 
           if (!shouldAiRespond(conversation)) {
             // Un admin a la main ou la conversation est fermée : on
             // enregistre le message entrant sans faire répondre l'IA.
             const updated = await appendMessage(conversation.id, { role: "user", content: text });
             if (updated) {
-              await notifyAdminIfNeeded({ conversation: updated, isNewConversation, previousStatus, previousScore });
+              await notifyAdminIfNeeded({
+                conversation: updated,
+                isNewConversation,
+                previousStatus,
+                previousScore,
+                previousQualification,
+              });
             }
             continue;
           }
@@ -126,7 +133,13 @@ export async function POST(request: NextRequest) {
           });
           await saveConversation(updated);
           await sendWhatsAppTextMessage(from, reply);
-          await notifyAdminIfNeeded({ conversation: updated, isNewConversation, previousStatus, previousScore });
+          await notifyAdminIfNeeded({
+            conversation: updated,
+            isNewConversation,
+            previousStatus,
+            previousScore,
+            previousQualification,
+          });
         } catch (error) {
           // On ne fait jamais échouer la requête webhook (Meta désactive un
           // webhook qui échoue trop souvent) : on journalise et on continue.

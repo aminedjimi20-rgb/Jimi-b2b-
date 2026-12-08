@@ -30,16 +30,16 @@ async function dbGetBuyers(): Promise<BuyerProfile[]> {
   return snap.docs.map((d) => d.data() as BuyerProfile);
 }
 
-async function dbFindOrCreateBuyer(input: BuyerInput): Promise<BuyerProfile> {
+async function dbFindOrCreateBuyer(input: BuyerInput): Promise<{ buyer: BuyerProfile; isNew: boolean }> {
   const db = getFirestoreAdmin();
   const phoneNormalized = normalizePhone(input.phone);
   const existing = await db.collection(COLLECTION).where("phoneNormalized", "==", phoneNormalized).limit(1).get();
-  if (!existing.empty) return existing.docs[0].data() as BuyerProfile;
+  if (!existing.empty) return { buyer: existing.docs[0].data() as BuyerProfile, isNew: false };
 
   const ref = db.collection(COLLECTION).doc();
   const buyer: BuyerProfile = { id: ref.id, createdAt: new Date().toISOString(), ...input };
   await ref.set({ ...buyer, phoneNormalized });
-  return buyer;
+  return { buyer, isNew: true };
 }
 
 // ---- Ephemeral file-based fallback (local dev only — see lib/sellers.ts
@@ -67,15 +67,15 @@ async function fileGetBuyers(): Promise<BuyerProfile[]> {
   }
 }
 
-async function fileFindOrCreateBuyer(input: BuyerInput): Promise<BuyerProfile> {
+async function fileFindOrCreateBuyer(input: BuyerInput): Promise<{ buyer: BuyerProfile; isNew: boolean }> {
   const buyers = await fileGetBuyers();
   const existing = buyers.find((b) => normalizePhone(b.phone) === normalizePhone(input.phone));
-  if (existing) return existing;
+  if (existing) return { buyer: existing, isNew: false };
   const buyer: BuyerProfile = { id: randomUUID(), createdAt: new Date().toISOString(), ...input };
   buyers.unshift(buyer);
   await ensureStore();
   await fs.writeFile(FILE, JSON.stringify(buyers, null, 2), "utf-8");
-  return buyer;
+  return { buyer, isNew: true };
 }
 
 // ---- Public API -------------------------------------------------------
@@ -90,7 +90,10 @@ export async function getBuyerById(id: string): Promise<BuyerProfile | undefined
 }
 
 /** Finds an existing buyer by phone number, or creates a new profile — same
- *  de-duplication approach as findOrCreateSeller (no buyer login exists). */
-export async function findOrCreateBuyer(input: BuyerInput): Promise<BuyerProfile> {
+ *  de-duplication approach as findOrCreateSeller (no buyer login exists).
+ *  "isNew" permet à l'appelant de ne notifier l'admin d'une "inscription"
+ *  que lors d'une vraie première création, jamais pour un acheteur déjà
+ *  connu. */
+export async function findOrCreateBuyer(input: BuyerInput): Promise<{ buyer: BuyerProfile; isNew: boolean }> {
   return isFirebaseConfigured() ? dbFindOrCreateBuyer(input) : fileFindOrCreateBuyer(input);
 }

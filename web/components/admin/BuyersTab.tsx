@@ -4,16 +4,21 @@ import { useState } from "react";
 import type { BuyerProfile } from "@/lib/buyers";
 import type { MachineLead } from "@/lib/machineLeads";
 import { RefreshCw, MessageCircle, Phone, Mail } from "lucide-react";
+import { useDeepLinkHighlight } from "./useDeepLinkHighlight";
 
 export function BuyersTab({
   initialBuyers,
   leads,
+  focusId = null,
 }: {
   initialBuyers: BuyerProfile[];
   leads: MachineLead[];
+  focusId?: string | null;
 }) {
   const [buyers, setBuyers] = useState(initialBuyers);
   const [loading, setLoading] = useState(false);
+
+  useDeepLinkHighlight(focusId ? `buyer-${focusId}` : null, buyers.length);
 
   async function refresh() {
     setLoading(true);
@@ -49,7 +54,13 @@ export function BuyersTab({
           {buyers.map((b) => {
             const buyerLeads = leads.filter((l) => l.buyerId === b.id);
             return (
-              <div key={b.id} className="rounded-xl border border-[var(--color-border)] bg-white p-4 md:p-5">
+              <div
+                key={b.id}
+                id={`buyer-${b.id}`}
+                className={`rounded-xl border bg-white p-4 md:p-5 ${
+                  b.id === focusId ? "border-[var(--color-accent)] ring-2 ring-[var(--color-accent)]" : "border-[var(--color-border)]"
+                }`}
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-sm font-bold text-[var(--color-ink)]">

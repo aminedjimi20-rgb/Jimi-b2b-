@@ -154,4 +154,27 @@ describe("runAgentTurn", () => {
 
     expect(updated.qualification.machineType).toBe("presse à injection");
   });
+
+  it("par défaut (pas de channel fourni, WhatsApp/testeur admin), le prompt système ne contient pas les liens du widget web", async () => {
+    generateTurn.mockResolvedValue(successOutput);
+    const conversation = makeConversation();
+
+    await runAgentTurn({ conversation, userMessage: "Bonjour" });
+
+    const { systemPrompt } = generateTurn.mock.calls[0][0] as { systemPrompt: string };
+    expect(systemPrompt).not.toContain("WIDGET DE CHAT DU SITE WEB");
+    expect(systemPrompt).toContain("assistant commercial WhatsApp");
+  });
+
+  it("avec channel: \"web\", le prompt système ajoute les liens de navigation du site sans changer le reste", async () => {
+    generateTurn.mockResolvedValue(successOutput);
+    const conversation = makeConversation();
+
+    await runAgentTurn({ conversation, userMessage: "Bonjour", channel: "web" });
+
+    const { systemPrompt } = generateTurn.mock.calls[0][0] as { systemPrompt: string };
+    expect(systemPrompt).toContain("WIDGET DE CHAT DU SITE WEB");
+    expect(systemPrompt).toContain("/recherche");
+    expect(systemPrompt).toContain("assistant commercial du site web");
+  });
 });
