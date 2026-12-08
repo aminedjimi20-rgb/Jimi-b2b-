@@ -2,6 +2,7 @@ import type { Conversation, ConversationMessage, QualificationData } from "@/lib
 import { buildKnowledgeBaseText } from "@/lib/ai/knowledgeBase";
 import { getAiProvider } from "@/lib/ai/provider";
 import { computeLeadScore } from "@/lib/leadScoring";
+import { saveConversation } from "@/lib/conversationsStore";
 
 const CATEGORY_LABELS = [
   "buy_machine — achat ou recherche d'une machine spécifique",
@@ -121,8 +122,16 @@ export function shouldAiRespond(conversation: Conversation): boolean {
  *  l'IA avec tout l'historique + la base de connaissances, et retourne une
  *  copie mise à jour de la conversation (message client + réponse IA
  *  ajoutés, qualification/catégorie/langue/score/résumé/statut à jour).
- *  Ne persiste rien — c'est au code appelant (route webhook ou testeur
- *  admin) de sauvegarder le résultat via lib/conversationsStore.ts. */
+ *
+ *  Le message client est persisté immédiatement (avant l'appel au
+ *  fournisseur IA) afin de ne jamais le perdre si cet appel échoue (clé
+ *  invalide, timeout, etc.) : dans ce cas l'exception est propagée à
+ *  l'appelant (qui ne doit pas re-sauvegarder son propre snapshot de la
+ *  conversation), mais le message est déjà en base. En cas de succès,
+ *  c'est toujours à l'appelant (route webhook ou testeur admin) de
+ *  sauvegarder la conversation retournée via lib/conversationsStore.ts —
+ *  ce second enregistrement écrase le document avec l'état final complet,
+ *  il ne duplique aucun message. */
 export async function runAgentTurn(params: {
   conversation: Conversation;
   userMessage: string;
@@ -142,13 +151,19 @@ export async function runAgentTurn(params: {
     ...(imageUrls && imageUrls.length > 0 ? { mediaUrls: imageUrls } : {}),
   };
 
+  const conversationWithUserTurn: Conversation = {
+    ...conversation,
+    messages: [...conversation.messages, userTurn],
+  };
+  await saveConversation(conversationWithUserTurn);
+
   const knowledgeBase = await buildKnowledgeBaseText();
   const systemPrompt = buildSystemPrompt(knowledgeBase);
 
   const provider = getAiProvider();
   const output = await provider.generateTurn({
     systemPrompt,
-    history: [...toHistoryTurns(conversation.messages), { role: "user", content: userMessage, imageUrls }],
+    history: toHistoryTurns(conversationWithUserTurn.messages),
   });
 
   const assistantTurn: ConversationMessage = {
@@ -162,8 +177,8 @@ export async function runAgentTurn(params: {
   const { score, reasons } = computeLeadScore(mergedQualification, output.category);
 
   const updatedConversation: Conversation = {
-    ...conversation,
-    messages: [...conversation.messages, userTurn, assistantTurn],
+    ...conversationWithUserTurn,
+    messages: [...conversationWithUserTurn.messages, assistantTurn],
     language: output.language,
     category: output.category,
     qualification: mergedQualification,
