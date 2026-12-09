@@ -322,6 +322,8 @@
       "allTypes": "جميع الأنواع",
       "status": "التوفر",
       "allStatus": "الكل",
+      "activity": "بيع / إيجار",
+      "allActivities": "الكل",
       "tonnageMin": "التونّاج الأدنى",
       "tonnageMax": "التونّاج الأقصى",
       "reset": "إعادة تعيين",
@@ -679,6 +681,10 @@
     "sold": "مباعة",
     "reserved": "محجوزة",
     "promo": "عرض"
+  },
+  "activity": {
+    "vente": "للبيع",
+    "location": "للإيجار"
   },
   "machineDetail": {
     "galleryTitle": "معرض الصور",

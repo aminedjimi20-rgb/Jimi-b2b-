@@ -4,10 +4,11 @@ import { updateRuntimeMachine, deleteRuntimeMachine, type AdminMachineInput } fr
 import { sanitizeUrl, sanitizeStringList } from "@/lib/sanitize";
 import { notifyNewProduct } from "@/lib/pushNotifications";
 import { getMachines } from "@/lib/data";
-import type { MachineStatus, MachineCondition } from "@/lib/types";
+import type { MachineStatus, MachineCondition, ListingActivity } from "@/lib/types";
 
 const VALID_STATUSES: MachineStatus[] = ["draft", "pending", "published", "rejected", "reserved", "sold"];
 const VALID_CONDITIONS: MachineCondition[] = ["neuf", "occasion", "renove"];
+const VALID_ACTIVITIES: ListingActivity[] = ["vente", "location"];
 const SPEC_KEYS = [
   "clampingForce",
   "screwDiameter",
@@ -57,6 +58,11 @@ export async function PATCH(
   if ("condition" in body) {
     if (!VALID_CONDITIONS.includes(body.condition as MachineCondition)) {
       return NextResponse.json({ error: "invalid_condition" }, { status: 400 });
+    }
+  }
+  if ("activity" in body) {
+    if (!VALID_ACTIVITIES.includes(body.activity as ListingActivity)) {
+      return NextResponse.json({ error: "invalid_activity" }, { status: 400 });
     }
   }
   if ("specs" in body && body.specs && typeof body.specs === "object") {

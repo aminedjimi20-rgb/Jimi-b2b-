@@ -45,4 +45,18 @@ describe("POST /api/admin/wanted-listings", () => {
     const json = await res.json();
     expect(json.listing.buyerId).toBeNull();
   });
+
+  it("accepte une recherche de location (activity='location'), jamais mélangée avec une recherche d'achat", async () => {
+    const res = await POST(
+      postRequest({ title: "Recherche presse à louer", category: "machine", status: "draft", activity: "location" })
+    );
+    const json = await res.json();
+    expect(json.listing.activity).toBe("location");
+  });
+
+  it("retombe sur 'vente' par défaut quand activity n'est pas fournie", async () => {
+    const res = await POST(postRequest({ title: "Recherche presse", category: "machine", status: "draft" }));
+    const json = await res.json();
+    expect(json.listing.activity).toBe("vente");
+  });
 });

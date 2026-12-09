@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, FormEvent, Fragment } from "react";
-import type { Machine, MachineDrive, MachineStatus, MachineCondition, MachineSpecs } from "@/lib/types";
+import type { Machine, MachineDrive, MachineStatus, MachineCondition, MachineSpecs, ListingActivity } from "@/lib/types";
 import { PhotoUploader, VideoUploader } from "@/components/forms/MediaUploader";
 import {
   Plus,
@@ -46,6 +46,11 @@ const CONDITION_LABELS: Record<MachineCondition, string> = {
   neuf: "Neuve",
   occasion: "Occasion",
   renove: "Reconditionnée",
+};
+
+const ACTIVITY_LABELS: Record<ListingActivity, string> = {
+  vente: "Vente",
+  location: "Location",
 };
 
 const SPEC_FIELDS: { key: keyof MachineSpecs; label: string }[] = [
@@ -323,6 +328,13 @@ export function MachinesTab({ initialMachines }: { initialMachines: Machine[] })
                 </option>
               ))}
             </select>
+            <select name="activity" defaultValue={editingMachine?.activity ?? "vente"} className="admin-input">
+              {Object.entries(ACTIVITY_LABELS).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </select>
             <input
               name="wilaya"
               defaultValue={editingMachine?.wilaya}
@@ -503,6 +515,11 @@ export function MachinesTab({ initialMachines }: { initialMachines: Machine[] })
                 <tr className="border-b border-[var(--color-border)] last:border-0">
                   <td className="px-4 py-3 font-medium text-[var(--color-ink)]">
                     {m.brand} {m.model}
+                    {m.activity === "location" && (
+                      <span className="ms-1.5 rounded-full bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700">
+                        {ACTIVITY_LABELS.location}
+                      </span>
+                    )}
                     {m.reference && (
                       <p className="mt-0.5 text-xs font-normal text-[var(--color-text-muted)]">
                         Réf. {m.reference}

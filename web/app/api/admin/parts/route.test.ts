@@ -114,4 +114,41 @@ describe("POST /api/admin/parts", () => {
     const json = await res.json();
     expect(json.part.status).toBe("draft");
   });
+
+  it("accepte une pièce proposée en location (activity='location')", async () => {
+    const res = await POST(
+      postRequest({
+        category: "electrique",
+        name: "Outillage test",
+        reference: "REF-location",
+        condition: "occasion",
+        description: "",
+        price: null,
+        priceOnRequest: true,
+        photos: [],
+        status: "draft",
+        activity: "location",
+      })
+    );
+    const json = await res.json();
+    expect(json.part.activity).toBe("location");
+  });
+
+  it("retombe sur 'vente' par défaut quand activity n'est pas fournie", async () => {
+    const res = await POST(
+      postRequest({
+        category: "electrique",
+        name: "Carte test",
+        reference: "REF-default-activity",
+        condition: "occasion",
+        description: "",
+        price: null,
+        priceOnRequest: true,
+        photos: [],
+        status: "draft",
+      })
+    );
+    const json = await res.json();
+    expect(json.part.activity).toBe("vente");
+  });
 });

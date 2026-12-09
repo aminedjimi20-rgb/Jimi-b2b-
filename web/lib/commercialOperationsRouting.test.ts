@@ -152,6 +152,74 @@ describe("createFromOperation", () => {
     expect(created?.quantity).toBeNull();
   });
 
+  // Location (vente/location) : une machine/pièce peut être proposée en
+  // location, pas seulement à la vente — jamais mélangée silencieusement
+  // (voir ListingActivity, lib/types.ts).
+  describe("activity (vente/location)", () => {
+    it("sell_machine avec activity 'location' : la machine créée est marquée en location", async () => {
+      const op = makeOperation({
+        kind: "sell_machine",
+        fields: {
+          ...emptyOperationFields(),
+          brand: "Haitian",
+          model: "MA1200",
+          tonnage: "120",
+          location: "Alger",
+          activity: "location",
+        },
+      });
+      const result = await createFromOperation(op);
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+
+      const machines = await getMachines();
+      const created = machines.find((m) => m.id === result.resultRef.id);
+      expect(created?.activity).toBe("location");
+    });
+
+    it("sell_machine sans activity précisée : retombe sur 'vente' (le cas par défaut), jamais deviné à tort", async () => {
+      const op = makeOperation({
+        kind: "sell_machine",
+        fields: { ...emptyOperationFields(), brand: "Haitian", model: "MA1200", tonnage: "120", location: "Alger" },
+      });
+      const result = await createFromOperation(op);
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+
+      const machines = await getMachines();
+      const created = machines.find((m) => m.id === result.resultRef.id);
+      expect(created?.activity).toBe("vente");
+    });
+
+    it("sell_part avec activity 'location' : la pièce créée est marquée en location", async () => {
+      const op = makeOperation({
+        kind: "sell_part",
+        fields: { ...emptyOperationFields(), partReference: "SSR-40LA", activity: "location" },
+      });
+      const result = await createFromOperation(op);
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+
+      const parts = await getParts();
+      const created = parts.find((p) => p.id === result.resultRef.id);
+      expect(created?.activity).toBe("location");
+    });
+
+    it("buy_machine avec activity 'location' : la recherche créée est marquée en location", async () => {
+      const op = makeOperation({
+        kind: "buy_machine",
+        fields: { ...emptyOperationFields(), title: "Recherche presse à louer", activity: "location" },
+      });
+      const result = await createFromOperation(op);
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+
+      const listings = await getWantedListings();
+      const created = listings.find((l) => l.id === result.resultRef.id);
+      expect(created?.activity).toBe("location");
+    });
+  });
+
   // Scénario 4 : un client déjà connu (même numéro WhatsApp) ne doit jamais
   // créer un deuxième contact — un seul SellerProfile par numéro normalisé,
   // réutilisé entre deux opérations différentes.

@@ -4,7 +4,7 @@ import { getParts } from "@/lib/data";
 import { addRuntimePart, type AdminPartInput } from "@/lib/partsStore";
 import { sanitizeUrl } from "@/lib/sanitize";
 import { notifyNewProduct } from "@/lib/pushNotifications";
-import type { PartCategory, PartCondition, PartStatus } from "@/lib/types";
+import type { PartCategory, PartCondition, PartStatus, ListingActivity } from "@/lib/types";
 
 const VALID_CATEGORIES: PartCategory[] = [
   "electrique",
@@ -20,6 +20,7 @@ const VALID_CATEGORIES: PartCategory[] = [
 ];
 const VALID_CONDITIONS: PartCondition[] = ["neuf", "occasion", "renove"];
 const VALID_STATUSES: PartStatus[] = ["draft", "published", "reserved", "sold", "archived"];
+const VALID_ACTIVITIES: ListingActivity[] = ["vente", "location"];
 
 export async function GET() {
   if (!(await isAdminAuthenticated())) {
@@ -58,6 +59,7 @@ export async function POST(request: NextRequest) {
     // Repli sur "draft" (jamais "published") pour toute valeur absente ou
     // non reconnue — une faute de frappe ne doit jamais publier une fiche.
     status: VALID_STATUSES.includes(body.status as PartStatus) ? (body.status as PartStatus) : "draft",
+    activity: VALID_ACTIVITIES.includes(body.activity as ListingActivity) ? (body.activity as ListingActivity) : "vente",
     price: body.price ? Number(body.price) : null,
     priceOnRequest: Boolean(body.priceOnRequest),
     photos: Array.isArray(body.photos)

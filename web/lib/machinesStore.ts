@@ -14,6 +14,7 @@ export type AdminMachineInput = {
   drive: Machine["drive"];
   condition: Machine["condition"];
   status: Machine["status"];
+  activity?: Machine["activity"];
   wilaya: string;
   price: number | null;
   priceOnRequest: boolean;
@@ -38,6 +39,7 @@ export type SellerListingInput = {
   tonnage: number;
   year: number | null;
   drive: Machine["drive"];
+  activity?: Machine["activity"];
   wilaya: string;
   price: number | null;
   priceOnRequest: boolean;
@@ -82,6 +84,7 @@ function buildMachine(id: string, slug: string, input: AdminMachineInput, now: s
     tonnage: input.tonnage,
     drive: input.drive,
     category: "injection",
+    activity: input.activity ?? "vente",
     condition: input.condition,
     status: input.status,
     featured: false,
@@ -117,6 +120,7 @@ function buildSellerMachine(id: string, slug: string, input: SellerListingInput,
     tonnage: input.tonnage,
     drive: input.drive,
     category: "injection",
+    activity: input.activity ?? "vente",
     // Un vendeur particulier soumet quasi toujours une machine déjà
     // utilisée — l'admin peut corriger l'état exact à la validation.
     condition: "occasion",

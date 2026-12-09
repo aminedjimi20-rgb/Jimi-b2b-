@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { getWantedListings, addWantedListing, type WantedCategory, type WantedStatus } from "@/lib/wantedListingsStore";
+import type { ListingActivity } from "@/lib/types";
 
 const VALID_CATEGORIES: WantedCategory[] = ["machine", "piece", "moule", "immobilier", "autre"];
 const VALID_STATUSES: WantedStatus[] = ["draft", "published"];
+const VALID_ACTIVITIES: ListingActivity[] = ["vente", "location"];
 
 export async function GET() {
   if (!(await isAdminAuthenticated())) {
@@ -32,6 +34,7 @@ export async function POST(request: NextRequest) {
     description: typeof body?.description === "string" ? body.description.trim().slice(0, 3000) : "",
     wilaya: typeof body?.wilaya === "string" ? body.wilaya.trim().slice(0, 100) : undefined,
     quantity: typeof body?.quantity === "string" ? body.quantity.trim().slice(0, 100) || undefined : undefined,
+    activity: VALID_ACTIVITIES.includes(body?.activity as ListingActivity) ? (body!.activity as ListingActivity) : "vente",
     status,
     buyerId: typeof body?.buyerId === "string" ? body.buyerId : undefined,
   });

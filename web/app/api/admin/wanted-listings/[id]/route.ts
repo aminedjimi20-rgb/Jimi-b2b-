@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { updateWantedListing, deleteWantedListing, type WantedCategory, type WantedStatus } from "@/lib/wantedListingsStore";
+import type { ListingActivity } from "@/lib/types";
 
 const VALID_CATEGORIES: WantedCategory[] = ["machine", "piece", "moule", "immobilier", "autre"];
 const VALID_STATUSES: WantedStatus[] = ["draft", "published"];
+const VALID_ACTIVITIES: ListingActivity[] = ["vente", "location"];
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   if (!(await isAdminAuthenticated())) {
@@ -22,6 +24,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   if (typeof body.quantity === "string") patch.quantity = body.quantity.trim().slice(0, 100) || undefined;
   if (VALID_CATEGORIES.includes(body.category as WantedCategory)) patch.category = body.category;
   if (VALID_STATUSES.includes(body.status as WantedStatus)) patch.status = body.status;
+  if (VALID_ACTIVITIES.includes(body.activity as ListingActivity)) patch.activity = body.activity;
 
   const listing = await updateWantedListing(id, patch);
   if (!listing) {

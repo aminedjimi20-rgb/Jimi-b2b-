@@ -3,6 +3,7 @@ import path from "path";
 import os from "os";
 import { randomUUID } from "crypto";
 import { getFirestoreAdmin, isFirebaseConfigured } from "@/lib/firebaseAdmin";
+import type { ListingActivity } from "@/lib/types";
 
 /** Annonce publique "Recherché" — publiée par l'admin quand un client
  *  cherche une machine/pièce/moule précise (typiquement issu d'une demande
@@ -23,6 +24,10 @@ export interface WantedListing {
    *  notamment renseigné depuis une conversion de conversation (voir
    *  lib/commercialOperations.ts). */
   quantity?: string | null;
+  /** Le demandeur cherche à acheter ("vente", le cas par défaut) ou à
+   *  louer ("location") — jamais mélangé visuellement, voir le badge sur
+   *  /recherches. Absent = "vente". */
+  activity?: ListingActivity;
   status: WantedStatus;
   createdAt: string;
   /** Référence au BuyerProfile (lib/buyers.ts) demandeur — admin-only,
@@ -40,6 +45,7 @@ export type WantedListingInput = {
   description: string;
   wilaya?: string;
   quantity?: string | null;
+  activity?: ListingActivity;
   status: WantedStatus;
   buyerId?: string | null;
   sourceConversationId?: string | null;
@@ -74,6 +80,7 @@ function buildListing(id: string, slug: string, input: WantedListingInput, now: 
     description: input.description,
     wilaya: input.wilaya || undefined,
     quantity: input.quantity ?? null,
+    activity: input.activity ?? "vente",
     status: input.status,
     createdAt: now,
     buyerId: input.buyerId ?? null,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, FormEvent } from "react";
-import type { Part, PartCategory, PartCondition, PartStatus } from "@/lib/types";
+import type { Part, PartCategory, PartCondition, PartStatus, ListingActivity } from "@/lib/types";
 import { PhotoUploader } from "@/components/forms/MediaUploader";
 import { wilayas } from "@/lib/wilayas";
 import { Plus, Trash2, Lock, RefreshCw, EyeOff, Eye, Tag, Pencil, X, Search } from "lucide-react";
@@ -31,6 +31,11 @@ const STATUS_LABELS: Record<PartStatus, string> = {
   reserved: "Réservée",
   sold: "Vendue",
   archived: "Archivée (masquée)",
+};
+
+const ACTIVITY_LABELS: Record<ListingActivity, string> = {
+  vente: "Vente",
+  location: "Location",
 };
 
 export function PartsTab({ initialParts }: { initialParts: Part[] }) {
@@ -241,6 +246,13 @@ export function PartsTab({ initialParts }: { initialParts: Part[] }) {
               </option>
             ))}
           </select>
+          <select name="activity" defaultValue={editingPart?.activity ?? "vente"} className="admin-input">
+            {Object.entries(ACTIVITY_LABELS).map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
+          </select>
           <input
             name="price"
             type="number"
@@ -350,6 +362,11 @@ export function PartsTab({ initialParts }: { initialParts: Part[] }) {
               <tr key={p.id} className="border-b border-[var(--color-border)] last:border-0">
                 <td className="px-4 py-3 font-medium text-[var(--color-ink)]">
                   {p.name}
+                  {p.activity === "location" && (
+                    <span className="ms-1.5 rounded-full bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700">
+                      {ACTIVITY_LABELS.location}
+                    </span>
+                  )}
                   {(p.brand || p.model || p.wilaya || p.quantity) && (
                     <p className="mt-0.5 text-xs font-normal text-[var(--color-text-muted)]">
                       {[p.brand, p.model, p.wilaya, p.quantity ? `Qté : ${p.quantity}` : null]

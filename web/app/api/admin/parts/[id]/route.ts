@@ -4,7 +4,7 @@ import { updateRuntimePart, deleteRuntimePart, type AdminPartInput } from "@/lib
 import { sanitizeUrl } from "@/lib/sanitize";
 import { notifyNewProduct } from "@/lib/pushNotifications";
 import { getParts } from "@/lib/data";
-import type { PartCategory, PartCondition, PartStatus } from "@/lib/types";
+import type { PartCategory, PartCondition, PartStatus, ListingActivity } from "@/lib/types";
 
 const VALID_CATEGORIES: PartCategory[] = [
   "electrique",
@@ -20,6 +20,7 @@ const VALID_CATEGORIES: PartCategory[] = [
 ];
 const VALID_CONDITIONS: PartCondition[] = ["neuf", "occasion", "renove"];
 const VALID_STATUSES: PartStatus[] = ["draft", "published", "reserved", "sold", "archived"];
+const VALID_ACTIVITIES: ListingActivity[] = ["vente", "location"];
 
 export async function PATCH(
   request: NextRequest,
@@ -41,6 +42,9 @@ export async function PATCH(
   }
   if ("status" in body && !VALID_STATUSES.includes(body.status as PartStatus)) {
     return NextResponse.json({ error: "invalid_status" }, { status: 400 });
+  }
+  if ("activity" in body && !VALID_ACTIVITIES.includes(body.activity as ListingActivity)) {
+    return NextResponse.json({ error: "invalid_activity" }, { status: 400 });
   }
   if ("photos" in body) {
     body.photos = Array.isArray(body.photos)

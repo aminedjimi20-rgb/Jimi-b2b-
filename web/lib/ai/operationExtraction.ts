@@ -159,10 +159,15 @@ cherche une pièce, ET veut acheter une autre machine) : crée une entrée sépa
 SANS jamais mélanger les informations de deux intentions différentes dans la même entrée.
 
 TYPES D'OPÉRATION ("kind")
-- sell_machine : le client propose SA machine à la vente (il la possède, veut s'en débarrasser).
-- buy_machine : le client cherche/veut ACHETER une machine (il ne la possède pas).
-- sell_part : le client propose UNE PIÈCE à la vente.
-- buy_part : le client cherche une pièce/référence qu'il veut acheter ou faire réparer/remplacer.
+- sell_machine : le client propose SA machine (il la possède) à la vente OU à la location — les
+  deux utilisent ce même kind, précise laquelle via le champ "activity" (jamais un kind séparé
+  pour la location de machine).
+- buy_machine : le client cherche une machine, à ACHETER ou à LOUER (il ne la possède pas) —
+  même logique, "activity" précise laquelle.
+- sell_part : le client propose UNE PIÈCE à la vente ou à la location (rare mais possible, ex.
+  outillage) — "activity" précise laquelle.
+- buy_part : le client cherche une pièce/référence qu'il veut acheter, louer ou faire
+  réparer/remplacer.
 - service : demande de maintenance, dépannage, installation, mise en service — sur une machine
   que le client possède déjà (pas un achat/vente).
 - real_estate : le client POSSÈDE un terrain, une usine, un hangar/entrepôt, un local
@@ -204,9 +209,12 @@ valeur inventée ou plausible :
   d'une marque/modèle).
 - surface : pour "real_estate"/"buy_real_estate" uniquement — superficie telle que déclarée (ex.
   "800 m²"), jamais estimée si non donnée.
-- activity : pour "real_estate"/"buy_real_estate" uniquement — "vente" si le client veut vendre/
-  acheter (propriété), "location" s'il veut louer/proposer en location, "non precise" si
-  l'intention vente/location n'est pas claire (ne jamais deviner laquelle).
+- activity : pour tous les kinds concernant une machine, une pièce ou un bien immobilier
+  (sell_machine, buy_machine, sell_part, buy_part, real_estate, buy_real_estate) — "vente" si le
+  client veut vendre/acheter, "location" s'il veut louer/proposer en location, "non precise" si
+  l'intention vente/location n'est pas clairement exprimée (ne jamais deviner laquelle ; la
+  grande majorité des machines/pièces sont à la vente, mais ne suppose jamais "vente" sans
+  indice — laisse "non precise" si le client n'a pas précisé).
 
 missingFields : liste les clés de "fields" ci-dessus que tu n'as PAS pu déterminer avec confiance
 pour cette intention (ex. ["brand", "price"]) — sert à les signaler à l'admin, jamais à les

@@ -322,6 +322,8 @@
       "allTypes": "Tous les types",
       "status": "Disponibilité",
       "allStatus": "Toutes",
+      "activity": "Vente / Location",
+      "allActivities": "Toutes",
       "tonnageMin": "Tonnage min.",
       "tonnageMax": "Tonnage max.",
       "reset": "Réinitialiser",
@@ -679,6 +681,10 @@
     "sold": "Vendue",
     "reserved": "Réservée",
     "promo": "Promo"
+  },
+  "activity": {
+    "vente": "À vendre",
+    "location": "À louer"
   },
   "machineDetail": {
     "galleryTitle": "Galerie photos",

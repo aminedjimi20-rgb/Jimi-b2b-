@@ -151,6 +151,7 @@ export default async function PartDetailPage({
             <div className="lg:col-span-3">
               <div className="mb-4 flex flex-wrap items-center gap-2">
                 <Badge tone={statusTone[part.status]}>{t(`badges.${part.status}`)}</Badge>
+                {part.activity === "location" && <Badge tone="accent">{t("activity.location")}</Badge>}
                 <Badge tone="accent">{t(`pieces.categories.${category}.title`)}</Badge>
                 {part.isPromo && <Badge tone="warning">{t("badges.promo")}</Badge>}
                 {part.isDemo && <Badge tone="neutral">{t("demoDataBadge")}</Badge>}

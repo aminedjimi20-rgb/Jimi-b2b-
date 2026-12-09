@@ -53,6 +53,7 @@ export function MachineCard({
   const badges = (
     <>
       <Badge tone={statusTone[machine.status]}>{t(`badges.${machine.status}`)}</Badge>
+      {machine.activity === "location" && <Badge tone="accent">{t("activity.location")}</Badge>}
       {machine.isPromo && <Badge tone="warning">{t("badges.promo")}</Badge>}
       {machine.isDemo && (
         <Badge tone="neutral" className="bg-white/90 text-slate-700 ring-white/50">

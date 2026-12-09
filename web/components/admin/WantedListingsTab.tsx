@@ -2,6 +2,7 @@
 
 import { useMemo, useState, FormEvent } from "react";
 import type { WantedListing, WantedCategory, WantedStatus } from "@/lib/wantedListingsStore";
+import type { ListingActivity } from "@/lib/types";
 import { wilayas } from "@/lib/wilayas";
 import { Plus, Trash2, Pencil, X, Search, Eye, EyeOff } from "lucide-react";
 
@@ -16,6 +17,11 @@ const CATEGORY_LABELS: Record<WantedCategory, string> = {
 const STATUS_LABELS: Record<WantedStatus, string> = {
   draft: "Brouillon (masquée)",
   published: "Publiée",
+};
+
+const ACTIVITY_LABELS: Record<ListingActivity, string> = {
+  vente: "Recherche d'achat",
+  location: "Recherche de location",
 };
 
 export function WantedListingsTab({ initialListings }: { initialListings: WantedListing[] }) {
@@ -54,6 +60,7 @@ export function WantedListingsTab({ initialListings }: { initialListings: Wanted
       wilaya: String(form.get("wilaya") ?? ""),
       quantity: String(form.get("quantity") ?? ""),
       status: String(form.get("status") ?? "draft") as WantedStatus,
+      activity: String(form.get("activity") ?? "vente") as ListingActivity,
     };
 
     if (editingId && editingId !== "new") {
@@ -188,6 +195,13 @@ export function WantedListingsTab({ initialListings }: { initialListings: Wanted
                 </option>
               ))}
             </select>
+            <select name="activity" defaultValue={editingListing?.activity ?? "vente"} className="admin-input">
+              {Object.entries(ACTIVITY_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
           </div>
           <button
             type="submit"
@@ -212,6 +226,11 @@ export function WantedListingsTab({ initialListings }: { initialListings: Wanted
                     <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
                       {CATEGORY_LABELS[listing.category]}
                     </span>
+                    {listing.activity === "location" && (
+                      <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700">
+                        {ACTIVITY_LABELS.location}
+                      </span>
+                    )}
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                         listing.status === "published" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"

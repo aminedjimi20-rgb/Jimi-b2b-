@@ -17,6 +17,7 @@ export type AdminPartInput = {
   description: string;
   condition: Part["condition"];
   status: Part["status"];
+  activity?: Part["activity"];
   price: number | null;
   priceOnRequest: boolean;
   photos?: string[];
@@ -63,6 +64,7 @@ function buildPart(id: string, slug: string, input: AdminPartInput): Part {
     priceOnRequest: input.priceOnRequest,
     photos: input.photos ?? [],
     status: input.status,
+    activity: input.activity ?? "vente",
     isDemo: false,
     isPromo: input.isPromo ?? false,
     sellerId: input.sellerId ?? null,

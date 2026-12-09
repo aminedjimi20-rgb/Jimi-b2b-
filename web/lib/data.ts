@@ -47,6 +47,7 @@ function toPublicMachine(m: Machine): PublicMachine {
     category: m.category,
     condition: m.condition,
     status: m.status,
+    activity: m.activity,
     featured: m.featured,
     wilaya: m.wilaya,
     price: m.price,

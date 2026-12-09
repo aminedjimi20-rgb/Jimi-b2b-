@@ -169,6 +169,7 @@ export default async function MachineDetailPage({
             <div className="lg:col-span-3">
               <div className="mb-4 flex flex-wrap items-center gap-2">
                 <Badge tone={statusTone[machine.status]}>{t(`badges.${machine.status}`)}</Badge>
+                {machine.activity === "location" && <Badge tone="accent">{t("activity.location")}</Badge>}
                 {machine.isDemo && <Badge tone="neutral">{t("demoDataBadge")}</Badge>}
               </div>
 

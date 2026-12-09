@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { PartCard } from "@/components/PartCard";
-import type { Part, PartCategory } from "@/lib/types";
+import type { ListingActivity, Part, PartCategory } from "@/lib/types";
 import { normalize } from "@/lib/catalogSearch";
 import {
   Zap,
@@ -71,20 +71,28 @@ export function PartsExplorer({ parts }: { parts: Part[] }) {
   const [search, setSearch] = useState("");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [collapsed, setCollapsed] = useState<Set<PartCategory>>(new Set());
+  // Vente/location — jamais mélangées silencieusement : "" affiche tout,
+  // mais chaque carte reste identifiée par son badge (voir PartCard.tsx).
+  const [activityFilter, setActivityFilter] = useState<ListingActivity | "">("");
+
+  const activityFilteredParts = useMemo(() => {
+    if (!activityFilter) return parts;
+    return parts.filter((part) => (part.activity ?? "vente") === activityFilter);
+  }, [parts, activityFilter]);
 
   const countByCategory = useMemo(() => {
     const counts = new Map<PartCategory, number>();
-    for (const part of parts) counts.set(part.category, (counts.get(part.category) ?? 0) + 1);
+    for (const part of activityFilteredParts) counts.set(part.category, (counts.get(part.category) ?? 0) + 1);
     return counts;
-  }, [parts]);
+  }, [activityFilteredParts]);
 
   const presentCategories = ALL_CATEGORIES.filter((category) => (countByCategory.get(category) ?? 0) > 0);
 
   const searchResults = useMemo(() => {
     const query = normalize(search);
     if (!query) return null;
-    return parts.filter((part) => searchHaystack(part).includes(query));
-  }, [parts, search]);
+    return activityFilteredParts.filter((part) => searchHaystack(part).includes(query));
+  }, [activityFilteredParts, search]);
 
   function toggleCollapsed(category: PartCategory) {
     setCollapsed((prev) => {
@@ -96,7 +104,7 @@ export function PartsExplorer({ parts }: { parts: Part[] }) {
   }
 
   function partsOf(category: PartCategory): Part[] {
-    return parts.filter((part) => part.category === category);
+    return activityFilteredParts.filter((part) => part.category === category);
   }
 
   function renderParts(items: Part[]) {
@@ -129,7 +137,7 @@ export function PartsExplorer({ parts }: { parts: Part[] }) {
               : "bg-[var(--color-surface-2)] text-[var(--color-text)] hover:bg-slate-200"
           }`}
         >
-          {t("pieces.allCategories")} ({parts.length})
+          {t("pieces.allCategories")} ({activityFilteredParts.length})
         </button>
         {ALL_CATEGORIES.map((category) => {
           const Icon = CATEGORY_ICONS[category];
@@ -153,14 +161,25 @@ export function PartsExplorer({ parts }: { parts: Part[] }) {
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="relative w-full max-w-lg">
-          <Search size={16} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t("pieces.searchPlaceholder")}
-            className="admin-input w-full ps-9"
-          />
+        <div className="flex flex-1 flex-wrap items-center gap-2">
+          <div className="relative w-full max-w-lg">
+            <Search size={16} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t("pieces.searchPlaceholder")}
+              className="admin-input w-full ps-9"
+            />
+          </div>
+          <select
+            value={activityFilter}
+            onChange={(e) => setActivityFilter(e.target.value as ListingActivity | "")}
+            className="admin-input w-auto"
+          >
+            <option value="">{t("machines.filters.allActivities")}</option>
+            <option value="vente">{t("activity.vente")}</option>
+            <option value="location">{t("activity.location")}</option>
+          </select>
         </div>
         <div className="flex gap-2">
           <button

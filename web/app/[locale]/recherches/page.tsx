@@ -47,6 +47,7 @@ export default async function WantedListingsPage({
   const tn = await getTranslations("nav");
   const tw = await getTranslations("whatsappMessages");
   const tc = await getTranslations("cta");
+  const tActivity = await getTranslations("activity");
   const listings = await getPublicWantedListings();
 
   return (
@@ -74,7 +75,14 @@ export default async function WantedListingsPage({
                         <Icon size={18} />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <h3 className="text-base font-bold text-[var(--color-ink)]">{listing.title}</h3>
+                        <h3 className="flex flex-wrap items-center gap-2 text-base font-bold text-[var(--color-ink)]">
+                          {listing.title}
+                          {listing.activity === "location" && (
+                            <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700">
+                              {tActivity("location")}
+                            </span>
+                          )}
+                        </h3>
                         {listing.wilaya && (
                           <p className="mt-0.5 flex items-center gap-1 text-xs text-[var(--color-text-muted)]">
                             <MapPin size={11} /> {listing.wilaya}

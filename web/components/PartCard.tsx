@@ -51,6 +51,7 @@ export function PartCard({
   const badges = (
     <div className="absolute inset-x-3 top-3 flex flex-wrap gap-2">
       <Badge tone={statusTone[part.status]}>{t(`badges.${part.status}`)}</Badge>
+      {part.activity === "location" && <Badge tone="accent">{t("activity.location")}</Badge>}
       <Badge tone={conditionTone[part.condition]}>{t(`pieces.condition.${part.condition}`)}</Badge>
       {part.isPromo && <Badge tone="warning">{t("badges.promo")}</Badge>}
     </div>
@@ -97,6 +98,7 @@ export function PartCard({
           {image}
           <div className="absolute inset-x-1.5 top-1.5 flex flex-wrap gap-1 sm:inset-x-3 sm:top-3 sm:gap-2 [&_span]:px-1.5 [&_span]:py-0.5 [&_span]:text-[10px] sm:[&_span]:px-2.5 sm:[&_span]:py-1 sm:[&_span]:text-xs">
             <Badge tone={statusTone[part.status]}>{t(`badges.${part.status}`)}</Badge>
+            {part.activity === "location" && <Badge tone="accent">{t("activity.location")}</Badge>}
             <Badge tone={conditionTone[part.condition]}>{t(`pieces.condition.${part.condition}`)}</Badge>
             {part.isPromo && <Badge tone="warning">{t("badges.promo")}</Badge>}
           </div>

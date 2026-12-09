@@ -4,9 +4,10 @@ import { getMachines } from "@/lib/data";
 import { addRuntimeMachine, type AdminMachineInput } from "@/lib/machinesStore";
 import { sanitizeUrl, sanitizeStringList } from "@/lib/sanitize";
 import { notifyNewProduct } from "@/lib/pushNotifications";
-import type { MachineCondition } from "@/lib/types";
+import type { ListingActivity, MachineCondition } from "@/lib/types";
 
 const VALID_CONDITIONS: MachineCondition[] = ["neuf", "occasion", "renove"];
+const VALID_ACTIVITIES: ListingActivity[] = ["vente", "location"];
 
 function sanitizeSpecs(value: unknown): AdminMachineInput["specs"] {
   if (!value || typeof value !== "object") return {};
@@ -61,6 +62,7 @@ export async function POST(request: NextRequest) {
       ? (body.condition as MachineCondition)
       : "occasion",
     status: body.status ?? "published",
+    activity: VALID_ACTIVITIES.includes(body.activity as ListingActivity) ? (body.activity as ListingActivity) : "vente",
     wilaya: body.wilaya ?? "Alger",
     price: body.price ? Number(body.price) : null,
     priceOnRequest: Boolean(body.priceOnRequest),

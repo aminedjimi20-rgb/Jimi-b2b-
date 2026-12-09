@@ -6,6 +6,12 @@ export type MachineStatus = "draft" | "pending" | "published" | "rejected" | "re
 export type MachineDrive = "hydraulique" | "servo" | "hybride";
 export type MachineCategory = "injection";
 
+// Vente ou location — même type que RealEstateActivity (lib/realEstateStore.ts),
+// réutilisé ici pour Machine/Part. Optionnel pour rester compatible avec les
+// données existantes (jamais de migration requise) : absent = "vente", le cas
+// très largement majoritaire pour les machines/pièces.
+export type ListingActivity = "vente" | "location";
+
 export interface MachineSpecs {
   clampingForce?: string;
   screwDiameter?: string;
@@ -38,6 +44,10 @@ export interface Machine {
   category: MachineCategory;
   condition: MachineCondition;
   status: MachineStatus;
+  /** Vente ou location — absent = "vente" (voir ListingActivity). Jamais
+   *  mélangée avec le statut (une machine en location peut aussi être
+   *  "reserved"/"sold" au sens de la location). */
+  activity?: ListingActivity;
   featured: boolean;
   wilaya: string;
   price: number | null;
@@ -121,6 +131,8 @@ export interface Part {
   priceOnRequest: boolean;
   photos: string[];
   status: PartStatus;
+  /** Vente ou location — absent = "vente" (voir ListingActivity). */
+  activity?: ListingActivity;
   isDemo: boolean;
   /** Mise en avant commerciale (badge "Promo" sur le site) — bascule admin,
    *  n'affecte pas le prix affiché. */

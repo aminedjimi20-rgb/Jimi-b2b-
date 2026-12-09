@@ -147,6 +147,11 @@ async function createSellMachine(op: CommercialOperation): Promise<ConfirmResult
     tonnage,
     year: null,
     drive: "hydraulique",
+    // La grande majorité des machines sont à la vente — "non precise" ne
+    // doit jamais bloquer la création (contrairement à real_estate, où le
+    // partage vente/location est trop équilibré pour deviner), mais
+    // "location" explicite est toujours respectée.
+    activity: fields.activity === "location" ? "location" : "vente",
     wilaya: fields.location,
     price,
     priceOnRequest,
@@ -191,6 +196,7 @@ async function createSellPart(op: CommercialOperation): Promise<ConfirmResult> {
     description: fields.description,
     condition,
     status: "draft",
+    activity: fields.activity === "location" ? "location" : "vente",
     price,
     priceOnRequest,
     photos: op.selectedPhotos,
@@ -220,6 +226,7 @@ async function createWanted(op: CommercialOperation, category: WantedCategory): 
     description: fields.description,
     wilaya: fields.location || undefined,
     quantity: fields.quantity || null,
+    activity: fields.activity === "location" ? "location" : "vente",
     // Jamais publiée automatiquement : l'admin la publie explicitement
     // depuis l'onglet "Recherches publiées" une fois relue.
     status: "draft",

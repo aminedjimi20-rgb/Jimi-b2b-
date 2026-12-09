@@ -59,8 +59,10 @@ export interface OperationFields {
   /** Superficie déclarée, texte libre (ex: "800 m²") — pour "real_estate"
    *  uniquement. */
   surface: string;
-  /** Vente ou location — pour "real_estate" uniquement ; distinct de
-   *  `condition` (neuf/occasion), qui ne s'applique pas à un bien immobilier. */
+  /** Vente ou location — pour "real_estate"/"buy_real_estate", mais aussi
+   *  "sell_machine"/"buy_machine"/"sell_part"/"buy_part" (une machine ou
+   *  une pièce peut aussi être proposée/recherchée en location, pas
+   *  seulement à la vente) ; distinct de `condition` (neuf/occasion). */
   activity: "vente" | "location" | "non precise";
 }
 

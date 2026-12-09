@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { MachineCard } from "@/components/MachineCard";
 import { Select, TextInput, FieldWrapper } from "@/components/forms/fields";
 import { Button } from "@/components/ui/Button";
-import type { MachineDrive, MachineStatus } from "@/lib/types";
+import type { ListingActivity, MachineDrive, MachineStatus } from "@/lib/types";
 import type { PublicMachine } from "@/lib/data";
 import { normalize } from "@/lib/catalogSearch";
 import { RotateCcw, SearchX, LayoutGrid, List } from "lucide-react";
@@ -15,11 +15,22 @@ interface Filters {
   brand: string;
   drive: MachineDrive | "";
   status: MachineStatus | "";
+  // Vente/location — jamais mélangées silencieusement : "" affiche tout,
+  // mais chaque carte reste identifiée par son badge (voir MachineCard.tsx).
+  activity: ListingActivity | "";
   tonnageMin: string;
   tonnageMax: string;
 }
 
-const EMPTY_FILTERS: Filters = { search: "", brand: "", drive: "", status: "", tonnageMin: "", tonnageMax: "" };
+const EMPTY_FILTERS: Filters = {
+  search: "",
+  brand: "",
+  drive: "",
+  status: "",
+  activity: "",
+  tonnageMin: "",
+  tonnageMax: "",
+};
 
 /** Même principe que PartsExplorer.tsx — une chaîne normalisée unique par
  *  machine, cherchée par simple inclusion plutôt qu'un score de pertinence
@@ -47,6 +58,7 @@ export function MachinesExplorer({ machines, brands }: { machines: PublicMachine
       if (filters.brand && m.brand !== filters.brand) return false;
       if (filters.drive && m.drive !== filters.drive) return false;
       if (filters.status && m.status !== filters.status) return false;
+      if (filters.activity && (m.activity ?? "vente") !== filters.activity) return false;
       if (filters.tonnageMin && m.tonnage < Number(filters.tonnageMin)) return false;
       if (filters.tonnageMax && m.tonnage > Number(filters.tonnageMax)) return false;
       return true;
@@ -111,6 +123,17 @@ export function MachinesExplorer({ machines, brands }: { machines: PublicMachine
                   {t(`badges.${s}`)}
                 </option>
               ))}
+            </Select>
+          </FieldWrapper>
+
+          <FieldWrapper label={t("machines.filters.activity")}>
+            <Select
+              value={filters.activity}
+              onChange={(e) => setFilters((f) => ({ ...f, activity: e.target.value as ListingActivity | "" }))}
+            >
+              <option value="">{t("machines.filters.allActivities")}</option>
+              <option value="vente">{t("activity.vente")}</option>
+              <option value="location">{t("activity.location")}</option>
             </Select>
           </FieldWrapper>
 
