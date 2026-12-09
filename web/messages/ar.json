@@ -137,6 +137,9 @@
       },
       "retrofit": {
         "label": "تحديث"
+      },
+      "terrains": {
+        "label": "أراضي ومحلات صناعية"
       }
     },
     "featuredMachines": {

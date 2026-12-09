@@ -137,6 +137,9 @@
       },
       "retrofit": {
         "label": "Retrofit"
+      },
+      "terrains": {
+        "label": "Industrial Land & Premises"
       }
     },
     "featuredMachines": {
