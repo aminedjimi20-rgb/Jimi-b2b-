@@ -11,6 +11,7 @@ const KIND_LABELS: Record<OperationKind, string> = {
   buy_part: "Pièce recherchée",
   service: "Intervention / SAV",
   real_estate: "Bien immobilier",
+  buy_real_estate: "Bien immobilier recherché",
   other: "Autre demande",
 };
 
@@ -21,6 +22,7 @@ const KIND_STYLES: Record<OperationKind, string> = {
   buy_part: "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200",
   service: "bg-amber-50 text-amber-700 ring-1 ring-amber-200",
   real_estate: "bg-orange-50 text-orange-700 ring-1 ring-orange-200",
+  buy_real_estate: "bg-cyan-50 text-cyan-700 ring-1 ring-cyan-200",
   other: "bg-slate-100 text-slate-600 ring-1 ring-slate-200",
 };
 
@@ -78,6 +80,7 @@ const FIELDS_BY_KIND: Record<OperationKind, (keyof OperationFields)[]> = {
   buy_part: ["title", "partReference", "brand", "model", "location", "quantity", "price", "description"],
   service: ["machineType", "brand", "model", "location", "issueDescription", "description"],
   real_estate: ["title", "propertyKind", "activity", "surface", "location", "price", "description"],
+  buy_real_estate: ["title", "propertyKind", "activity", "surface", "location", "price", "description"],
   other: ["description"],
 };
 

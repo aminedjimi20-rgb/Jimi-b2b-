@@ -9,6 +9,7 @@ const CATEGORY_LABELS: Record<WantedCategory, string> = {
   machine: "Machine",
   piece: "Pièce",
   moule: "Moule",
+  immobilier: "Bien immobilier",
   autre: "Autre",
 };
 

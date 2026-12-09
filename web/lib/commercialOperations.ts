@@ -19,7 +19,13 @@ export type OperationKind =
   | "sell_part"
   | "buy_part"
   | "service"
+  // Le client POSSÈDE et propose un bien (terrain/usine/hangar/local) à la
+  // vente ou à la location — jamais mélangé avec buy_real_estate ci-dessous.
   | "real_estate"
+  // Le client CHERCHE à acheter ou louer un bien — symétrique de
+  // buy_machine/buy_part, routé vers les recherches publiées (catégorie
+  // "immobilier"), jamais vers le catalogue des biens proposés.
+  | "buy_real_estate"
   | "other";
 export type OperationStatus = "proposed" | "created" | "ignored";
 

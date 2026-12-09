@@ -344,6 +344,51 @@ describe("createFromOperation", () => {
       expect(matching).toHaveLength(1);
     });
   });
+
+  // Symétrique de buy_machine/buy_part : un client qui CHERCHE un bien (et
+  // ne le possède pas) est routé vers les recherches publiées, catégorie
+  // "immobilier" — jamais vers le catalogue des biens proposés à la vente.
+  describe("buy_real_estate (recherche de bien immobilier)", () => {
+    it("crée une recherche immobilière en brouillon, liée à l'acheteur, jamais publiée automatiquement", async () => {
+      const op = makeOperation({
+        kind: "buy_real_estate",
+        contactPhone: "0661998877",
+        contactName: "Yacine",
+        fields: {
+          ...emptyOperationFields(),
+          title: "Recherche hangar 500m² Oran",
+          propertyKind: "hangar",
+          activity: "location",
+          surface: "500",
+          location: "Oran",
+        },
+      });
+      const result = await createFromOperation(op);
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.resultRef.collection).toBe("wantedListings");
+
+      const listings = await getWantedListings();
+      const created = listings.find((l) => l.id === result.resultRef.id);
+      expect(created?.category).toBe("immobilier");
+      expect(created?.status).toBe("draft");
+      expect(created?.buyerId).toBeTruthy();
+    });
+
+    it("jamais mélangée avec les biens proposés à la vente (real_estate)", async () => {
+      const buyOp = makeOperation({
+        kind: "buy_real_estate",
+        contactPhone: "0661998877",
+        fields: { ...emptyOperationFields(), title: "Recherche local Alger", propertyKind: "local", location: "Alger" },
+      });
+      const result = await createFromOperation(buyOp);
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+
+      const realEstateListings = await getRealEstateListings();
+      expect(realEstateListings).toHaveLength(0);
+    });
+  });
 });
 
 describe("findPossibleDuplicate", () => {
@@ -395,5 +440,22 @@ describe("findPossibleDuplicate", () => {
     });
     expect(duplicate).not.toBeNull();
     expect(duplicate?.collection).toBe("realEstate");
+  });
+
+  it("détecte une recherche immobilière déjà créée par le même acheteur (buy_real_estate)", async () => {
+    const op = makeOperation({
+      kind: "buy_real_estate",
+      contactPhone: "0661998877",
+      fields: { ...emptyOperationFields(), title: "Recherche hangar Oran", propertyKind: "hangar", location: "Oran" },
+    });
+    const created = await createFromOperation(op);
+    expect(created.ok).toBe(true);
+
+    const duplicate = await findPossibleDuplicate("buy_real_estate" as OperationKind, "0661998877", {
+      ...emptyOperationFields(),
+      title: "Recherche hangar Oran",
+    });
+    expect(duplicate).not.toBeNull();
+    expect(duplicate?.collection).toBe("wantedListings");
   });
 });

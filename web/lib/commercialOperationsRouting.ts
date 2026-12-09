@@ -57,7 +57,7 @@ export async function findPossibleDuplicate(
     return match ? { collection: "parts", id: match.id, label: `${match.name} (réf. ${match.reference})` } : null;
   }
 
-  if (kind === "buy_machine" || kind === "buy_part") {
+  if (kind === "buy_machine" || kind === "buy_part" || kind === "buy_real_estate") {
     const titleNorm = normalize(fields.title || fields.description).trim();
     const firstWord = titleNorm.split(" ")[0];
     if (!firstWord) return null;
@@ -317,6 +317,8 @@ export async function createFromOperation(operation: CommercialOperation): Promi
       return createLead(operation, "service");
     case "real_estate":
       return createRealEstate(operation);
+    case "buy_real_estate":
+      return createWanted(operation, "immobilier");
     case "other":
       return createLead(operation, "contact");
   }

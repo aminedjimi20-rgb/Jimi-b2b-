@@ -39,7 +39,16 @@ const OperationFieldsSchema = z.object({
 });
 
 const OperationSchema = z.object({
-  kind: z.enum(["sell_machine", "buy_machine", "sell_part", "buy_part", "service", "real_estate", "other"]),
+  kind: z.enum([
+    "sell_machine",
+    "buy_machine",
+    "sell_part",
+    "buy_part",
+    "service",
+    "real_estate",
+    "buy_real_estate",
+    "other",
+  ]),
   fields: OperationFieldsSchema,
   missingFields: z.array(z.string()),
 });
@@ -156,11 +165,14 @@ TYPES D'OPÉRATION ("kind")
 - buy_part : le client cherche une pièce/référence qu'il veut acheter ou faire réparer/remplacer.
 - service : demande de maintenance, dépannage, installation, mise en service — sur une machine
   que le client possède déjà (pas un achat/vente).
-- real_estate : le client possède (ou cherche) un terrain, une usine, un hangar/entrepôt, un local
-  industriel/commercial ou un atelier, qu'il veut VENDRE ou LOUER (ou proposer en location) —
+- real_estate : le client POSSÈDE un terrain, une usine, un hangar/entrepôt, un local
+  industriel/commercial ou un atelier, et veut le VENDRE ou le LOUER (le proposer en location) —
   jamais une machine ni une pièce, même si elle se trouve dans ce bien : un terrain avec une
   machine dedans donne DEUX opérations séparées (real_estate pour le terrain, sell_machine pour la
   machine), jamais mélangées dans la même entrée.
+- buy_real_estate : le client CHERCHE à acheter ou à louer un terrain, une usine, un hangar, un
+  local industriel/commercial ou un atelier (il ne le possède pas) — symétrique de real_estate,
+  jamais mélangé avec lui : relis le sens exact de la phrase (il cherche vs il propose).
 - other : toute autre demande commerciale qui ne rentre dans aucune catégorie ci-dessus.
 Ne confonds JAMAIS une machine que le client VEUT ACHETER avec une machine qu'il PROPOSE À LA
 VENTE — relis le sens exact de la phrase, ne suppose jamais. Ne confonds JAMAIS non plus un bien
@@ -185,14 +197,16 @@ valeur inventée ou plausible :
 - price : prix si communiqué par le client, en texte tel quel (ex. "2 500 000 DA", "à négocier").
 - description : résumé factuel court (1-3 phrases) de cette intention précise, sans extrapoler.
 - issueDescription : pour "service" uniquement — description de la panne/besoin.
-- title : titre court (5-8 mots) utile pour une annonce "Recherché" (buy_machine/buy_part).
-- propertyKind : pour "real_estate" uniquement — un seul mot parmi "terrain", "usine", "hangar",
-  "local", "atelier" ou "autre", selon la description du client (jamais déduit d'une marque/modèle).
-- surface : pour "real_estate" uniquement — superficie telle que déclarée (ex. "800 m²"), jamais
-  estimée si non donnée.
-- activity : pour "real_estate" uniquement — "vente" si le client veut vendre/propose à la vente,
-  "location" s'il veut louer/propose en location, "non precise" si l'intention vente/location
-  n'est pas claire (ne jamais deviner laquelle).
+- title : titre court (5-8 mots) utile pour une annonce "Recherché" (buy_machine/buy_part/
+  buy_real_estate).
+- propertyKind : pour "real_estate"/"buy_real_estate" uniquement — un seul mot parmi "terrain",
+  "usine", "hangar", "local", "atelier" ou "autre", selon la description du client (jamais déduit
+  d'une marque/modèle).
+- surface : pour "real_estate"/"buy_real_estate" uniquement — superficie telle que déclarée (ex.
+  "800 m²"), jamais estimée si non donnée.
+- activity : pour "real_estate"/"buy_real_estate" uniquement — "vente" si le client veut vendre/
+  acheter (propriété), "location" s'il veut louer/proposer en location, "non precise" si
+  l'intention vente/location n'est pas claire (ne jamais deviner laquelle).
 
 missingFields : liste les clés de "fields" ci-dessus que tu n'as PAS pu déterminer avec confiance
 pour cette intention (ex. ["brand", "price"]) — sert à les signaler à l'admin, jamais à les

@@ -9,7 +9,7 @@ import { getFirestoreAdmin, isFirebaseConfigured } from "@/lib/firebaseAdmin";
  *  "Recherche machine" reçue par WhatsApp ou le formulaire). Les visiteurs
  *  qui ont l'équipement peuvent répondre "J'ai ça" (voir /api/leads,
  *  type "offer"), sans jamais voir les coordonnées du demandeur. */
-export type WantedCategory = "machine" | "piece" | "moule" | "autre";
+export type WantedCategory = "machine" | "piece" | "moule" | "immobilier" | "autre";
 export type WantedStatus = "draft" | "published";
 
 export interface WantedListing {

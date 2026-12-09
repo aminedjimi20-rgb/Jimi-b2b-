@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { updateWantedListing, deleteWantedListing, type WantedCategory, type WantedStatus } from "@/lib/wantedListingsStore";
 
-const VALID_CATEGORIES: WantedCategory[] = ["machine", "piece", "moule", "autre"];
+const VALID_CATEGORIES: WantedCategory[] = ["machine", "piece", "moule", "immobilier", "autre"];
 const VALID_STATUSES: WantedStatus[] = ["draft", "published"];
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {

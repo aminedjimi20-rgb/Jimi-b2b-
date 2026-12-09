@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { OfferForm } from "@/components/forms/OfferForm";
 import { getPublicWantedListings } from "@/lib/wantedListingsStore";
 import { buildWhatsAppLink } from "@/config/site.config";
-import { Factory, Cog, Box, MoreHorizontal, MapPin, Megaphone } from "lucide-react";
+import { Factory, Cog, Box, Warehouse, MoreHorizontal, MapPin, Megaphone } from "lucide-react";
 import type { WantedCategory } from "@/lib/wantedListingsStore";
 import type { LucideIcon } from "lucide-react";
 
@@ -18,6 +18,7 @@ const CATEGORY_ICONS: Record<WantedCategory, LucideIcon> = {
   machine: Factory,
   piece: Cog,
   moule: Box,
+  immobilier: Warehouse,
   autre: MoreHorizontal,
 };
 
