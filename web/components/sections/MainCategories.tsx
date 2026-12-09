@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Link } from "@/i18n/navigation";
-import { Factory, Cog, Box, Zap, Droplet, Bot, Wrench, RefreshCw, ArrowRight } from "lucide-react";
+import { Factory, Cog, Box, Zap, Droplet, Bot, Wrench, RefreshCw, Warehouse, ArrowRight } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 const CATEGORIES: { key: string; href: string; icon: LucideIcon }[] = [
@@ -14,6 +14,8 @@ const CATEGORIES: { key: string; href: string; icon: LucideIcon }[] = [
   { key: "automatisation", href: "/services/automatisation-industrielle", icon: Bot },
   { key: "maintenance", href: "/services/maintenance-depannage", icon: Wrench },
   { key: "retrofit", href: "/services/renovation-machine-injection", icon: RefreshCw },
+  // Même icône que la page de destination (voir app/[locale]/terrains-locaux-industriels/page.tsx).
+  { key: "terrains", href: "/terrains-locaux-industriels", icon: Warehouse },
 ];
 
 export async function MainCategories() {
