@@ -667,7 +667,10 @@
           }
         ]
       }
-    }
+    },
+    "allCategories": "All parts",
+    "searchPlaceholder": "Search by name, reference, brand...",
+    "noSearchResults": "No part matches your search. Try another term or contact us directly."
   },
   "badges": {
     "published": "Available",

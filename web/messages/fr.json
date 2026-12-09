@@ -667,7 +667,10 @@
           }
         ]
       }
-    }
+    },
+    "allCategories": "Toutes les pièces",
+    "searchPlaceholder": "Rechercher par nom, référence, marque...",
+    "noSearchResults": "Aucune pièce ne correspond à votre recherche. Essayez un autre terme ou contactez-nous directement."
   },
   "badges": {
     "published": "Disponible",
