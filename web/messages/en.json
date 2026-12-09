@@ -314,6 +314,8 @@
     },
     "filters": {
       "title": "Filter machines",
+      "search": "Search",
+      "searchPlaceholder": "Brand, model, reference...",
       "brand": "Brand",
       "allBrands": "All brands",
       "type": "Type",

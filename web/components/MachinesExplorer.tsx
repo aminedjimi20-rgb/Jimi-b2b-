@@ -7,9 +7,11 @@ import { Select, TextInput, FieldWrapper } from "@/components/forms/fields";
 import { Button } from "@/components/ui/Button";
 import type { MachineDrive, MachineStatus } from "@/lib/types";
 import type { PublicMachine } from "@/lib/data";
+import { normalize } from "@/lib/catalogSearch";
 import { RotateCcw, SearchX, LayoutGrid, List } from "lucide-react";
 
 interface Filters {
+  search: string;
   brand: string;
   drive: MachineDrive | "";
   status: MachineStatus | "";
@@ -17,7 +19,15 @@ interface Filters {
   tonnageMax: string;
 }
 
-const EMPTY_FILTERS: Filters = { brand: "", drive: "", status: "", tonnageMin: "", tonnageMax: "" };
+const EMPTY_FILTERS: Filters = { search: "", brand: "", drive: "", status: "", tonnageMin: "", tonnageMax: "" };
+
+/** Même principe que PartsExplorer.tsx — une chaîne normalisée unique par
+ *  machine, cherchée par simple inclusion plutôt qu'un score de pertinence
+ *  (ce filtre se combine avec marque/type/tonnage, pas besoin d'un tri par
+ *  pertinence séparé). */
+function searchHaystack(m: PublicMachine): string {
+  return normalize([m.brand, m.model, m.reference, m.description, m.wilaya].filter(Boolean).join(" "));
+}
 
 const DRIVE_KEY: Record<MachineDrive, "hydraulic" | "servo" | "hybrid"> = {
   hydraulique: "hydraulic",
@@ -31,7 +41,9 @@ export function MachinesExplorer({ machines, brands }: { machines: PublicMachine
   const [view, setView] = useState<"grid" | "list">("grid");
 
   const filtered = useMemo(() => {
+    const query = normalize(filters.search);
     return machines.filter((m) => {
+      if (query && !searchHaystack(m).includes(query)) return false;
       if (filters.brand && m.brand !== filters.brand) return false;
       if (filters.drive && m.drive !== filters.drive) return false;
       if (filters.status && m.status !== filters.status) return false;
@@ -51,6 +63,15 @@ export function MachinesExplorer({ machines, brands }: { machines: PublicMachine
           {t("machines.filters.title")}
         </h2>
         <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+          <FieldWrapper label={t("machines.filters.search")} className="col-span-2 lg:col-span-2">
+            <TextInput
+              type="search"
+              value={filters.search}
+              onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))}
+              placeholder={t("machines.filters.searchPlaceholder")}
+            />
+          </FieldWrapper>
+
           <FieldWrapper label={t("machines.filters.brand")} className="col-span-2 lg:col-span-1">
             <Select
               value={filters.brand}

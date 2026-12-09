@@ -314,6 +314,8 @@
     },
     "filters": {
       "title": "Filtrer les machines",
+      "search": "Recherche",
+      "searchPlaceholder": "Marque, modèle, référence...",
       "brand": "Marque",
       "allBrands": "Toutes les marques",
       "type": "Type",
