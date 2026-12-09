@@ -116,6 +116,44 @@ Réponds uniquement avec la structure demandée ("operations" : tableau, vide si
 d'actionnable).`;
 }
 
+type HistoryTurn = ReturnType<typeof toHistoryTurns>[number];
+
+/**
+ * L'API Anthropic exige une alternance STRICTE user/assistant et un premier
+ * tour "user". La conversation live (lib/ai/agent.ts) ne rencontre jamais le
+ * cas contraire : chaque message entrant reçoit immédiatement une réponse
+ * IA tant que shouldAiRespond() est vrai. Mais dès qu'une conversation
+ * bascule en HUMAN_REQUIRED/HUMAN_ACTIVE (handoff humain), le webhook
+ * continue d'enregistrer chaque nouveau message client ("user") sans jamais
+ * ajouter de réponse IA — seule une réponse manuelle explicite de l'admin
+ * ajoute un tour "assistant". Rejouer l'historique BRUT complet d'une telle
+ * conversation (cas très courant pour un lead HOT qui continue à écrire
+ * après la prise en main) envoie donc plusieurs tours "user" consécutifs à
+ * l'API, qui répond alors par une erreur 400 ("roles must alternate") —
+ * c'était la cause réelle de "Échec de l'analyse de la conversation".
+ * On fusionne ici les tours consécutifs de même rôle avant l'appel, sans
+ * perdre aucun texte ni aucune photo (jamais de message supprimé).
+ */
+function sanitizeForAlternation(history: HistoryTurn[]): HistoryTurn[] {
+  const merged: HistoryTurn[] = [];
+  for (const turn of history) {
+    const last = merged[merged.length - 1];
+    if (last && last.role === turn.role) {
+      last.content = turn.content ? `${last.content}\n${turn.content}` : last.content;
+      if (turn.imageUrls && turn.imageUrls.length > 0) {
+        last.imageUrls = [...(last.imageUrls ?? []), ...turn.imageUrls];
+      }
+    } else {
+      merged.push({ ...turn, imageUrls: turn.imageUrls ? [...turn.imageUrls] : undefined });
+    }
+  }
+  // Ne devrait jamais se produire (une conversation démarre toujours par un
+  // message client, voir newConversation) mais l'API rejetterait sinon tout
+  // l'appel : on le garantit explicitement plutôt que de laisser échouer.
+  while (merged.length > 0 && merged[0].role !== "user") merged.shift();
+  return merged;
+}
+
 /** Lance l'extraction sur toute la conversation (historique + images) —
  *  un seul appel Claude, jamais par tour comme la conversation live. */
 export async function extractOperations(params: {
@@ -123,6 +161,11 @@ export async function extractOperations(params: {
   summary: string | null;
   qualification: QualificationData;
 }): Promise<ExtractedOperation[]> {
+  const history = sanitizeForAlternation(toHistoryTurns(params.messages));
+  if (history.length === 0) {
+    throw new Error("Cette conversation ne contient aucun message à analyser.");
+  }
+
   const client = getAnthropicClient();
   const systemPrompt = buildExtractionPrompt({ summary: params.summary, qualification: params.qualification });
 
@@ -132,7 +175,7 @@ export async function extractOperations(params: {
     thinking: { type: "adaptive" },
     output_config: { effort: "low", format: zodOutputFormat(OperationExtractionSchema) },
     system: [{ type: "text", text: systemPrompt }],
-    messages: toAnthropicMessages(toHistoryTurns(params.messages)),
+    messages: toAnthropicMessages(history),
   });
 
   if (!response.parsed_output) {

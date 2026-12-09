@@ -205,10 +205,15 @@ export function ConversationsTab({ initialSelectedId = null }: { initialSelected
       if (res.ok) {
         setOperations(json.operations as CommercialOperation[]);
         void fetchConversations(true);
+      } else if (json.error === "no_phone") {
+        setExtractError("Cette conversation n'a pas de numéro WhatsApp associé.");
       } else {
+        // Le détail technique (toujours sans secret, voir la route) aide
+        // l'admin à comprendre sans avoir à consulter les logs serveur —
+        // jamais un échec masqué par un message générique seul.
         setExtractError(
-          json.error === "no_phone"
-            ? "Cette conversation n'a pas de numéro WhatsApp associé."
+          typeof json.detail === "string" && json.detail
+            ? `Échec de l'analyse de la conversation : ${json.detail}`
             : "Échec de l'analyse de la conversation."
         );
       }

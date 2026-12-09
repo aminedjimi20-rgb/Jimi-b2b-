@@ -185,6 +185,21 @@ describe("POST /api/admin/conversations/[id]/extract-operations", () => {
     expect(replaceProposedOperations).not.toHaveBeenCalled();
   });
 
+  // Jamais masquer l'erreur réelle à l'admin (voir l'audit Preview) : le
+  // détail technique part dans la réponse (sans secret), en plus des logs
+  // serveur déjà couverts par le console.error ci-dessus.
+  it("503 : transmet le détail technique de l'échec (sans jamais le masquer)", async () => {
+    getConversationById.mockResolvedValue(makeConversation());
+    extractOperations.mockRejectedValue(new Error("400 messages: roles must alternate between user and assistant"));
+
+    const res = await postRequest("conv-1");
+    const json = await res.json();
+
+    expect(res.status).toBe(503);
+    expect(json.error).toBe("extraction_failed");
+    expect(json.detail).toContain("roles must alternate");
+  });
+
   it("transmet le résultat de détection de doublon pour chaque opération", async () => {
     getConversationById.mockResolvedValue(makeConversation());
     extractOperations.mockResolvedValue([

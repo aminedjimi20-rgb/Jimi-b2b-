@@ -40,8 +40,14 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
       qualification: conversation.qualification,
     });
   } catch (error) {
+    // Jamais masquer l'erreur réelle : la trace complète va dans les logs
+    // serveur (jamais affichée au client), mais un résumé sans secret (le
+    // SDK Anthropic ne renvoie jamais la clé d'API dans ses messages
+    // d'erreur) part vers l'admin pour qu'il comprenne la cause sans avoir
+    // à consulter les logs Vercel.
     console.error("Échec de l'analyse de conversation en opérations commerciales :", error);
-    return NextResponse.json({ error: "extraction_failed" }, { status: 503 });
+    const detail = error instanceof Error ? error.message.slice(0, 300) : String(error).slice(0, 300);
+    return NextResponse.json({ error: "extraction_failed", detail }, { status: 503 });
   }
 
   const allPhotos = Array.from(
