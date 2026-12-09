@@ -183,11 +183,14 @@ export function LeadsTab({
 
 /** Enregistre le contact de la demande (nom/téléphone obligatoires) dans
    *  Vendeurs ou Acheteurs selon le type, pour qu'il ne reste pas perdu dans
-   *  le texte brut de la demande. findOrCreateSeller/Buyer dédoublonne par
-   *  téléphone côté serveur, donc accepter la même personne deux fois ne
-   *  crée pas deux fiches. */
-  async function registerContact(lead: Lead, endpoint: "sellers" | "buyers"): Promise<boolean> {
-    if (!lead.data.name || !lead.data.phone) return true; // rien à enregistrer, pas bloquant
+   *  le texte brut de la demande, et renvoie son id pour qu'il soit lié à la
+   *  fiche créée ensuite (sellerId/buyerId) — sans ce lien, la pièce ou la
+   *  recherche n'apparaîtrait jamais dans l'historique du contact (onglets
+   *  Vendeurs/Acheteurs). findOrCreateSeller/Buyer dédoublonne par téléphone
+   *  côté serveur, donc accepter la même personne deux fois ne crée pas deux
+   *  fiches. */
+  async function registerContact(lead: Lead, endpoint: "sellers" | "buyers"): Promise<{ ok: boolean; id: string | null }> {
+    if (!lead.data.name || !lead.data.phone) return { ok: true, id: null }; // rien à enregistrer, pas bloquant
     const res = await fetch(`/api/admin/${endpoint}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -198,7 +201,10 @@ export function LeadsTab({
         wilaya: lead.data.wilaya || undefined,
       }),
     });
-    return res.ok;
+    if (!res.ok) return { ok: false, id: null };
+    const json = await res.json().catch(() => null);
+    const contact = endpoint === "sellers" ? json?.seller : json?.buyer;
+    return { ok: true, id: typeof contact?.id === "string" ? contact.id : null };
   }
 
   async function accept(lead: Lead) {
@@ -213,25 +219,27 @@ export function LeadsTab({
         const description = lead.data.negotiable === "oui"
           ? `${lead.data.description ?? ""} (prix négociable)`.trim()
           : lead.data.description ?? "";
-        const [partRes, sellerOk] = await Promise.all([
-          fetch("/api/admin/parts", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              category: EQUIPMENT_TYPE_TO_CATEGORY[lead.data.equipmentType ?? ""] ?? "autre",
-              name: nameOrRef,
-              reference: nameOrRef,
-              condition,
-              wilaya: lead.data.wilaya || undefined,
-              description,
-              price: priceWanted > 0 ? priceWanted : null,
-              priceOnRequest: !(priceWanted > 0),
-              photos: parsePhotos(lead.data.photos),
-              status: "draft",
-            }),
+        // Le vendeur doit exister AVANT la pièce pour pouvoir lui lier son id
+        // (sellerId) — sans quoi la pièce n'apparaîtrait jamais dans
+        // l'historique de ce vendeur.
+        const { ok: sellerOk, id: sellerId } = await registerContact(lead, "sellers");
+        const partRes = await fetch("/api/admin/parts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            category: EQUIPMENT_TYPE_TO_CATEGORY[lead.data.equipmentType ?? ""] ?? "autre",
+            name: nameOrRef,
+            reference: nameOrRef,
+            condition,
+            wilaya: lead.data.wilaya || undefined,
+            description,
+            price: priceWanted > 0 ? priceWanted : null,
+            priceOnRequest: !(priceWanted > 0),
+            photos: parsePhotos(lead.data.photos),
+            status: "draft",
+            sellerId,
           }),
-          registerContact(lead, "sellers"),
-        ]);
+        });
         if (!partRes.ok) {
           alert("Erreur lors de la création de la fiche.");
           return;
@@ -240,14 +248,14 @@ export function LeadsTab({
           alert("Fiche créée, mais l'enregistrement du vendeur a échoué — à ajouter manuellement dans Vendeurs.");
         }
       } else if (isAcceptableBuyLead(lead)) {
-        const [buyerOk, listingRes] = await Promise.all([
-          registerContact(lead, "buyers"),
-          fetch("/api/admin/wanted-listings", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(buildWantedListingFromBuyLead(lead)),
-          }),
-        ]);
+        // Même logique : l'acheteur doit exister avant la recherche pour lui
+        // être lié (buyerId).
+        const { ok: buyerOk, id: buyerId } = await registerContact(lead, "buyers");
+        const listingRes = await fetch("/api/admin/wanted-listings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...buildWantedListingFromBuyLead(lead), buyerId }),
+        });
         if (!buyerOk) {
           alert("Erreur lors de l'enregistrement de l'acheteur.");
           return;
@@ -256,7 +264,7 @@ export function LeadsTab({
           alert("Acheteur enregistré, mais la publication sur la page Recherches a échoué — à créer manuellement.");
         }
       } else if (isAcceptableOfferLead(lead)) {
-        const sellerOk = await registerContact(lead, "sellers");
+        const { ok: sellerOk } = await registerContact(lead, "sellers");
         if (!sellerOk) {
           alert("Erreur lors de l'enregistrement du fournisseur.");
           return;

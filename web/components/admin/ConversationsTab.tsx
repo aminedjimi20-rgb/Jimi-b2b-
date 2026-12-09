@@ -21,6 +21,8 @@ import {
   CheckCircle2,
   Sparkles,
   Loader2,
+  Search,
+  X,
 } from "lucide-react";
 
 /** Conversation enrichie côté API (GET /api/admin/conversations) de
@@ -108,11 +110,21 @@ const CHANNEL_LABELS: Record<Conversation["channel"], string> = {
   test: "Test",
 };
 
-export function ConversationsTab({ initialSelectedId = null }: { initialSelectedId?: string | null }) {
+export function ConversationsTab({
+  initialSelectedId = null,
+  initialPhoneSearch = null,
+}: {
+  initialSelectedId?: string | null;
+  /** Lien profond depuis une fiche vendeur/acheteur (?tab=conversations&phone=...)
+   *  — pré-remplit la recherche pour retrouver tout l'historique de conversation
+   *  de ce contact, plutôt que de forcer l'admin à le retaper. */
+  initialPhoneSearch?: string | null;
+}) {
   const [conversations, setConversations] = useState<ConversationWithStatus[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);
   const appliedDeepLinkRef = useRef(!initialSelectedId);
   const [statusFilter, setStatusFilter] = useState<ConversationStatus | "all">("all");
+  const [search, setSearch] = useState(initialPhoneSearch ?? "");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
@@ -229,10 +241,19 @@ export function ConversationsTab({ initialSelectedId = null }: { initialSelected
     void fetchConversations(true);
   }
 
-  const filtered = useMemo(
-    () => (statusFilter === "all" ? conversations : conversations.filter((c) => c.status === statusFilter)),
-    [conversations, statusFilter]
-  );
+  const filtered = useMemo(() => {
+    let list = statusFilter === "all" ? conversations : conversations.filter((c) => c.status === statusFilter);
+    const term = search.trim().toLowerCase();
+    if (term) {
+      const digits = term.replace(/\D/g, "");
+      list = list.filter((c) => {
+        if (c.customerName && c.customerName.toLowerCase().includes(term)) return true;
+        if (digits && c.customerPhone && c.customerPhone.replace(/\D/g, "").includes(digits)) return true;
+        return false;
+      });
+    }
+    return list;
+  }, [conversations, statusFilter, search]);
 
   async function changeStatus(status: ConversationStatus) {
     if (!selected || actionPending) return;
@@ -315,6 +336,27 @@ export function ConversationsTab({ initialSelectedId = null }: { initialSelected
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[340px_1fr]">
         {/* Liste des conversations */}
         <div className="flex flex-col rounded-xl border border-[var(--color-border)] bg-white">
+          <div className="border-b border-[var(--color-border)] p-3">
+            <div className="relative">
+              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Rechercher par nom ou téléphone..."
+                className="w-full rounded-lg border border-[var(--color-border)] py-1.5 pl-8 pr-8 text-xs"
+              />
+              {search && (
+                <button
+                  onClick={() => setSearch("")}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                  aria-label="Effacer la recherche"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+          </div>
           <div className="flex flex-wrap gap-1.5 border-b border-[var(--color-border)] p-3">
             {(["all", "HUMAN_REQUIRED", "AI_ACTIVE", "HUMAN_ACTIVE", "CLOSED"] as const).map((key) => (
               <button

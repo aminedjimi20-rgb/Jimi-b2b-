@@ -1,10 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import type { Machine } from "@/lib/types";
+import type { Machine, Part } from "@/lib/types";
 import type { SellerProfile } from "@/lib/sellers";
+import type { BuyerProfile } from "@/lib/buyers";
 import type { RealEstateListing } from "@/lib/realEstateStore";
-import { RefreshCw, MessageCircle, Phone, Mail } from "lucide-react";
+import { RefreshCw, MessageCircle, Phone, Mail, MessageSquareText, UserCheck2 } from "lucide-react";
+
+// Même numéro WhatsApp = même contact — mais SellerProfile et BuyerProfile
+// restent deux fiches séparées (une personne peut vendre ET acheter). Ce
+// repli local évite d'importer lib/sellers.ts / lib/buyers.ts (fs,
+// firebase-admin) en valeur dans ce composant client.
+function normalizePhone(phone: string): string {
+  return phone.replace(/[^\d]/g, "");
+}
 import { useDeepLinkHighlight } from "./useDeepLinkHighlight";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -39,12 +48,16 @@ const REAL_ESTATE_STATUS_LABELS: Record<string, string> = {
 export function SellersTab({
   initialSellers,
   machines,
+  parts = [],
   realEstate = [],
+  buyers = [],
   focusId = null,
 }: {
   initialSellers: SellerProfile[];
   machines: Machine[];
+  parts?: Part[];
   realEstate?: RealEstateListing[];
+  buyers?: BuyerProfile[];
   focusId?: string | null;
 }) {
   const [sellers, setSellers] = useState(initialSellers);
@@ -85,7 +98,9 @@ export function SellersTab({
         <div className="flex flex-col gap-3">
           {sellers.map((s) => {
             const sellerMachines = machines.filter((m) => m.sellerId === s.id);
+            const sellerParts = parts.filter((p) => p.sellerId === s.id);
             const sellerRealEstate = realEstate.filter((r) => r.ownerId === s.id);
+            const alsoBuyer = buyers.find((b) => normalizePhone(b.phone) === normalizePhone(s.phone));
             return (
               <div
                 key={s.id}
@@ -102,6 +117,11 @@ export function SellersTab({
                     <p className="text-xs text-[var(--color-text-muted)]">
                       {s.wilaya || "—"} · Inscrit le {new Date(s.createdAt).toLocaleDateString("fr-FR")}
                     </p>
+                    {alsoBuyer && (
+                      <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700">
+                        <UserCheck2 size={12} /> Même numéro aussi enregistré côté Acheteurs ({alsoBuyer.name})
+                      </p>
+                    )}
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-xs">
                     <a
@@ -126,6 +146,12 @@ export function SellersTab({
                         <Mail size={13} /> {s.email}
                       </a>
                     )}
+                    <a
+                      href={`/admin/dashboard?tab=conversations&phone=${encodeURIComponent(s.phone)}`}
+                      className="inline-flex items-center gap-1 font-semibold text-[var(--color-text-muted)] hover:underline"
+                    >
+                      <MessageSquareText size={13} /> Conversations
+                    </a>
                   </div>
                 </div>
 
@@ -139,6 +165,22 @@ export function SellersTab({
                         {m.brand} {m.model} ({m.tonnage}T)
                         <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${STATUS_TONE[m.status]}`}>
                           {STATUS_LABELS[m.status]}
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {sellerParts.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2 border-t border-[var(--color-border)] pt-3">
+                    {sellerParts.map((p) => (
+                      <span
+                        key={p.id}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-surface-2)] px-2.5 py-1 text-xs font-medium text-[var(--color-text)]"
+                      >
+                        {p.name} ({p.reference})
+                        <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${STATUS_TONE[p.status]}`}>
+                          {STATUS_LABELS[p.status]}
                         </span>
                       </span>
                     ))}

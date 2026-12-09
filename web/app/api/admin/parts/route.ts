@@ -60,6 +60,7 @@ export async function POST(request: NextRequest) {
     photos: Array.isArray(body.photos)
       ? body.photos.map((p) => sanitizeUrl(p)).filter((p): p is string => Boolean(p)).slice(0, 10)
       : [],
+    sellerId: typeof body.sellerId === "string" ? body.sellerId : null,
   });
 
   if (part.status === "published") {

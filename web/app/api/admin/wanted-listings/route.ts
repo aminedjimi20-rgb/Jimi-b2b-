@@ -33,6 +33,7 @@ export async function POST(request: NextRequest) {
     wilaya: typeof body?.wilaya === "string" ? body.wilaya.trim().slice(0, 100) : undefined,
     quantity: typeof body?.quantity === "string" ? body.quantity.trim().slice(0, 100) || undefined : undefined,
     status,
+    buyerId: typeof body?.buyerId === "string" ? body.buyerId : undefined,
   });
   return NextResponse.json({ ok: true, listing });
 }

@@ -2,17 +2,41 @@
 
 import { useState } from "react";
 import type { BuyerProfile } from "@/lib/buyers";
+import type { SellerProfile } from "@/lib/sellers";
 import type { MachineLead } from "@/lib/machineLeads";
-import { RefreshCw, MessageCircle, Phone, Mail } from "lucide-react";
+import type { WantedListing, WantedStatus } from "@/lib/wantedListingsStore";
+import { RefreshCw, MessageCircle, Phone, Mail, MessageSquareText, UserCheck2 } from "lucide-react";
 import { useDeepLinkHighlight } from "./useDeepLinkHighlight";
+
+// Même numéro WhatsApp = même contact — mais SellerProfile et BuyerProfile
+// restent deux fiches séparées (une personne peut vendre ET acheter). Ce
+// repli local évite d'importer lib/sellers.ts / lib/buyers.ts (fs,
+// firebase-admin) en valeur dans ce composant client.
+function normalizePhone(phone: string): string {
+  return phone.replace(/[^\d]/g, "");
+}
+
+const WANTED_STATUS_LABELS: Record<WantedStatus, string> = {
+  draft: "Brouillon (masquée)",
+  published: "Publiée",
+};
+
+const WANTED_STATUS_TONE: Record<WantedStatus, string> = {
+  draft: "bg-slate-100 text-slate-600",
+  published: "bg-emerald-50 text-emerald-700",
+};
 
 export function BuyersTab({
   initialBuyers,
   leads,
+  wantedListings = [],
+  sellers = [],
   focusId = null,
 }: {
   initialBuyers: BuyerProfile[];
   leads: MachineLead[];
+  wantedListings?: WantedListing[];
+  sellers?: SellerProfile[];
   focusId?: string | null;
 }) {
   const [buyers, setBuyers] = useState(initialBuyers);
@@ -53,6 +77,8 @@ export function BuyersTab({
         <div className="flex flex-col gap-3">
           {buyers.map((b) => {
             const buyerLeads = leads.filter((l) => l.buyerId === b.id);
+            const buyerWantedListings = wantedListings.filter((w) => w.buyerId === b.id);
+            const alsoSeller = sellers.find((s) => normalizePhone(s.phone) === normalizePhone(b.phone));
             return (
               <div
                 key={b.id}
@@ -69,6 +95,11 @@ export function BuyersTab({
                     <p className="text-xs text-[var(--color-text-muted)]">
                       {b.wilaya || "—"} · Inscrit le {new Date(b.createdAt).toLocaleDateString("fr-FR")}
                     </p>
+                    {alsoSeller && (
+                      <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700">
+                        <UserCheck2 size={12} /> Même numéro aussi enregistré côté Vendeurs ({alsoSeller.name})
+                      </p>
+                    )}
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-xs">
                     <a
@@ -93,6 +124,12 @@ export function BuyersTab({
                         <Mail size={13} /> {b.email}
                       </a>
                     )}
+                    <a
+                      href={`/admin/dashboard?tab=conversations&phone=${encodeURIComponent(b.phone)}`}
+                      className="inline-flex items-center gap-1 font-semibold text-[var(--color-text-muted)] hover:underline"
+                    >
+                      <MessageSquareText size={13} /> Conversations
+                    </a>
                   </div>
                 </div>
 
@@ -104,6 +141,22 @@ export function BuyersTab({
                         className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-surface-2)] px-2.5 py-1 text-xs font-medium text-[var(--color-text)]"
                       >
                         {l.machineLabel}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {buyerWantedListings.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2 border-t border-[var(--color-border)] pt-3">
+                    {buyerWantedListings.map((w) => (
+                      <span
+                        key={w.id}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-surface-2)] px-2.5 py-1 text-xs font-medium text-[var(--color-text)]"
+                      >
+                        {w.title}
+                        <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${WANTED_STATUS_TONE[w.status]}`}>
+                          {WANTED_STATUS_LABELS[w.status]}
+                        </span>
                       </span>
                     ))}
                   </div>

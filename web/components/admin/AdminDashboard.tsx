@@ -95,12 +95,12 @@ const TAB_KEYS: Tab[] = [
  *  bon onglet, et l'id visé (si fourni) au composant concerné. Lu une
  *  seule fois au montage — changer d'onglet ensuite est un choix de
  *  l'admin, pas quelque chose que l'URL doit reposer. */
-function readDeepLinkFromUrl(): { tab: Tab | null; id: string | null } {
-  if (typeof window === "undefined") return { tab: null, id: null };
+function readDeepLinkFromUrl(): { tab: Tab | null; id: string | null; phone: string | null } {
+  if (typeof window === "undefined") return { tab: null, id: null, phone: null };
   const params = new URLSearchParams(window.location.search);
   const tabParam = params.get("tab");
   const tab = TAB_KEYS.includes(tabParam as Tab) ? (tabParam as Tab) : null;
-  return { tab, id: params.get("id") };
+  return { tab, id: params.get("id"), phone: params.get("phone") };
 }
 
 export function AdminDashboard({
@@ -140,7 +140,7 @@ export function AdminDashboard({
   initialHomeVideo: HomeVideo;
   usingDefaultPassword: boolean;
 }) {
-  const [{ tab: initialTab, id: focusId }] = useState(readDeepLinkFromUrl);
+  const [{ tab: initialTab, id: focusId, phone: focusPhone }] = useState(readDeepLinkFromUrl);
   const [tab, setTab] = useState<Tab>(initialTab ?? "leads");
 
   const pendingMachines = initialMachines.filter((m) => m.status === "pending" || m.status === "draft");
@@ -215,15 +215,25 @@ export function AdminDashboard({
         <SellersTab
           initialSellers={initialSellers}
           machines={initialMachines}
+          parts={initialParts}
           realEstate={initialRealEstate}
+          buyers={initialBuyers}
           focusId={focusId}
         />
       )}
-      {tab === "buyers" && <BuyersTab initialBuyers={initialBuyers} leads={initialMachineLeads} focusId={focusId} />}
+      {tab === "buyers" && (
+        <BuyersTab
+          initialBuyers={initialBuyers}
+          leads={initialMachineLeads}
+          wantedListings={initialWantedListings}
+          sellers={initialSellers}
+          focusId={focusId}
+        />
+      )}
       {tab === "contactNotes" && <ContactNotesTab initialNotes={initialContactNotes} />}
       {tab === "wantedListings" && <WantedListingsTab initialListings={initialWantedListings} />}
       {tab === "realEstate" && <RealEstateTab initialListings={initialRealEstate} />}
-      {tab === "conversations" && <ConversationsTab initialSelectedId={focusId} />}
+      {tab === "conversations" && <ConversationsTab initialSelectedId={focusId} initialPhoneSearch={focusPhone} />}
       {tab === "finance" && <FinanceTab />}
       {tab === "aiTester" && <AiTesterTab />}
       {tab === "settings" && (
