@@ -54,6 +54,35 @@ describe("PATCH /api/admin/parts/[id]", () => {
     }
   );
 
+  // Scénario complet : une pièce réservée est ensuite vendue — chaque
+  // transition est indépendante et persistée, jamais un statut "fantôme"
+  // qui ignorerait la transition précédente.
+  it("une pièce réservée peut ensuite être marquée vendue (transition réservée → vendue)", async () => {
+    const part = await addRuntimePart({
+      category: "electrique",
+      name: "Carte test",
+      reference: "REF-sequence",
+      condition: "occasion",
+      description: "",
+      price: 15000,
+      priceOnRequest: false,
+      photos: [],
+      status: "published",
+    });
+
+    const reservedRes = await PATCH(patchRequest({ status: "reserved" }), {
+      params: Promise.resolve({ id: part.id }),
+    });
+    expect((await reservedRes.json()).part.status).toBe("reserved");
+
+    const soldRes = await PATCH(patchRequest({ status: "sold" }), { params: Promise.resolve({ id: part.id }) });
+    const soldJson = await soldRes.json();
+    expect(soldJson.part.status).toBe("sold");
+    // Les autres champs (prix notamment) ne doivent jamais être perdus en
+    // cours de route par une transition de statut.
+    expect(soldJson.part.price).toBe(15000);
+  });
+
   it("rejette un statut inconnu plutôt que de l'enregistrer tel quel", async () => {
     const part = await addRuntimePart({
       category: "electrique",

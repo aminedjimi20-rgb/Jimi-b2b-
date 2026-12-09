@@ -124,6 +124,25 @@ describe("createFromOperation", () => {
     expect(created?.quantity).toBe("3 unités");
   });
 
+  // Symétrique du test buy_part ci-dessus : une recherche de machine est
+  // routée de la même façon vers les recherches publiées.
+  it("buy_machine : crée une recherche de machine en brouillon, liée à l'acheteur, jamais publiée automatiquement", async () => {
+    const op = makeOperation({
+      kind: "buy_machine",
+      fields: { ...emptyOperationFields(), title: "Recherche presse injection 120T", machineType: "presse à injection" },
+    });
+    const result = await createFromOperation(op);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.resultRef.collection).toBe("wantedListings");
+
+    const listings = await getWantedListings();
+    const created = listings.find((l) => l.id === result.resultRef.id);
+    expect(created?.category).toBe("machine");
+    expect(created?.status).toBe("draft");
+    expect(created?.buyerId).toBeTruthy();
+  });
+
   it("sell_part : la quantité extraite de la conversation est conservée sur la pièce créée", async () => {
     const op = makeOperation({
       kind: "sell_part",
