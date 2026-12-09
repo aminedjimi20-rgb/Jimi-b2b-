@@ -4,13 +4,18 @@ import os from "os";
 import { randomUUID } from "crypto";
 import { getFirestoreAdmin, isFirebaseConfigured } from "@/lib/firebaseAdmin";
 
+import { LEAD_STATUSES, type LeadStatus } from "@/lib/leadStatus";
+
+export type { LeadStatus };
+export { LEAD_STATUSES };
+
 export type LeadType = "buy" | "sell" | "service" | "contact" | "offer";
 
 export interface Lead {
   id: string;
   type: LeadType;
   createdAt: string;
-  status: "new" | "contacted" | "closed";
+  status: LeadStatus;
   data: Record<string, string>;
 }
 

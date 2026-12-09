@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Lead, LeadType } from "@/lib/leads";
+import type { Lead, LeadStatus, LeadType } from "@/lib/leads";
+import { LEAD_STATUSES } from "@/lib/leadStatus";
 import type { PartCategory } from "@/lib/types";
 import type { WantedCategory } from "@/lib/wantedListingsStore";
-import { Trash2, RefreshCw, MessageCircle, Phone, Mail, Check, CheckCircle2 } from "lucide-react";
+import { Archive, RefreshCw, MessageCircle, Phone, Mail, Check, CheckCircle2 } from "lucide-react";
 import { useDeepLinkHighlight } from "./useDeepLinkHighlight";
 
 const TYPE_LABELS: Record<LeadType, string> = {
@@ -23,11 +24,26 @@ const TYPE_TONE: Record<LeadType, string> = {
   offer: "bg-purple-50 text-purple-700",
 };
 
-const STATUS_LABELS: Record<Lead["status"], string> = {
-  new: "Nouveau",
-  contacted: "Contacté",
-  closed: "Clôturé",
+const STATUS_LABELS: Record<LeadStatus, string> = {
+  new: "Nouvelle",
+  accepted: "Acceptée",
+  in_progress: "En cours",
+  closed: "Clôturée",
+  refused_archived: "Refusée / archivée",
 };
+
+// "Toutes" masque par défaut les demandes refusées/archivées pour ne pas
+// polluer la vue active — elles restent consultables via le filtre dédié,
+// jamais supprimées (cf. contrainte "ne jamais supprimer l'historique").
+const STATUS_FILTER_LABELS: Record<LeadStatus | "all", string> = {
+  all: "Toutes (actives)",
+  new: "Non traitées",
+  accepted: "Acceptées",
+  in_progress: "En cours",
+  closed: "Clôturées",
+  refused_archived: "Archivées",
+};
+const STATUS_FILTER_OPTIONS: (LeadStatus | "all")[] = ["all", ...LEAD_STATUSES];
 
 /** Une demande "Vente équipement" pour une pièce/moule ne collecte pas de
  *  catégorie précise (equipmentType n'en a que 4 : machine/piece/moule/autre).
@@ -121,14 +137,19 @@ export function LeadsTab({
 }) {
   const [leads, setLeads] = useState(initialLeads);
   const [filterType, setFilterType] = useState<LeadType | "all">("all");
+  const [statusFilter, setStatusFilter] = useState<LeadStatus | "all">("all");
   const [loading, setLoading] = useState(false);
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
   const [acceptedIds, setAcceptedIds] = useState<Set<string>>(new Set());
 
-  const filtered = useMemo(
-    () => (filterType === "all" ? leads : leads.filter((l) => l.type === filterType)),
-    [leads, filterType]
-  );
+  const filtered = useMemo(() => {
+    let list = filterType === "all" ? leads : leads.filter((l) => l.type === filterType);
+    list =
+      statusFilter === "all"
+        ? list.filter((l) => l.status !== "refused_archived")
+        : list.filter((l) => l.status === statusFilter);
+    return list;
+  }, [leads, filterType, statusFilter]);
 
   useDeepLinkHighlight(focusId ? `lead-${focusId}` : null, filtered.length);
 
@@ -152,10 +173,12 @@ export function LeadsTab({
     });
   }
 
-  async function remove(id: string) {
-    if (!confirm("Supprimer définitivement cette demande ?")) return;
-    setLeads((prev) => prev.filter((l) => l.id !== id));
-    await fetch(`/api/admin/leads?id=${id}`, { method: "DELETE" });
+  // Archivage doux : la demande n'est jamais supprimée, seulement masquée
+  // de la vue active ("Toutes") — elle reste consultable via le filtre
+  // "Archivées" et peut être restaurée à tout moment via le sélecteur de
+  // statut, informations client toujours conservées.
+  async function archive(id: string) {
+    await setStatus(id, "refused_archived");
   }
 
 /** Enregistre le contact de la demande (nom/téléphone obligatoires) dans
@@ -240,7 +263,7 @@ export function LeadsTab({
         }
       }
       setAcceptedIds((prev) => new Set(prev).add(lead.id));
-      await setStatus(lead.id, "closed");
+      await setStatus(lead.id, "accepted");
     } finally {
       setAcceptingId(null);
     }
@@ -248,7 +271,7 @@ export function LeadsTab({
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {(["all", "buy", "sell", "service", "contact", "offer"] as const).map((type) => (
             <button
@@ -271,6 +294,22 @@ export function LeadsTab({
         >
           <RefreshCw size={13} className={loading ? "animate-spin" : ""} /> Actualiser
         </button>
+      </div>
+
+      <div className="mb-5 flex flex-wrap gap-2">
+        {STATUS_FILTER_OPTIONS.map((status) => (
+          <button
+            key={status}
+            onClick={() => setStatusFilter(status)}
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+              statusFilter === status
+                ? "bg-[var(--color-accent)] text-white"
+                : "bg-white text-[var(--color-text-muted)] ring-1 ring-[var(--color-border)]"
+            }`}
+          >
+            {STATUS_FILTER_LABELS[status]}
+          </button>
+        ))}
       </div>
 
       {filtered.length === 0 ? (
@@ -297,7 +336,11 @@ export function LeadsTab({
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  {isAcceptableLead(lead) && lead.status !== "closed" && !acceptedIds.has(lead.id) && (
+                  {isAcceptableLead(lead) &&
+                    lead.status !== "accepted" &&
+                    lead.status !== "closed" &&
+                    lead.status !== "refused_archived" &&
+                    !acceptedIds.has(lead.id) && (
                     <button
                       onClick={() => accept(lead)}
                       disabled={acceptingId === lead.id}
@@ -318,13 +361,16 @@ export function LeadsTab({
                       </option>
                     ))}
                   </select>
-                  <button
-                    onClick={() => remove(lead.id)}
-                    className="rounded-md p-1.5 text-red-500 hover:bg-red-50"
-                    aria-label="Supprimer"
-                  >
-                    <Trash2 size={15} />
-                  </button>
+                  {lead.status !== "refused_archived" && (
+                    <button
+                      onClick={() => archive(lead.id)}
+                      className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100"
+                      aria-label="Archiver"
+                      title="Archiver (jamais supprimé, restaurable via le statut)"
+                    >
+                      <Archive size={15} />
+                    </button>
+                  )}
                 </div>
               </div>
 
