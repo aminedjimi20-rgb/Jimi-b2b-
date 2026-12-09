@@ -95,12 +95,35 @@ const TAB_KEYS: Tab[] = [
  *  bon onglet, et l'id visé (si fourni) au composant concerné. Lu une
  *  seule fois au montage — changer d'onglet ensuite est un choix de
  *  l'admin, pas quelque chose que l'URL doit reposer. */
-function readDeepLinkFromUrl(): { tab: Tab | null; id: string | null; phone: string | null } {
-  if (typeof window === "undefined") return { tab: null, id: null, phone: null };
+type RelatedCollection = "machines" | "parts" | "realEstate";
+const VALID_RELATED_COLLECTIONS: RelatedCollection[] = ["machines", "parts", "realEstate"];
+
+function readDeepLinkFromUrl(): {
+  tab: Tab | null;
+  id: string | null;
+  phone: string | null;
+  relatedCollection: RelatedCollection | null;
+  relatedId: string | null;
+  reference: string | null;
+} {
+  if (typeof window === "undefined") {
+    return { tab: null, id: null, phone: null, relatedCollection: null, relatedId: null, reference: null };
+  }
   const params = new URLSearchParams(window.location.search);
   const tabParam = params.get("tab");
   const tab = TAB_KEYS.includes(tabParam as Tab) ? (tabParam as Tab) : null;
-  return { tab, id: params.get("id"), phone: params.get("phone") };
+  const relatedCollectionParam = params.get("relatedCollection");
+  const relatedCollection = VALID_RELATED_COLLECTIONS.includes(relatedCollectionParam as RelatedCollection)
+    ? (relatedCollectionParam as RelatedCollection)
+    : null;
+  return {
+    tab,
+    id: params.get("id"),
+    phone: params.get("phone"),
+    relatedCollection,
+    relatedId: params.get("relatedId"),
+    reference: params.get("reference"),
+  };
 }
 
 export function AdminDashboard({
@@ -140,7 +163,8 @@ export function AdminDashboard({
   initialHomeVideo: HomeVideo;
   usingDefaultPassword: boolean;
 }) {
-  const [{ tab: initialTab, id: focusId, phone: focusPhone }] = useState(readDeepLinkFromUrl);
+  const [{ tab: initialTab, id: focusId, phone: focusPhone, relatedCollection, relatedId, reference }] =
+    useState(readDeepLinkFromUrl);
   const [tab, setTab] = useState<Tab>(initialTab ?? "leads");
 
   const pendingMachines = initialMachines.filter((m) => m.status === "pending" || m.status === "draft");
@@ -234,7 +258,9 @@ export function AdminDashboard({
       {tab === "wantedListings" && <WantedListingsTab initialListings={initialWantedListings} />}
       {tab === "realEstate" && <RealEstateTab initialListings={initialRealEstate} />}
       {tab === "conversations" && <ConversationsTab initialSelectedId={focusId} initialPhoneSearch={focusPhone} />}
-      {tab === "finance" && <FinanceTab />}
+      {tab === "finance" && (
+        <FinanceTab initialRelatedCollection={relatedCollection} initialRelatedId={relatedId} initialReference={reference} />
+      )}
       {tab === "aiTester" && <AiTesterTab />}
       {tab === "settings" && (
         <SettingsTab

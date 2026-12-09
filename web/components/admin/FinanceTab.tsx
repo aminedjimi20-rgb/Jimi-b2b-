@@ -2,8 +2,8 @@
 
 import { useEffect, useState, FormEvent } from "react";
 import type { Transaction, TransactionKind, TransactionCategory } from "@/lib/transactions";
-import type { FinancialSummary, MonthlyPoint, MonthComparison, PeriodPreset } from "@/lib/financialStats";
-import { Wallet, TrendingUp, Plus, RefreshCw, X, ArrowUp, ArrowDown } from "lucide-react";
+import type { FinancialSummary, MonthlyPoint, MonthComparison, PeriodPreset, StockValueSummary } from "@/lib/financialStats";
+import { Wallet, TrendingUp, Plus, RefreshCw, X, ArrowUp, ArrowDown, Package } from "lucide-react";
 
 /**
  * Dashboard financier — DEUX indicateurs totalement séparés (voir
@@ -44,10 +44,12 @@ const PRESET_LABELS: Record<PeriodPreset, string> = {
   week: "Cette semaine",
   month: "Ce mois",
   last_month: "Mois précédent",
+  year: "Cette année",
+  last_year: "Année précédente",
   custom: "Personnalisé",
 };
 
-const PRESETS: PeriodPreset[] = ["today", "week", "month", "last_month", "custom"];
+const PRESETS: PeriodPreset[] = ["today", "week", "month", "last_month", "year", "last_year", "custom"];
 
 function formatDA(n: number): string {
   return `${Math.round(n).toLocaleString("fr-FR")} DA`;
@@ -73,7 +75,21 @@ function DeltaBadge({ pct }: { pct: number | null }) {
   );
 }
 
-export function FinanceTab() {
+type RelatedCollection = "machines" | "parts" | "realEstate";
+
+export function FinanceTab({
+  initialRelatedCollection = null,
+  initialRelatedId = null,
+  initialReference = null,
+}: {
+  /** Pré-remplit et ouvre le formulaire depuis un lien "Enregistrer la
+   *  vente" (voir SellersTab.tsx) — relie la transaction au bon
+   *  enregistrement dès la saisie, pour que le garde-fou anti-doublon côté
+   *  serveur (voir lib/transactions.ts) ait quelque chose à vérifier. */
+  initialRelatedCollection?: RelatedCollection | null;
+  initialRelatedId?: string | null;
+  initialReference?: string | null;
+}) {
   const [preset, setPreset] = useState<PeriodPreset>("month");
   const [customStart, setCustomStart] = useState("");
   const [customEnd, setCustomEnd] = useState("");
@@ -81,10 +97,13 @@ export function FinanceTab() {
   const [summary, setSummary] = useState<FinancialSummary | null>(null);
   const [monthly, setMonthly] = useState<MonthlyPoint[]>([]);
   const [comparison, setComparison] = useState<MonthComparison | null>(null);
+  const [stockValue, setStockValue] = useState<StockValueSummary | null>(null);
   const [loading, setLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(Boolean(initialRelatedId));
   const [submitting, setSubmitting] = useState(false);
   const [formKind, setFormKind] = useState<TransactionKind>("sale");
+  const [relatedCollection, setRelatedCollection] = useState<RelatedCollection | "">(initialRelatedCollection ?? "");
+  const [relatedId, setRelatedId] = useState(initialRelatedId ?? "");
   const [error, setError] = useState<string | null>(null);
 
   async function refresh() {
@@ -102,6 +121,7 @@ export function FinanceTab() {
         setSummary(json.summary ?? null);
         setMonthly(json.monthly ?? []);
         setComparison(json.comparison ?? null);
+        setStockValue(json.stockValue ?? null);
       }
     } finally {
       setLoading(false);
@@ -126,6 +146,8 @@ export function FinanceTab() {
       date: String(form.get("date") ?? ""),
       reference: String(form.get("reference") ?? ""),
       notes: String(form.get("notes") ?? ""),
+      relatedCollection: relatedCollection || null,
+      relatedId: relatedId.trim() || null,
     };
     try {
       const res = await fetch("/api/admin/transactions", {
@@ -135,10 +157,18 @@ export function FinanceTab() {
       });
       if (res.ok) {
         setShowForm(false);
+        setRelatedCollection("");
+        setRelatedId("");
         await refresh();
       } else {
         const json = await res.json();
-        setError(json.error === "missing_reference" ? "La référence est obligatoire." : "Saisie invalide — vérifiez les champs.");
+        setError(
+          json.error === "missing_reference"
+            ? "La référence est obligatoire."
+            : json.error === "duplicate_transaction"
+              ? "Une vente a déjà été enregistrée pour cet enregistrement — pas de double comptage possible."
+              : "Saisie invalide — vérifiez les champs."
+        );
       }
     } finally {
       setSubmitting(false);
@@ -217,7 +247,18 @@ export function FinanceTab() {
             <option value="sale">Valeur des transactions (vente/location pour un tiers)</option>
             <option value="revenue">Chiffre d&apos;affaires JIMI (revenu propre)</option>
           </select>
-          <select name="category" defaultValue={categoryOptions[0]} className="admin-input" key={formKind}>
+          <select
+            name="category"
+            defaultValue={
+              initialRelatedCollection === "machines"
+                ? "machine"
+                : initialRelatedCollection === "parts"
+                  ? "part"
+                  : categoryOptions[0]
+            }
+            className="admin-input"
+            key={formKind}
+          >
             {categoryOptions.map((c) => (
               <option key={c} value={c}>
                 {CATEGORY_LABELS[c]}
@@ -226,7 +267,38 @@ export function FinanceTab() {
           </select>
           <input name="amount" type="number" min="1" step="1" required placeholder="Montant (DA)" className="admin-input" />
           <input name="date" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} className="admin-input" />
-          <input name="reference" required placeholder="Référence (ex: Haitian MA1200 — mach-412)" className="admin-input sm:col-span-2" />
+          <input
+            name="reference"
+            required
+            defaultValue={initialReference ?? ""}
+            placeholder="Référence (ex: Haitian MA1200 — mach-412)"
+            className="admin-input sm:col-span-2"
+          />
+          <div className="flex items-center gap-2 sm:col-span-3">
+            <select
+              value={relatedCollection}
+              onChange={(e) => setRelatedCollection(e.target.value as RelatedCollection | "")}
+              className="admin-input w-auto"
+            >
+              <option value="">Non liée à un enregistrement précis</option>
+              <option value="machines">Liée à une machine</option>
+              <option value="parts">Liée à une pièce</option>
+              <option value="realEstate">Liée à un bien immobilier</option>
+            </select>
+            {relatedCollection && (
+              <input
+                value={relatedId}
+                onChange={(e) => setRelatedId(e.target.value)}
+                placeholder="ID de l'enregistrement"
+                className="admin-input flex-1"
+              />
+            )}
+          </div>
+          {relatedCollection && relatedId && (
+            <p className="text-xs text-[var(--color-text-muted)] sm:col-span-3">
+              Lier la transaction empêche d&apos;enregistrer deux fois la vente du même enregistrement.
+            </p>
+          )}
           <textarea name="notes" placeholder="Notes (optionnel)" rows={2} className="admin-input sm:col-span-3" />
           {error && <p className="text-xs text-red-600 sm:col-span-3">{error}</p>}
           <button
@@ -259,6 +331,39 @@ export function FinanceTab() {
               vs mois précédent : <DeltaBadge pct={comparison.deltaPct.jimiRevenue} />
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Valeur du stock : totalement séparée des deux indicateurs ci-dessus
+         — c'est l'état du catalogue MAINTENANT (pas encore vendu/loué),
+         jamais une transaction réalisée. Ne jamais l'additionner au CA. */}
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-5">
+        <div className="mb-2 flex items-center gap-2">
+          <Package size={16} className="text-amber-700" />
+          <p className="text-xs font-bold uppercase tracking-wide text-amber-700">
+            Valeur du stock (catalogue non vendu — jamais une transaction réalisée)
+          </p>
+        </div>
+        <p className="text-2xl font-bold text-amber-900">{formatDA(stockValue?.totalValue ?? 0)}</p>
+        <div className="mt-2 grid grid-cols-1 gap-2 text-xs text-amber-800 sm:grid-cols-3">
+          <div>
+            Machines : {formatDA(stockValue?.machines.value ?? 0)} ({stockValue?.machines.count ?? 0})
+            {Boolean(stockValue?.machines.priceOnRequestCount) && (
+              <span className="text-amber-600"> · {stockValue?.machines.priceOnRequestCount} sur demande</span>
+            )}
+          </div>
+          <div>
+            Pièces : {formatDA(stockValue?.parts.value ?? 0)} ({stockValue?.parts.count ?? 0})
+            {Boolean(stockValue?.parts.priceOnRequestCount) && (
+              <span className="text-amber-600"> · {stockValue?.parts.priceOnRequestCount} sur demande</span>
+            )}
+          </div>
+          <div>
+            Immobilier : {formatDA(stockValue?.realEstate.value ?? 0)} ({stockValue?.realEstate.count ?? 0})
+            {Boolean(stockValue?.realEstate.priceOnRequestCount) && (
+              <span className="text-amber-600"> · {stockValue?.realEstate.priceOnRequestCount} sur demande</span>
+            )}
+          </div>
         </div>
       </div>
 

@@ -99,7 +99,7 @@ function buildMachine(id: string, slug: string, input: AdminMachineInput, now: s
     accessories: input.accessories ?? [],
     isDemo: false,
     isPromo: input.isPromo ?? false,
-    sellerId: null,
+    sellerId: input.sellerId ?? null,
     adminNote: null,
     submittedAt: now,
     reviewedAt: now,

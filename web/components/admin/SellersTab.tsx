@@ -14,6 +14,14 @@ import { RefreshCw, MessageCircle, Phone, Mail, MessageSquareText, UserCheck2 } 
 function normalizePhone(phone: string): string {
   return phone.replace(/[^\d]/g, "");
 }
+
+/** Lien profond vers l'onglet Finances, formulaire pré-rempli et lié à cet
+ *  enregistrement précis (voir FinanceTab.tsx) — le garde-fou serveur
+ *  (lib/transactions.ts) refuse une deuxième vente pour le même id. */
+function recordSaleHref(collection: "machines" | "parts" | "realEstate", id: string, reference: string): string {
+  const params = new URLSearchParams({ tab: "finance", relatedCollection: collection, relatedId: id, reference });
+  return `/admin/dashboard?${params.toString()}`;
+}
 import { useDeepLinkHighlight } from "./useDeepLinkHighlight";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -168,6 +176,14 @@ export function SellersTab({
                         <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${STATUS_TONE[m.status]}`}>
                           {STATUS_LABELS[m.status]}
                         </span>
+                        {m.status === "sold" && (
+                          <a
+                            href={recordSaleHref("machines", m.id, `${m.brand} ${m.model}`)}
+                            className="font-semibold text-sky-700 hover:underline"
+                          >
+                            Enregistrer la vente →
+                          </a>
+                        )}
                       </span>
                     ))}
                   </div>
@@ -184,6 +200,14 @@ export function SellersTab({
                         <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${STATUS_TONE[p.status]}`}>
                           {STATUS_LABELS[p.status]}
                         </span>
+                        {p.status === "sold" && (
+                          <a
+                            href={recordSaleHref("parts", p.id, `${p.name} (réf. ${p.reference})`)}
+                            className="font-semibold text-sky-700 hover:underline"
+                          >
+                            Enregistrer la vente →
+                          </a>
+                        )}
                       </span>
                     ))}
                   </div>
@@ -200,6 +224,14 @@ export function SellersTab({
                         <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${STATUS_TONE[r.status] ?? "bg-slate-100 text-slate-600"}`}>
                           {REAL_ESTATE_STATUS_LABELS[r.status] ?? r.status}
                         </span>
+                        {(r.status === "sold" || r.status === "rented") && (
+                          <a
+                            href={recordSaleHref("realEstate", r.id, r.title)}
+                            className="font-semibold text-sky-700 hover:underline"
+                          >
+                            Enregistrer {r.status === "rented" ? "la location" : "la vente"} →
+                          </a>
+                        )}
                       </span>
                     ))}
                   </div>

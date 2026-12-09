@@ -74,6 +74,16 @@ export interface Transaction {
 export type TransactionInput = Omit<Transaction, "id" | "createdAt">;
 export type TransactionPatch = Partial<TransactionInput>;
 
+/** Levée par addTransaction() quand une transaction "sale" existe déjà pour
+ *  le même (relatedCollection, relatedId) — anti-double-comptage : un même
+ *  bien vendu ne doit jamais alimenter l'indicateur A deux fois. */
+export class DuplicateTransactionError extends Error {
+  constructor(public readonly existing: Transaction) {
+    super("Une transaction de vente existe déjà pour cet enregistrement.");
+    this.name = "DuplicateTransactionError";
+  }
+}
+
 const COLLECTION = "transactions";
 
 function buildTransaction(id: string, input: TransactionInput, now: string): Transaction {
@@ -185,6 +195,13 @@ export async function getTransactionById(id: string): Promise<Transaction | null
 }
 
 export async function addTransaction(input: TransactionInput): Promise<Transaction> {
+  if (input.kind === "sale" && input.relatedCollection && input.relatedId) {
+    const existing = await getTransactions();
+    const duplicate = existing.find(
+      (t) => t.kind === "sale" && t.relatedCollection === input.relatedCollection && t.relatedId === input.relatedId
+    );
+    if (duplicate) throw new DuplicateTransactionError(duplicate);
+  }
   return isFirebaseConfigured() ? dbAddTransaction(input) : fileAddTransaction(input);
 }
 

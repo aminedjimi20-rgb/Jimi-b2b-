@@ -4,6 +4,8 @@ import {
   SALE_CATEGORIES,
   REVENUE_CATEGORIES,
 } from "@/lib/transactions";
+import type { Machine, Part } from "@/lib/types";
+import type { RealEstateListing } from "@/lib/realEstateStore";
 
 /**
  * Calculs purs (aucun accès réseau/stockage) sur le journal des
@@ -12,7 +14,7 @@ import {
  * "revenue" (chiffre d'affaires JIMI, indicateur B), jamais confondus ici.
  */
 
-export type PeriodPreset = "today" | "week" | "month" | "last_month" | "custom";
+export type PeriodPreset = "today" | "week" | "month" | "last_month" | "year" | "last_year" | "custom";
 
 export interface PeriodRange {
   /** Date de début incluse, format YYYY-MM-DD. */
@@ -60,10 +62,21 @@ export function computePeriodRange(preset: PeriodPreset, custom?: { start?: stri
     return { start: toIsoDate(start), end: today };
   }
 
-  // "last_month"
-  const lastMonthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
-  const lastMonthEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0));
-  return { start: toIsoDate(lastMonthStart), end: toIsoDate(lastMonthEnd) };
+  if (preset === "last_month") {
+    const lastMonthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+    const lastMonthEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0));
+    return { start: toIsoDate(lastMonthStart), end: toIsoDate(lastMonthEnd) };
+  }
+
+  if (preset === "year") {
+    const start = new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
+    return { start: toIsoDate(start), end: today };
+  }
+
+  // "last_year"
+  const lastYearStart = new Date(Date.UTC(now.getUTCFullYear() - 1, 0, 1));
+  const lastYearEnd = new Date(Date.UTC(now.getUTCFullYear() - 1, 11, 31));
+  return { start: toIsoDate(lastYearStart), end: toIsoDate(lastYearEnd) };
 }
 
 function inRange(date: string, range: PeriodRange): boolean {
@@ -166,5 +179,77 @@ export function compareToPreviousMonth(transactions: Transaction[], monthIso?: s
       transactionValue: pctDelta(current.transactionValue, previous.transactionValue),
       jimiRevenue: pctDelta(current.jimiRevenue, previous.jimiRevenue),
     },
+  };
+}
+
+// ---- Valeur du stock (catalogue non vendu) --------------------------------
+//
+// Totalement indépendante du journal des transactions ci-dessus : la valeur
+// du stock est le prix affiché des annonces PAS ENCORE vendues/louées — un
+// indicateur de catalogue, jamais une transaction réalisée. Ne jamais
+// l'additionner aux indicateurs A/B : un bien en stock n'a généré aucun
+// revenu tant qu'il n'a pas une transaction confirmée dans le journal.
+
+const MACHINE_IN_STOCK_STATUSES: Machine["status"][] = ["draft", "pending", "published", "reserved"];
+const PART_IN_STOCK_STATUSES: Part["status"][] = ["draft", "published", "reserved"];
+const REAL_ESTATE_IN_STOCK_STATUSES: RealEstateListing["status"][] = ["draft", "pending", "published", "reserved"];
+
+export interface StockValueBucket {
+  count: number;
+  value: number;
+  /** Éléments en stock dont le prix est "sur demande" — jamais inclus dans
+   *  `value` faute de montant réel, comptés ici séparément plutôt que
+   *  silencieusement ignorés. */
+  priceOnRequestCount: number;
+}
+
+export interface StockValueSummary {
+  machines: StockValueBucket;
+  parts: StockValueBucket;
+  realEstate: StockValueBucket;
+  totalValue: number;
+}
+
+function emptyBucket(): StockValueBucket {
+  return { count: 0, value: 0, priceOnRequestCount: 0 };
+}
+
+/** Résume la valeur du catalogue non encore vendu/loué — machines, pièces et
+ *  biens immobiliers "en stock" (voir les listes de statuts ci-dessus),
+ *  jamais les éléments déjà vendus/loués/rejetés/archivés. */
+export function computeStockValue(
+  machines: Machine[],
+  parts: Part[],
+  realEstate: RealEstateListing[]
+): StockValueSummary {
+  const machinesBucket = emptyBucket();
+  for (const m of machines) {
+    if (!MACHINE_IN_STOCK_STATUSES.includes(m.status)) continue;
+    machinesBucket.count += 1;
+    if (m.priceOnRequest || !m.price) machinesBucket.priceOnRequestCount += 1;
+    else machinesBucket.value += m.price;
+  }
+
+  const partsBucket = emptyBucket();
+  for (const p of parts) {
+    if (!PART_IN_STOCK_STATUSES.includes(p.status)) continue;
+    partsBucket.count += 1;
+    if (p.priceOnRequest || !p.price) partsBucket.priceOnRequestCount += 1;
+    else partsBucket.value += p.price;
+  }
+
+  const realEstateBucket = emptyBucket();
+  for (const r of realEstate) {
+    if (!REAL_ESTATE_IN_STOCK_STATUSES.includes(r.status)) continue;
+    realEstateBucket.count += 1;
+    if (r.priceOnRequest || !r.price) realEstateBucket.priceOnRequestCount += 1;
+    else realEstateBucket.value += r.price;
+  }
+
+  return {
+    machines: machinesBucket,
+    parts: partsBucket,
+    realEstate: realEstateBucket,
+    totalValue: machinesBucket.value + partsBucket.value + realEstateBucket.value,
   };
 }

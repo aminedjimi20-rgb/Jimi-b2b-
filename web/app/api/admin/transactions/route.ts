@@ -3,15 +3,25 @@ import { isAdminAuthenticated } from "@/lib/adminAuth";
 import {
   getTransactions,
   addTransaction,
+  DuplicateTransactionError,
   SALE_CATEGORIES,
   REVENUE_CATEGORIES,
   type TransactionKind,
   type TransactionCategory,
 } from "@/lib/transactions";
-import { computePeriodRange, summarizeTransactions, monthlyBreakdown, compareToPreviousMonth, type PeriodPreset } from "@/lib/financialStats";
+import { getMachines, getParts } from "@/lib/data";
+import { getRealEstateListings } from "@/lib/realEstateStore";
+import {
+  computePeriodRange,
+  summarizeTransactions,
+  monthlyBreakdown,
+  compareToPreviousMonth,
+  computeStockValue,
+  type PeriodPreset,
+} from "@/lib/financialStats";
 
 const VALID_KINDS: TransactionKind[] = ["sale", "revenue"];
-const VALID_PRESETS: PeriodPreset[] = ["today", "week", "month", "last_month", "custom"];
+const VALID_PRESETS: PeriodPreset[] = ["today", "week", "month", "last_month", "year", "last_year", "custom"];
 
 function isValidCategoryForKind(kind: TransactionKind, category: TransactionCategory): boolean {
   return kind === "sale" ? SALE_CATEGORIES.includes(category) : REVENUE_CATEGORIES.includes(category);
@@ -34,13 +44,22 @@ export async function GET(request: NextRequest) {
   const start = searchParams.get("start") ?? undefined;
   const end = searchParams.get("end") ?? undefined;
 
-  const transactions = await getTransactions();
+  const [transactions, machines, parts, realEstate] = await Promise.all([
+    getTransactions(),
+    getMachines(),
+    getParts(),
+    getRealEstateListings(),
+  ]);
   const range = computePeriodRange(preset, { start, end });
   const summary = summarizeTransactions(transactions, range);
   const monthly = monthlyBreakdown(transactions);
   const comparison = compareToPreviousMonth(transactions);
+  // Valeur du stock : totalement indépendante de la plage de dates
+  // ci-dessus — c'est l'état du catalogue MAINTENANT, pas une transaction
+  // réalisée sur une période.
+  const stockValue = computeStockValue(machines, parts, realEstate);
 
-  return NextResponse.json({ transactions, summary, monthly, comparison });
+  return NextResponse.json({ transactions, summary, monthly, comparison, stockValue });
 }
 
 export async function POST(request: NextRequest) {
@@ -74,19 +93,30 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "missing_reference" }, { status: 400 });
   }
 
-  const transaction = await addTransaction({
-    kind,
-    category,
-    amount,
-    date,
-    reference,
-    relatedCollection:
-      body.relatedCollection === "machines" || body.relatedCollection === "parts" || body.relatedCollection === "realEstate"
-        ? body.relatedCollection
-        : null,
-    relatedId: typeof body.relatedId === "string" && body.relatedId ? body.relatedId : null,
-    notes: typeof body.notes === "string" && body.notes.trim() ? body.notes.trim().slice(0, 1000) : null,
-  });
+  let transaction;
+  try {
+    transaction = await addTransaction({
+      kind,
+      category,
+      amount,
+      date,
+      reference,
+      relatedCollection:
+        body.relatedCollection === "machines" || body.relatedCollection === "parts" || body.relatedCollection === "realEstate"
+          ? body.relatedCollection
+          : null,
+      relatedId: typeof body.relatedId === "string" && body.relatedId ? body.relatedId : null,
+      notes: typeof body.notes === "string" && body.notes.trim() ? body.notes.trim().slice(0, 1000) : null,
+    });
+  } catch (err) {
+    if (err instanceof DuplicateTransactionError) {
+      return NextResponse.json(
+        { error: "duplicate_transaction", existingTransactionId: err.existing.id },
+        { status: 409 }
+      );
+    }
+    throw err;
+  }
 
   return NextResponse.json({ ok: true, transaction });
 }
