@@ -46,7 +46,8 @@
       "automation": "Industrial automation",
       "maintenance": "Maintenance & troubleshooting"
     },
-    "getQuote": "Request a quote"
+    "getQuote": "Request a quote",
+    "realEstateShort": "Real estate"
   },
   "cta": {
     "viewMachines": "View machines",
@@ -1274,5 +1275,37 @@
     "title": "Who would you like to call?",
     "subtitle": "Choose a number to start the call.",
     "cancel": "Cancel"
+  },
+  "realEstate": {
+    "eyebrow": "Industrial real estate",
+    "pageTitle": "Industrial land and premises",
+    "pageSubtitle": "Land, factories, warehouses, premises and workshops available for sale or rent in Algeria.",
+    "seoTitle": "Industrial land and premises in Algeria | JIMI Industrie",
+    "seoDescription": "Industrial land, factories, warehouses and professional premises for sale or rent in Algeria, offered by JIMI Industrie.",
+    "emptyTitle": "No property available right now",
+    "emptySubtitle": "Check back later, or contact us to describe what you're looking for.",
+    "kindLabels": {
+      "terrain": "Industrial land",
+      "usine": "Factory / production unit",
+      "hangar": "Warehouse",
+      "local": "Industrial/commercial premises",
+      "atelier": "Workshop / professional space",
+      "autre": "Other property"
+    },
+    "activityLabels": {
+      "vente": "For sale",
+      "location": "For rent"
+    },
+    "fields": {
+      "wilaya": "Province",
+      "commune": "Municipality",
+      "surface": "Surface area",
+      "price": "Price",
+      "priceOnRequest": "Price on request",
+      "description": "Description"
+    },
+    "viewDetails": "View property",
+    "backToList": "Back to properties",
+    "whatsappRequest": "Hello JIMI, I'm interested in the property \"{title}\". Could you give me more information?"
   }
 }

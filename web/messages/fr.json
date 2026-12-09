@@ -46,7 +46,8 @@
       "automation": "Automatisation industrielle",
       "maintenance": "Maintenance & dépannage"
     },
-    "getQuote": "Demander un devis"
+    "getQuote": "Demander un devis",
+    "realEstateShort": "Immobilier"
   },
   "cta": {
     "viewMachines": "Voir les machines",
@@ -1274,5 +1275,37 @@
     "title": "Qui souhaitez-vous appeler ?",
     "subtitle": "Choisissez un numéro pour lancer l'appel.",
     "cancel": "Annuler"
+  },
+  "realEstate": {
+    "eyebrow": "Immobilier industriel",
+    "pageTitle": "Terrains et locaux industriels",
+    "pageSubtitle": "Terrains, usines, hangars, locaux et ateliers disponibles à la vente ou à la location en Algérie.",
+    "seoTitle": "Terrains et locaux industriels en Algérie | JIMI Industrie",
+    "seoDescription": "Terrains industriels, usines, hangars, entrepôts et locaux professionnels à vendre ou à louer en Algérie, proposés par JIMI Industrie.",
+    "emptyTitle": "Aucun bien disponible pour le moment",
+    "emptySubtitle": "Revenez plus tard, ou contactez-nous pour décrire ce que vous recherchez.",
+    "kindLabels": {
+      "terrain": "Terrain industriel",
+      "usine": "Usine / unité de production",
+      "hangar": "Hangar / entrepôt",
+      "local": "Local industriel/commercial",
+      "atelier": "Atelier / espace professionnel",
+      "autre": "Autre bien"
+    },
+    "activityLabels": {
+      "vente": "À vendre",
+      "location": "À louer"
+    },
+    "fields": {
+      "wilaya": "Wilaya",
+      "commune": "Commune",
+      "surface": "Superficie",
+      "price": "Prix",
+      "priceOnRequest": "Prix sur demande",
+      "description": "Description"
+    },
+    "viewDetails": "Voir le bien",
+    "backToList": "Retour aux biens immobiliers",
+    "whatsappRequest": "Bonjour JIMI, je suis intéressé(e) par le bien \"{title}\". Pouvez-vous me donner plus d'informations ?"
   }
 }

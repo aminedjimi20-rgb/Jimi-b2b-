@@ -6,6 +6,7 @@ import { findPossibleDuplicate, createFromOperation } from "@/lib/commercialOper
 import { emptyOperationFields, type CommercialOperation, type OperationFields, type OperationKind } from "@/lib/commercialOperations";
 import { getMachines, getParts } from "@/lib/data";
 import { getWantedListings } from "@/lib/wantedListingsStore";
+import { getRealEstateListings } from "@/lib/realEstateStore";
 import { getSellers } from "@/lib/sellers";
 import { getLeads } from "@/lib/leads";
 
@@ -20,6 +21,7 @@ const DATA_DIRS = [
   "jimi-machines-store",
   "jimi-parts-store",
   "jimi-wanted-listings-store",
+  "jimi-real-estate-store",
   "jimi-sellers-store",
   "jimi-buyers-store",
   "jimi-leads",
@@ -216,6 +218,132 @@ describe("createFromOperation", () => {
     const result = await createFromOperation(op);
     expect(result.ok).toBe(false);
   });
+
+  // Nouvelle catégorie "Terrains et locaux industriels" : un bien proposé à
+  // la vente est routé vers le catalogue immobilier, jamais mélangé avec
+  // Machines/Pièces, et jamais publié automatiquement (statut "pending").
+  describe("real_estate (terrains et locaux industriels)", () => {
+    it("vente : crée un bien immobilier en attente de validation, lié au propriétaire", async () => {
+      const op = makeOperation({
+        kind: "real_estate",
+        contactPhone: "0661112233",
+        contactName: "Mourad",
+        fields: {
+          ...emptyOperationFields(),
+          propertyKind: "hangar",
+          activity: "vente",
+          title: "Hangar 800m² zone industrielle",
+          location: "Alger",
+          surface: "800",
+          price: "15000000",
+        },
+      });
+      const result = await createFromOperation(op);
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.resultRef.collection).toBe("realEstate");
+
+      const listings = await getRealEstateListings();
+      const created = listings.find((l) => l.id === result.resultRef.id);
+      expect(created?.kind).toBe("hangar");
+      expect(created?.activity).toBe("vente");
+      expect(created?.status).toBe("pending");
+      expect(created?.ownerId).toBeTruthy();
+      expect(created?.sourceConversationId).toBe("conv-1");
+    });
+
+    it("location : crée un bien immobilier avec l'activité 'location' conservée telle quelle", async () => {
+      const op = makeOperation({
+        kind: "real_estate",
+        fields: {
+          ...emptyOperationFields(),
+          propertyKind: "local",
+          activity: "location",
+          title: "Local commercial",
+          location: "Oran",
+          price: "80000",
+        },
+      });
+      const result = await createFromOperation(op);
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+
+      const listings = await getRealEstateListings();
+      const created = listings.find((l) => l.id === result.resultRef.id);
+      expect(created?.activity).toBe("location");
+    });
+
+    it("activité non précisée (vente ou location) : rejeté sans rien créer ni deviner", async () => {
+      const op = makeOperation({
+        kind: "real_estate",
+        fields: {
+          ...emptyOperationFields(),
+          propertyKind: "terrain",
+          activity: "non precise",
+          location: "Blida",
+        },
+      });
+      const before = await getRealEstateListings();
+      const result = await createFromOperation(op);
+
+      expect(result.ok).toBe(false);
+      if (result.ok) return;
+      expect(result.errors.map((e) => e.field)).toContain("activity");
+
+      const after = await getRealEstateListings();
+      expect(after).toHaveLength(before.length);
+    });
+
+    it("type de bien non reconnu par l'IA : retombe sur 'autre' plutôt que d'échouer", async () => {
+      const op = makeOperation({
+        kind: "real_estate",
+        fields: {
+          ...emptyOperationFields(),
+          propertyKind: "silo agricole", // valeur libre, hors de l'enum RealEstateKind
+          activity: "vente",
+          title: "Silo à vendre",
+          location: "Sétif",
+        },
+      });
+      const result = await createFromOperation(op);
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      const listings = await getRealEstateListings();
+      const created = listings.find((l) => l.id === result.resultRef.id);
+      expect(created?.kind).toBe("autre");
+    });
+
+    // Un même numéro de contact vendeur d'une machine ET propriétaire d'un
+    // terrain reste UN SEUL contact (findOrCreateSeller), jamais dupliqué —
+    // les biens immobiliers ne créent jamais un contact parallèle.
+    it("un vendeur de machine qui propose aussi un terrain reste le même contact", async () => {
+      const machineOp = makeOperation({
+        id: "op-machine",
+        kind: "sell_machine",
+        contactPhone: "0770001122",
+        fields: { ...emptyOperationFields(), brand: "Haitian", model: "MA1200", tonnage: "120", location: "Alger" },
+      });
+      const realEstateOp = makeOperation({
+        id: "op-terrain",
+        kind: "real_estate",
+        contactPhone: "0770001122",
+        fields: {
+          ...emptyOperationFields(),
+          propertyKind: "terrain",
+          activity: "vente",
+          title: "Terrain industriel",
+          location: "Alger",
+        },
+      });
+
+      await createFromOperation(machineOp);
+      await createFromOperation(realEstateOp);
+
+      const sellers = await getSellers();
+      const matching = sellers.filter((s) => s.phone.replace(/\D/g, "") === "0770001122");
+      expect(matching).toHaveLength(1);
+    });
+  });
 });
 
 describe("findPossibleDuplicate", () => {
@@ -244,5 +372,28 @@ describe("findPossibleDuplicate", () => {
       { ...emptyOperationFields(), brand: "Haitian", model: "MA1200" }
     );
     expect(duplicate).toBeNull();
+  });
+
+  it("détecte un bien immobilier déjà proposé par le même propriétaire et du même type", async () => {
+    const op = makeOperation({
+      kind: "real_estate",
+      contactPhone: "0661112233",
+      fields: {
+        ...emptyOperationFields(),
+        propertyKind: "hangar",
+        activity: "vente",
+        title: "Hangar 800m²",
+        location: "Alger",
+      },
+    });
+    const created = await createFromOperation(op);
+    expect(created.ok).toBe(true);
+
+    const duplicate = await findPossibleDuplicate("real_estate" as OperationKind, "0661112233", {
+      ...emptyOperationFields(),
+      propertyKind: "hangar",
+    });
+    expect(duplicate).not.toBeNull();
+    expect(duplicate?.collection).toBe("realEstate");
   });
 });

@@ -10,6 +10,7 @@ import { getBusinessInfo } from "@/lib/businessInfoStore";
 import { getContactNotes } from "@/lib/contactNotesStore";
 import { getPartnerLogos } from "@/lib/partnerLogosStore";
 import { getWantedListings } from "@/lib/wantedListingsStore";
+import { getRealEstateListings } from "@/lib/realEstateStore";
 import { getHomeVideo } from "@/lib/homeVideoStore";
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
@@ -36,6 +37,7 @@ export default async function AdminDashboardPage() {
     contactNotes,
     partnerLogos,
     wantedListings,
+    realEstate,
     homeVideo,
   ] = await Promise.all([
     getLeads(),
@@ -52,6 +54,7 @@ export default async function AdminDashboardPage() {
     getContactNotes(),
     getPartnerLogos(),
     getWantedListings(),
+    getRealEstateListings(),
     getHomeVideo(),
   ]);
 
@@ -73,6 +76,7 @@ export default async function AdminDashboardPage() {
         initialContactNotes={contactNotes}
         initialPartnerLogos={partnerLogos}
         initialWantedListings={wantedListings}
+        initialRealEstate={realEstate}
         initialHomeVideo={homeVideo}
         usingDefaultPassword={usingDefaultPassword()}
       />

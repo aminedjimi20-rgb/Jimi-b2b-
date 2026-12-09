@@ -10,6 +10,7 @@ const KIND_LABELS: Record<OperationKind, string> = {
   sell_part: "Pièce à vendre",
   buy_part: "Pièce recherchée",
   service: "Intervention / SAV",
+  real_estate: "Bien immobilier",
   other: "Autre demande",
 };
 
@@ -19,6 +20,7 @@ const KIND_STYLES: Record<OperationKind, string> = {
   sell_part: "bg-violet-50 text-violet-700 ring-1 ring-violet-200",
   buy_part: "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200",
   service: "bg-amber-50 text-amber-700 ring-1 ring-amber-200",
+  real_estate: "bg-orange-50 text-orange-700 ring-1 ring-orange-200",
   other: "bg-slate-100 text-slate-600 ring-1 ring-slate-200",
 };
 
@@ -37,6 +39,9 @@ const FIELD_LABELS: Record<keyof OperationFields, string> = {
   description: "Description",
   issueDescription: "Panne / problème",
   title: "Titre",
+  propertyKind: "Type de bien",
+  surface: "Superficie",
+  activity: "Vente ou location",
 };
 
 // Champs pertinents affichés/éditables selon le type d'opération — on
@@ -72,6 +77,7 @@ const FIELDS_BY_KIND: Record<OperationKind, (keyof OperationFields)[]> = {
   sell_part: ["partReference", "brand", "model", "condition", "location", "quantity", "price", "description"],
   buy_part: ["title", "partReference", "brand", "model", "location", "quantity", "price", "description"],
   service: ["machineType", "brand", "model", "location", "issueDescription", "description"],
+  real_estate: ["title", "propertyKind", "activity", "surface", "location", "price", "description"],
   other: ["description"],
 };
 
@@ -206,6 +212,17 @@ export function CommercialOperationCard({ operation, onUpdated }: Props) {
                   <option value="non precise">Non précisé</option>
                   <option value="neuf">Neuf</option>
                   <option value="occasion">Occasion</option>
+                </select>
+              ) : key === "activity" ? (
+                <select
+                  value={fields.activity}
+                  onChange={(e) => setField("activity", e.target.value)}
+                  disabled={isCreated}
+                  className={`admin-input ${missing ? "ring-1 ring-amber-300" : ""}`}
+                >
+                  <option value="non precise">À confirmer</option>
+                  <option value="vente">Vente</option>
+                  <option value="location">Location</option>
                 </select>
               ) : TEXTAREA_FIELDS.has(key) ? (
                 <textarea

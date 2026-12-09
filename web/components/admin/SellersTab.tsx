@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Machine } from "@/lib/types";
 import type { SellerProfile } from "@/lib/sellers";
+import type { RealEstateListing } from "@/lib/realEstateStore";
 import { RefreshCw, MessageCircle, Phone, Mail } from "lucide-react";
 import { useDeepLinkHighlight } from "./useDeepLinkHighlight";
 
@@ -22,15 +23,28 @@ const STATUS_TONE: Record<string, string> = {
   rejected: "bg-red-50 text-red-700",
   reserved: "bg-purple-50 text-purple-700",
   sold: "bg-blue-50 text-blue-700",
+  rented: "bg-blue-50 text-blue-700",
+};
+
+const REAL_ESTATE_STATUS_LABELS: Record<string, string> = {
+  draft: "Brouillon",
+  pending: "À valider",
+  published: "Publiée",
+  rejected: "Rejetée",
+  reserved: "Réservée",
+  sold: "Vendue",
+  rented: "Louée",
 };
 
 export function SellersTab({
   initialSellers,
   machines,
+  realEstate = [],
   focusId = null,
 }: {
   initialSellers: SellerProfile[];
   machines: Machine[];
+  realEstate?: RealEstateListing[];
   focusId?: string | null;
 }) {
   const [sellers, setSellers] = useState(initialSellers);
@@ -71,6 +85,7 @@ export function SellersTab({
         <div className="flex flex-col gap-3">
           {sellers.map((s) => {
             const sellerMachines = machines.filter((m) => m.sellerId === s.id);
+            const sellerRealEstate = realEstate.filter((r) => r.ownerId === s.id);
             return (
               <div
                 key={s.id}
@@ -124,6 +139,22 @@ export function SellersTab({
                         {m.brand} {m.model} ({m.tonnage}T)
                         <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${STATUS_TONE[m.status]}`}>
                           {STATUS_LABELS[m.status]}
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {sellerRealEstate.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2 border-t border-[var(--color-border)] pt-3">
+                    {sellerRealEstate.map((r) => (
+                      <span
+                        key={r.id}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-surface-2)] px-2.5 py-1 text-xs font-medium text-[var(--color-text)]"
+                      >
+                        {r.title}
+                        <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${STATUS_TONE[r.status] ?? "bg-slate-100 text-slate-600"}`}>
+                          {REAL_ESTATE_STATUS_LABELS[r.status] ?? r.status}
                         </span>
                       </span>
                     ))}

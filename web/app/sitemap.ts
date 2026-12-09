@@ -34,6 +34,7 @@ const staticPaths = [
   "/services/maintenance-depannage",
   "/realisations",
   "/recherches",
+  "/terrains-locaux-industriels",
   "/avis",
   "/blog",
   "/contact",

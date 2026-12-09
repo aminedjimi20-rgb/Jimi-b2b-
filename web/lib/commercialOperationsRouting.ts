@@ -3,6 +3,7 @@ import { submitMachineForReview } from "@/lib/machinesStore";
 import { addRuntimePart } from "@/lib/partsStore";
 import { getWantedListings, addWantedListing, type WantedCategory } from "@/lib/wantedListingsStore";
 import { getLeads, addLead, type LeadType } from "@/lib/leads";
+import { getRealEstateListings, addRealEstateListing, type RealEstateKind } from "@/lib/realEstateStore";
 import { findOrCreateBuyer, getBuyers } from "@/lib/buyers";
 import { findOrCreateSeller, getSellers } from "@/lib/sellers";
 import { normalize } from "@/lib/catalogSearch";
@@ -65,6 +66,20 @@ export async function findPossibleDuplicate(
     if (buyerIds.size === 0) return null;
     const match = listings.find((l) => l.buyerId && buyerIds.has(l.buyerId) && normalize(l.title).includes(firstWord));
     return match ? { collection: "wantedListings", id: match.id, label: match.title } : null;
+  }
+
+  if (kind === "real_estate") {
+    const propertyKindNorm = normalize(fields.propertyKind).trim();
+    const [listings, sellers] = await Promise.all([getRealEstateListings(), getSellers()]);
+    const ownerIds = new Set(sellers.filter((s) => normalizePhone(s.phone) === phone).map((s) => s.id));
+    if (ownerIds.size === 0) return null;
+    const match = listings.find(
+      (r) =>
+        r.ownerId &&
+        ownerIds.has(r.ownerId) &&
+        (!propertyKindNorm || r.kind === fields.propertyKind || normalize(r.title).includes(propertyKindNorm))
+    );
+    return match ? { collection: "realEstate", id: match.id, label: `${match.title} (${match.status})` } : null;
   }
 
   if (kind === "service" || kind === "other") {
@@ -214,6 +229,56 @@ async function createWanted(op: CommercialOperation, category: WantedCategory): 
   return { ok: true, resultRef: { collection: "wantedListings", id: listing.id } };
 }
 
+const VALID_PROPERTY_KINDS: RealEstateKind[] = ["terrain", "usine", "hangar", "local", "atelier", "autre"];
+
+function coercePropertyKind(raw: string): RealEstateKind {
+  const normalized = raw.trim().toLowerCase();
+  return (VALID_PROPERTY_KINDS as string[]).includes(normalized) ? (normalized as RealEstateKind) : "autre";
+}
+
+async function createRealEstate(op: CommercialOperation): Promise<ConfirmResult> {
+  const errors: ConfirmValidationError[] = [];
+  const { fields } = op;
+  if (!fields.propertyKind.trim() && !fields.title.trim() && !fields.description.trim()) {
+    errors.push({ field: "propertyKind", message: "Le type de bien (terrain, usine, hangar...) est requis." });
+  }
+  if (!fields.location.trim()) errors.push({ field: "location", message: "La localisation (wilaya) est requise." });
+  // Jamais déduite par défaut (ex. "vente" par défaut) : vendre et louer
+  // sont deux opérations différentes, l'admin doit confirmer laquelle.
+  if (fields.activity === "non precise") {
+    errors.push({ field: "activity", message: "Vente ou location : à confirmer avec le client avant de créer l'annonce." });
+  }
+  if (errors.length > 0) return { ok: false, errors };
+
+  const { seller } = await findOrCreateSeller({
+    name: op.contactName || op.contactPhone,
+    phone: op.contactPhone,
+    whatsapp: op.contactPhone,
+    email: null,
+    wilaya: fields.location,
+    company: null,
+  });
+  const { price, priceOnRequest } = parsePrice(fields.price);
+  const listing = await addRealEstateListing({
+    kind: coercePropertyKind(fields.propertyKind),
+    activity: fields.activity as "vente" | "location",
+    title: fields.title.trim() || fields.description.trim().slice(0, 80) || "Bien proposé par un client",
+    wilaya: fields.location,
+    surface: fields.surface || undefined,
+    description: fields.description,
+    price,
+    priceOnRequest,
+    available: true,
+    // Jamais publiée automatiquement : en attente de validation admin,
+    // comme toute machine/pièce issue d'une conversion de conversation.
+    status: "pending",
+    photos: op.selectedPhotos,
+    ownerId: seller.id,
+    sourceConversationId: op.conversationId,
+  });
+  return { ok: true, resultRef: { collection: "realEstate", id: listing.id } };
+}
+
 async function createLead(op: CommercialOperation, type: LeadType): Promise<ConfirmResult> {
   const { fields } = op;
   const message = (type === "service" ? fields.issueDescription || fields.description : fields.description).trim();
@@ -250,6 +315,8 @@ export async function createFromOperation(operation: CommercialOperation): Promi
       return createWanted(operation, "piece");
     case "service":
       return createLead(operation, "service");
+    case "real_estate":
+      return createRealEstate(operation);
     case "other":
       return createLead(operation, "contact");
   }

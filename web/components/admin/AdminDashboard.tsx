@@ -16,6 +16,8 @@ import { WantedListingsTab } from "./WantedListingsTab";
 import { SettingsTab } from "./SettingsTab";
 import { AiTesterTab } from "./AiTesterTab";
 import { ConversationsTab } from "./ConversationsTab";
+import { FinanceTab } from "./FinanceTab";
+import { RealEstateTab } from "./RealEstateTab";
 import type { Lead } from "@/lib/leads";
 import type { Machine, Part, Project, Testimonial } from "@/lib/types";
 import type { RawArticle } from "@/lib/data";
@@ -28,6 +30,7 @@ import type { ContactNote } from "@/lib/contactNotesStore";
 import type { PartnerLogo } from "@/lib/partnerLogosStore";
 import type { HomeVideo } from "@/lib/homeVideoStore";
 import type { WantedListing } from "@/lib/wantedListingsStore";
+import type { RealEstateListing } from "@/lib/realEstateStore";
 import {
   Inbox,
   Factory,
@@ -44,6 +47,8 @@ import {
   Newspaper,
   NotebookPen,
   Megaphone,
+  Wallet,
+  Warehouse,
 } from "lucide-react";
 
 type Tab =
@@ -60,6 +65,8 @@ type Tab =
   | "conversations"
   | "contactNotes"
   | "wantedListings"
+  | "realEstate"
+  | "finance"
   | "aiTester"
   | "settings";
 
@@ -77,6 +84,8 @@ const TAB_KEYS: Tab[] = [
   "conversations",
   "contactNotes",
   "wantedListings",
+  "realEstate",
+  "finance",
   "aiTester",
   "settings",
 ];
@@ -109,6 +118,7 @@ export function AdminDashboard({
   initialContactNotes,
   initialPartnerLogos,
   initialWantedListings,
+  initialRealEstate,
   initialHomeVideo,
   usingDefaultPassword,
 }: {
@@ -126,6 +136,7 @@ export function AdminDashboard({
   initialContactNotes: ContactNote[];
   initialPartnerLogos: PartnerLogo[];
   initialWantedListings: WantedListing[];
+  initialRealEstate: RealEstateListing[];
   initialHomeVideo: HomeVideo;
   usingDefaultPassword: boolean;
 }) {
@@ -149,6 +160,8 @@ export function AdminDashboard({
     { key: "buyers", label: "Acheteurs", icon: Users, count: initialBuyers.length },
     { key: "contactNotes", label: "Notes clients/prospects", icon: NotebookPen, count: initialContactNotes.length },
     { key: "wantedListings", label: "Recherches publiées", icon: Megaphone, count: initialWantedListings.length },
+    { key: "realEstate", label: "Immobilier", icon: Warehouse, count: initialRealEstate.length },
+    { key: "finance", label: "Finances", icon: Wallet },
     { key: "aiTester", label: "Assistant IA", icon: Bot },
     { key: "settings", label: "Paramètres", icon: Settings2 },
   ];
@@ -199,12 +212,19 @@ export function AdminDashboard({
       {tab === "articles" && <ArticlesTab initialArticles={initialArticles} />}
       {tab === "testimonials" && <TestimonialsTab initialTestimonials={initialTestimonials} />}
       {tab === "sellers" && (
-        <SellersTab initialSellers={initialSellers} machines={initialMachines} focusId={focusId} />
+        <SellersTab
+          initialSellers={initialSellers}
+          machines={initialMachines}
+          realEstate={initialRealEstate}
+          focusId={focusId}
+        />
       )}
       {tab === "buyers" && <BuyersTab initialBuyers={initialBuyers} leads={initialMachineLeads} focusId={focusId} />}
       {tab === "contactNotes" && <ContactNotesTab initialNotes={initialContactNotes} />}
       {tab === "wantedListings" && <WantedListingsTab initialListings={initialWantedListings} />}
+      {tab === "realEstate" && <RealEstateTab initialListings={initialRealEstate} />}
       {tab === "conversations" && <ConversationsTab initialSelectedId={focusId} />}
+      {tab === "finance" && <FinanceTab />}
       {tab === "aiTester" && <AiTesterTab />}
       {tab === "settings" && (
         <SettingsTab

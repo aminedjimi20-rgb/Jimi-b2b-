@@ -46,7 +46,8 @@
       "automation": "الأتمتة الصناعية",
       "maintenance": "الصيانة وإصلاح الأعطال"
     },
-    "getQuote": "طلب عرض سعر"
+    "getQuote": "طلب عرض سعر",
+    "realEstateShort": "عقارات"
   },
   "cta": {
     "viewMachines": "عرض الآلات",
@@ -1274,5 +1275,37 @@
     "title": "من تريد الاتصال به؟",
     "subtitle": "اختر رقمًا لبدء الاتصال.",
     "cancel": "إلغاء"
+  },
+  "realEstate": {
+    "eyebrow": "عقارات صناعية",
+    "pageTitle": "أراضي ومحلات صناعية",
+    "pageSubtitle": "أراضي، مصانع، حظائر، محلات وورشات متوفرة للبيع أو الكراء في الجزائر.",
+    "seoTitle": "أراضي ومحلات صناعية في الجزائر | JIMI Industrie",
+    "seoDescription": "أراضي صناعية، مصانع، حظائر، مستودعات ومحلات مهنية للبيع أو الكراء في الجزائر، تقدمها JIMI Industrie.",
+    "emptyTitle": "لا يوجد عقار متوفر حاليًا",
+    "emptySubtitle": "عودة لاحقًا، أو اتصل بنا لوصف ما تبحث عنه.",
+    "kindLabels": {
+      "terrain": "أرض صناعية",
+      "usine": "مصنع / وحدة إنتاج",
+      "hangar": "حظيرة / مستودع",
+      "local": "محل صناعي/تجاري",
+      "atelier": "ورشة / فضاء مهني",
+      "autre": "عقار آخر"
+    },
+    "activityLabels": {
+      "vente": "للبيع",
+      "location": "للكراء"
+    },
+    "fields": {
+      "wilaya": "الولاية",
+      "commune": "البلدية",
+      "surface": "المساحة",
+      "price": "السعر",
+      "priceOnRequest": "السعر عند الطلب",
+      "description": "الوصف"
+    },
+    "viewDetails": "عرض العقار",
+    "backToList": "العودة إلى العقارات",
+    "whatsappRequest": "مرحبًا JIMI، أنا مهتم بالعقار \"{title}\". هل يمكنكم إعطائي مزيدًا من المعلومات؟"
   }
 }

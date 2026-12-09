@@ -34,6 +34,9 @@ const { replaceProposedOperations, emptyOperationFields } = vi.hoisted(() => {
       description: "",
       issueDescription: "",
       title: "",
+      propertyKind: "",
+      surface: "",
+      activity: "non precise" as const,
     };
   }
   return {
@@ -145,6 +148,31 @@ describe("POST /api/admin/conversations/[id]/extract-operations", () => {
     // Aucune caractéristique de l'une ne doit déborder dans l'autre.
     expect(sell.fields.machineType).toBe("");
     expect(buy.fields.brand).toBe("");
+  });
+
+  // Nouvelle catégorie immobilière : un terrain avec une machine dessus
+  // donne deux opérations séparées, jamais mélangées (contrainte explicite
+  // "ne pas mélanger les biens immobiliers avec les machines et les pièces").
+  it("machine à vendre + terrain à vendre dans la même conversation : jamais mélangés", async () => {
+    getConversationById.mockResolvedValue(makeConversation());
+    extractOperations.mockResolvedValue([
+      { kind: "sell_machine", fields: { ...emptyOperationFields(), brand: "Haitian", model: "MA1200" }, missingFields: [] },
+      {
+        kind: "real_estate",
+        fields: { ...emptyOperationFields(), propertyKind: "terrain", activity: "vente", title: "Terrain avec hangar" },
+        missingFields: [],
+      },
+    ]);
+
+    await postRequest("conv-1");
+
+    const [, inputs] = replaceProposedOperations.mock.calls[0];
+    expect(inputs.map((i) => i.kind).sort()).toEqual(["real_estate", "sell_machine"]);
+    const machine = inputs.find((i) => i.kind === "sell_machine")!;
+    const realEstate = inputs.find((i) => i.kind === "real_estate")!;
+    expect(machine.fields.propertyKind).toBe("");
+    expect(realEstate.fields.brand).toBe("");
+    expect(realEstate.fields.model).toBe("");
   });
 
   // Scénario 7 : conversation avec plusieurs photos — toutes les images

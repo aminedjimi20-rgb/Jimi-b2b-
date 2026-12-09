@@ -70,6 +70,7 @@ export function Navbar() {
   const trailingLinks = [
     { href: "/realisations", label: t("realisations") },
     { href: "/recherches", label: t("recherches") },
+    { href: "/terrains-locaux-industriels", label: t("realEstateShort") },
     { href: "/blog", label: t("blogShort") },
     { href: "/contact", label: t("contact") },
   ];

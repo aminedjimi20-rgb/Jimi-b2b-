@@ -13,7 +13,14 @@ import { getFirestoreAdmin, isFirebaseConfigured } from "@/lib/firebaseAdmin";
  * action explicite de l'admin).
  */
 
-export type OperationKind = "sell_machine" | "buy_machine" | "sell_part" | "buy_part" | "service" | "other";
+export type OperationKind =
+  | "sell_machine"
+  | "buy_machine"
+  | "sell_part"
+  | "buy_part"
+  | "service"
+  | "real_estate"
+  | "other";
 export type OperationStatus = "proposed" | "created" | "ignored";
 
 export interface OperationFields {
@@ -39,6 +46,16 @@ export interface OperationFields {
   issueDescription: string;
   /** Titre court pour une annonce "Recherché" (buy_machine/buy_part). */
   title: string;
+  /** Type de bien pour "real_estate" (terrain/usine/hangar/local/atelier/
+   *  autre) — jamais réutilisé pour une machine ou une pièce, voir
+   *  machineType/partReference qui restent dédiés aux biens physiques. */
+  propertyKind: string;
+  /** Superficie déclarée, texte libre (ex: "800 m²") — pour "real_estate"
+   *  uniquement. */
+  surface: string;
+  /** Vente ou location — pour "real_estate" uniquement ; distinct de
+   *  `condition` (neuf/occasion), qui ne s'applique pas à un bien immobilier. */
+  activity: "vente" | "location" | "non precise";
 }
 
 export function emptyOperationFields(): OperationFields {
@@ -57,11 +74,14 @@ export function emptyOperationFields(): OperationFields {
     description: "",
     issueDescription: "",
     title: "",
+    propertyKind: "",
+    surface: "",
+    activity: "non precise",
   };
 }
 
 export interface DuplicateMatch {
-  collection: "machines" | "parts" | "wantedListings" | "leads";
+  collection: "machines" | "parts" | "wantedListings" | "leads" | "realEstate";
   id: string;
   label: string;
 }
