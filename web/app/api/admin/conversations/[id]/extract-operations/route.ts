@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { getConversationById } from "@/lib/conversationsStore";
-import { extractOperations } from "@/lib/ai/operationExtraction";
+import { extractOperations, assignPhotosToOperations } from "@/lib/ai/operationExtraction";
 import { replaceProposedOperations, emptyOperationFields, type NewOperationInput } from "@/lib/commercialOperations";
 import { findPossibleDuplicate } from "@/lib/commercialOperationsRouting";
 
@@ -50,12 +50,13 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
     return NextResponse.json({ error: "extraction_failed", detail }, { status: 503 });
   }
 
-  const allPhotos = Array.from(
-    new Set(conversation.messages.flatMap((m) => m.mediaUrls ?? []))
-  );
+  // Associe chaque photo reçue à l'opération la plus pertinente plutôt que
+  // de proposer le même pool complet à toutes les opérations détectées
+  // (voir lib/ai/operationExtraction.ts pour l'heuristique).
+  const photosPerOperation = assignPhotosToOperations(conversation.messages, extracted);
 
   const inputs: NewOperationInput[] = [];
-  for (const item of extracted) {
+  for (const [index, item] of extracted.entries()) {
     const fields = { ...emptyOperationFields(), ...item.fields };
     const possibleDuplicate = await findPossibleDuplicate(item.kind, conversation.customerPhone, fields);
     inputs.push({
@@ -65,7 +66,7 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
       kind: item.kind,
       fields,
       missingFields: item.missingFields,
-      photos: allPhotos,
+      photos: photosPerOperation[index],
       possibleDuplicate,
     });
   }

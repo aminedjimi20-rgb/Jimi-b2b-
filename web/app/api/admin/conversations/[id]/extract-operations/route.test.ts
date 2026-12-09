@@ -15,7 +15,13 @@ vi.mock("@/lib/conversationsStore", () => ({ getConversationById }));
 const { extractOperations } = vi.hoisted(() => ({
   extractOperations: vi.fn<(...args: unknown[]) => Promise<ExtractedOperation[]>>(),
 }));
-vi.mock("@/lib/ai/operationExtraction", () => ({ extractOperations }));
+// On ne simule QUE l'appel IA (extractOperations) — assignPhotosToOperations
+// reste la vraie implémentation déterministe, pour que les tests vérifient
+// son comportement réel sur les messages de test, pas un double contrôlé.
+vi.mock("@/lib/ai/operationExtraction", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/ai/operationExtraction")>();
+  return { ...actual, extractOperations };
+});
 
 const { replaceProposedOperations, emptyOperationFields } = vi.hoisted(() => {
   function empty() {
@@ -175,10 +181,56 @@ describe("POST /api/admin/conversations/[id]/extract-operations", () => {
     expect(realEstate.fields.model).toBe("");
   });
 
+  // Bug réel identifié lors de l'audit : une conversation à plusieurs
+  // intentions envoyait le même pool de photos à CHAQUE opération, sans
+  // distinction — l'admin ne pouvait pas savoir quelle photo appartenait à
+  // quel produit. On vérifie ici qu'une photo clairement associée à un
+  // produit (marque/référence mentionnée juste avant/après) n'est proposée
+  // qu'à l'opération correspondante, jamais aux autres.
+  it("associe chaque photo au bon produit plutôt que de proposer le même pool à toutes les opérations", async () => {
+    getConversationById.mockResolvedValue(
+      makeConversation({
+        messages: [
+          { id: "m1", role: "user", content: "Je vends une presse Haitian", createdAt: "2026-01-01T00:00:00.000Z" },
+          {
+            id: "m2",
+            role: "user",
+            content: "Voici la photo de la presse",
+            mediaUrls: ["https://cdn/haitian.jpg"],
+            createdAt: "2026-01-01T00:01:00.000Z",
+          },
+          { id: "m3", role: "assistant", content: "Merci, je transmets.", createdAt: "2026-01-01T00:02:00.000Z" },
+          { id: "m4", role: "user", content: "Je cherche aussi une référence SSR-40LA", createdAt: "2026-01-01T00:03:00.000Z" },
+          {
+            id: "m5",
+            role: "user",
+            content: "Voici la photo de l'étiquette SSR-40LA",
+            mediaUrls: ["https://cdn/ssr40la.jpg"],
+            createdAt: "2026-01-01T00:04:00.000Z",
+          },
+        ],
+      })
+    );
+    extractOperations.mockResolvedValue([
+      { kind: "sell_machine", fields: { ...emptyOperationFields(), brand: "Haitian" }, missingFields: [] },
+      { kind: "buy_part", fields: { ...emptyOperationFields(), partReference: "SSR-40LA" }, missingFields: [] },
+    ]);
+
+    await postRequest("conv-1");
+
+    const [, inputs] = replaceProposedOperations.mock.calls[0];
+    const machine = inputs.find((i) => i.kind === "sell_machine")!;
+    const part = inputs.find((i) => i.kind === "buy_part")!;
+    expect(machine.photos).toEqual(["https://cdn/haitian.jpg"]);
+    expect(part.photos).toEqual(["https://cdn/ssr40la.jpg"]);
+  });
+
   // Scénario 7 : conversation avec plusieurs photos — toutes les images
   // reçues (tous messages confondus) sont proposées comme candidates,
-  // dédupliquées, pour chaque opération détectée.
-  it("agrège toutes les photos distinctes de la conversation comme candidates pour chaque opération", async () => {
+  // dédupliquées, pour chaque opération détectée, QUAND aucun terme
+  // distinctif ne permet de trancher (comportement de repli, jamais une
+  // photo perdue).
+  it("agrège toutes les photos distinctes de la conversation comme candidates pour chaque opération quand aucun terme ne les distingue", async () => {
     getConversationById.mockResolvedValue(
       makeConversation({
         messages: [

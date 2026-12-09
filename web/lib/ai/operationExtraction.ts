@@ -3,6 +3,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { getAnthropicClient } from "@/lib/ai/anthropicClient";
 import { toAnthropicMessages } from "@/lib/ai/anthropicProvider";
 import { toHistoryTurns } from "@/lib/ai/agent";
+import { normalize } from "@/lib/catalogSearch";
 import type { ConversationMessage, QualificationData } from "@/lib/types";
 
 /**
@@ -56,6 +57,79 @@ export type OperationExtractionOutput = z.infer<typeof OperationExtractionSchema
 
 const MODEL = "claude-sonnet-5";
 const MAX_TOKENS = 4096;
+
+/** Termes distinctifs d'une opération (marque/modèle/référence/type de
+ *  bien/titre) — jamais `description`, trop générique pour servir de
+ *  signal fiable de proximité avec une photo. */
+function distinctiveTerms(fields: ExtractedOperation["fields"]): string[] {
+  return [fields.brand, fields.model, fields.partReference, fields.propertyKind, fields.machineType, fields.title]
+    .map((value) => normalize(value))
+    .filter((value) => value.length >= 3);
+}
+
+const PHOTO_ASSOCIATION_MAX_RADIUS = 10;
+
+/** Distance (en nombre de messages) jusqu'au message précédent le plus
+ *  proche qui mentionne un des termes — jamais en avant : sur WhatsApp, une
+ *  photo suit quasi toujours la description du produit ("j'ai une presse
+ *  Haitian, voici la photo"), jamais l'inverse dans les conversations
+ *  réelles observées. `Infinity` si aucun message précédent ne correspond
+ *  dans le rayon de recherche. */
+function nearestPrecedingMatch(messages: ConversationMessage[], fromIndex: number, terms: string[]): number {
+  if (terms.length === 0) return Infinity;
+  for (let distance = 1; distance <= PHOTO_ASSOCIATION_MAX_RADIUS; distance++) {
+    const index = fromIndex - distance;
+    if (index < 0) break;
+    if (terms.some((term) => normalize(messages[index].content).includes(term))) return distance;
+  }
+  return Infinity;
+}
+
+/**
+ * Associe chaque photo reçue dans la conversation à l'opération (ou aux
+ * opérations, en cas d'égalité) la plus pertinente, au lieu de proposer le
+ * même pool complet de photos à toutes les opérations détectées (bug
+ * confirmé lors de l'audit : une conversation avec plusieurs intentions
+ * voyait toutes ses photos candidates pour chaque opération, sans
+ * distinction).
+ *
+ * Heuristique déterministe (pas un second appel IA) : pour chaque message
+ * contenant une photo, on cherche pour chaque opération la distance au
+ * message précédent le plus proche qui mentionne un de ses termes
+ * distinctifs (marque, modèle, référence, type de bien, titre), puis on
+ * attribue la photo à l'opération (ou aux opérations ex æquo) dont la
+ * distance est la plus courte. Si aucune opération n'a de correspondance,
+ * la photo reste proposée comme candidate pour TOUTES les opérations
+ * plutôt que d'être perdue — l'admin choisit explicitement via
+ * `selectedPhotos` dans la carte de validation.
+ */
+export function assignPhotosToOperations(
+  messages: ConversationMessage[],
+  items: ExtractedOperation[]
+): string[][] {
+  const termsPerItem = items.map((item) => distinctiveTerms(item.fields));
+  const result: string[][] = items.map(() => []);
+  if (items.length === 0) return result;
+
+  messages.forEach((message, index) => {
+    const mediaUrls = message.mediaUrls;
+    if (!mediaUrls || mediaUrls.length === 0) return;
+
+    const distances = termsPerItem.map((terms) => nearestPrecedingMatch(messages, index, terms));
+    const minDistance = Math.min(...distances);
+
+    if (!Number.isFinite(minDistance)) {
+      // Aucune opération ne se distingue : jamais de photo perdue.
+      result.forEach((bucket) => bucket.push(...mediaUrls));
+      return;
+    }
+    distances.forEach((distance, itemIndex) => {
+      if (distance === minDistance) result[itemIndex].push(...mediaUrls);
+    });
+  });
+
+  return result.map((urls) => Array.from(new Set(urls)));
+}
 
 function buildExtractionPrompt(params: { summary: string | null; qualification: QualificationData }): string {
   const { summary, qualification } = params;

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { ConversationMessage, QualificationData } from "@/lib/types";
+import type { ExtractedOperation } from "@/lib/ai/operationExtraction";
 
 const { parse } = vi.hoisted(() => ({ parse: vi.fn() }));
 const { getAnthropicClient } = vi.hoisted(() => ({
@@ -7,7 +8,7 @@ const { getAnthropicClient } = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/ai/anthropicClient", () => ({ getAnthropicClient }));
 
-const { extractOperations } = await import("@/lib/ai/operationExtraction");
+const { extractOperations, assignPhotosToOperations } = await import("@/lib/ai/operationExtraction");
 
 function emptyQualification(): QualificationData {
   return {};
@@ -161,5 +162,92 @@ describe("extractOperations", () => {
 
       expect(result).toEqual(operations);
     });
+  });
+});
+
+function emptyFields(): ExtractedOperation["fields"] {
+  return {
+    brand: "",
+    model: "",
+    partReference: "",
+    machineType: "",
+    requestedTonnage: "",
+    detectedTonnageFromPhoto: "",
+    condition: "non precise",
+    location: "",
+    quantity: "",
+    price: "",
+    description: "",
+    issueDescription: "",
+    title: "",
+    propertyKind: "",
+    surface: "",
+    activity: "non precise",
+  };
+}
+
+function op(
+  overrides: Partial<Omit<ExtractedOperation, "fields">> & { fields?: Partial<ExtractedOperation["fields"]> } = {}
+): ExtractedOperation {
+  return {
+    kind: "sell_machine",
+    missingFields: [],
+    ...overrides,
+    fields: { ...emptyFields(), ...overrides.fields },
+  };
+}
+
+describe("assignPhotosToOperations", () => {
+  it("renvoie un tableau vide par opération quand la conversation n'a aucune photo", () => {
+    const messages: ConversationMessage[] = [msg({ id: "m1", content: "Bonjour" })];
+    const result = assignPhotosToOperations(messages, [op()]);
+    expect(result).toEqual([[]]);
+  });
+
+  // Bug corrigé : auparavant, toutes les opérations recevaient le même
+  // pool complet de photos de la conversation, quel que soit le produit.
+  it("associe une photo à l'opération dont un terme distinctif apparaît dans les messages voisins", () => {
+    const messages: ConversationMessage[] = [
+      msg({ id: "m1", content: "Je vends une presse Haitian" }),
+      msg({ id: "m2", content: "Photo", mediaUrls: ["https://cdn/haitian.jpg"] }),
+      msg({ id: "m3", content: "Je cherche aussi une pièce réf SSR-40LA" }),
+      msg({ id: "m4", content: "Photo", mediaUrls: ["https://cdn/ssr40la.jpg"] }),
+    ];
+    const items = [op({ kind: "sell_machine", fields: { brand: "Haitian" } }), op({ kind: "buy_part", fields: { partReference: "SSR-40LA" } })];
+
+    const [machinePhotos, partPhotos] = assignPhotosToOperations(messages, items);
+    expect(machinePhotos).toEqual(["https://cdn/haitian.jpg"]);
+    expect(partPhotos).toEqual(["https://cdn/ssr40la.jpg"]);
+  });
+
+  it("propose une photo à toutes les opérations si aucun terme distinctif ne permet de trancher", () => {
+    const messages: ConversationMessage[] = [msg({ id: "m1", content: "Voici une photo", mediaUrls: ["https://cdn/x.jpg"] })];
+    const items = [op({ kind: "sell_machine", fields: { brand: "Haitian" } }), op({ kind: "buy_part", fields: { partReference: "SSR-40LA" } })];
+
+    const [machinePhotos, partPhotos] = assignPhotosToOperations(messages, items);
+    expect(machinePhotos).toEqual(["https://cdn/x.jpg"]);
+    expect(partPhotos).toEqual(["https://cdn/x.jpg"]);
+  });
+
+  it("une photo peut être associée à plusieurs opérations si les deux termes apparaissent dans la fenêtre", () => {
+    const messages: ConversationMessage[] = [
+      msg({ id: "m1", content: "Presse Haitian et pièce SSR-40LA" }),
+      msg({ id: "m2", content: "Photo", mediaUrls: ["https://cdn/both.jpg"] }),
+    ];
+    const items = [op({ kind: "sell_machine", fields: { brand: "Haitian" } }), op({ kind: "buy_part", fields: { partReference: "SSR-40LA" } })];
+
+    const [machinePhotos, partPhotos] = assignPhotosToOperations(messages, items);
+    expect(machinePhotos).toEqual(["https://cdn/both.jpg"]);
+    expect(partPhotos).toEqual(["https://cdn/both.jpg"]);
+  });
+
+  it("dédoublonne les photos répétées dans plusieurs messages pour la même opération", () => {
+    const messages: ConversationMessage[] = [
+      msg({ id: "m1", content: "Presse Haitian" }),
+      msg({ id: "m2", content: "Photo", mediaUrls: ["https://cdn/haitian.jpg"] }),
+      msg({ id: "m3", content: "Encore Haitian", mediaUrls: ["https://cdn/haitian.jpg"] }),
+    ];
+    const [machinePhotos] = assignPhotosToOperations(messages, [op({ fields: { brand: "Haitian" } })]);
+    expect(machinePhotos).toEqual(["https://cdn/haitian.jpg"]);
   });
 });
