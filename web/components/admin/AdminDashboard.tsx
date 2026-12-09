@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LeadsTab } from "./LeadsTab";
 import { MachinesTab } from "./MachinesTab";
 import { PendingListingsTab } from "./PendingListingsTab";
@@ -163,9 +163,33 @@ export function AdminDashboard({
   initialHomeVideo: HomeVideo;
   usingDefaultPassword: boolean;
 }) {
-  const [{ tab: initialTab, id: focusId, phone: focusPhone, relatedCollection, relatedId, reference }] =
-    useState(readDeepLinkFromUrl);
-  const [tab, setTab] = useState<Tab>(initialTab ?? "leads");
+  // Jamais lu depuis window.location.search au premier rendu : `window` est
+  // indéfini côté serveur, donc un état initial qui en dépendrait rendrait
+  // "leads" côté serveur puis un autre onglet côté client — une
+  // incohérence d'hydratation React (le rendu serveur est alors rejeté et
+  // reconstruit, avec un contenu qui apparaît après un délai variable). Le
+  // premier rendu (serveur ET client) reste donc toujours "leads"/null, et
+  // un effet (jamais exécuté côté serveur) applique le lien profond juste
+  // après le montage.
+  const [tab, setTab] = useState<Tab>("leads");
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const [focusPhone, setFocusPhone] = useState<string | null>(null);
+  const [relatedCollection, setRelatedCollection] = useState<RelatedCollection | null>(null);
+  const [relatedId, setRelatedId] = useState<string | null>(null);
+  const [reference, setReference] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Lecture de l'URL faite une seule fois, après le montage (jamais côté
+    // serveur) — voir le commentaire sur readDeepLinkFromUrl ci-dessus.
+    const deepLink = readDeepLinkFromUrl();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (deepLink.tab) setTab(deepLink.tab);
+    setFocusId(deepLink.id);
+    setFocusPhone(deepLink.phone);
+    setRelatedCollection(deepLink.relatedCollection);
+    setRelatedId(deepLink.relatedId);
+    setReference(deepLink.reference);
+  }, []);
 
   const pendingMachines = initialMachines.filter((m) => m.status === "pending" || m.status === "draft");
   const pendingTestimonials = initialTestimonials.filter((t) => t.status === "pending");
