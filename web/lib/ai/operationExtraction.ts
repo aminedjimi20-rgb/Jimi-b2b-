@@ -233,21 +233,37 @@ d'actionnable).`;
 type HistoryTurn = ReturnType<typeof toHistoryTurns>[number];
 
 /**
- * L'API Anthropic exige une alternance STRICTE user/assistant et un premier
- * tour "user". La conversation live (lib/ai/agent.ts) ne rencontre jamais le
- * cas contraire : chaque message entrant reçoit immédiatement une réponse
- * IA tant que shouldAiRespond() est vrai. Mais dès qu'une conversation
- * bascule en HUMAN_REQUIRED/HUMAN_ACTIVE (handoff humain), le webhook
- * continue d'enregistrer chaque nouveau message client ("user") sans jamais
- * ajouter de réponse IA — seule une réponse manuelle explicite de l'admin
- * ajoute un tour "assistant". Rejouer l'historique BRUT complet d'une telle
- * conversation (cas très courant pour un lead HOT qui continue à écrire
- * après la prise en main) envoie donc plusieurs tours "user" consécutifs à
- * l'API, qui répond alors par une erreur 400 ("roles must alternate") —
- * c'était la cause réelle de "Échec de l'analyse de la conversation".
- * On fusionne ici les tours consécutifs de même rôle avant l'appel, sans
- * perdre aucun texte ni aucune photo (jamais de message supprimé).
+ * L'API Anthropic exige une alternance STRICTE user/assistant, un premier
+ * tour "user", ET un DERNIER tour "user" (ce modèle ne supporte pas le
+ * pré-remplissage d'un tour assistant — erreur 400 "This model does not
+ * support assistant message prefill. The conversation must end with a user
+ * message."). La conversation live (lib/ai/agent.ts) ne rencontre jamais ces
+ * cas : chaque message entrant reçoit immédiatement une réponse IA tant que
+ * shouldAiRespond() est vrai, et l'appel part toujours du message client
+ * qui vient d'être ajouté. Mais l'historique BRUT d'une conversation admin
+ * peut légitimement violer les deux règles :
+ * - alternance : dès qu'une conversation bascule en
+ *   HUMAN_REQUIRED/HUMAN_ACTIVE (handoff humain), le webhook continue
+ *   d'enregistrer chaque nouveau message client ("user") sans jamais
+ *   ajouter de réponse IA entre eux — plusieurs tours "user" consécutifs.
+ * - dernier tour : si la dernière action de la conversation est une réponse
+ *   (IA ou admin, tour "assistant") et que le client n'a pas encore
+ *   répondu, l'historique se termine par "assistant" — c'était la cause
+ *   réelle de l'échec "This model does not support assistant message
+ *   prefill" observé en production sur "Transformer en opérations
+ *   commerciales".
+ * On fusionne ici les tours consécutifs de même rôle, puis on ajoute un
+ * dernier tour "user" neutre si l'historique se termine par "assistant" —
+ * jamais en supprimant le dernier message assistant (il reste une
+ * information utile pour l'analyse), jamais en perdant de texte ni de
+ * photo.
  */
+const ANALYSIS_TRIGGER_TURN: HistoryTurn = {
+  role: "user",
+  content:
+    "Analyse à présent l'intégralité de la conversation ci-dessus et renvoie la structure demandée (voir les instructions système).",
+};
+
 function sanitizeForAlternation(history: HistoryTurn[]): HistoryTurn[] {
   const merged: HistoryTurn[] = [];
   for (const turn of history) {
@@ -265,6 +281,14 @@ function sanitizeForAlternation(history: HistoryTurn[]): HistoryTurn[] {
   // message client, voir newConversation) mais l'API rejetterait sinon tout
   // l'appel : on le garantit explicitement plutôt que de laisser échouer.
   while (merged.length > 0 && merged[0].role !== "user") merged.shift();
+
+  // Voir le commentaire ci-dessus : l'API refuse un appel se terminant par
+  // "assistant". On ajoute un tour "user" neutre plutôt que de tronquer le
+  // dernier message assistant.
+  if (merged.length > 0 && merged[merged.length - 1].role === "assistant") {
+    merged.push({ ...ANALYSIS_TRIGGER_TURN });
+  }
+
   return merged;
 }
 

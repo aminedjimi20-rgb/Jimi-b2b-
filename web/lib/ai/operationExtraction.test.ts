@@ -163,6 +163,83 @@ describe("extractOperations", () => {
       expect(result).toEqual(operations);
     });
   });
+
+  // Bug réel identifié en production après le déploiement du commit 16c116d :
+  // "This model does not support assistant message prefill. The
+  // conversation must end with a user message." — se produit quand le
+  // dernier message de la conversation est une réponse (IA ou admin) sans
+  // nouveau message client depuis (ex. l'admin lance l'analyse juste après
+  // avoir répondu manuellement, ou l'IA a eu le dernier mot).
+  describe("conversation se terminant par un tour (ending in user / ending in assistant)", () => {
+    it("conversation terminant par un message user : aucun tour ajouté, dernier tour inchangé", async () => {
+      parse.mockResolvedValue({ parsed_output: { operations: [] } });
+      const messages: ConversationMessage[] = [
+        msg({ id: "m1", content: "Bonjour, je vends une presse" }),
+        msg({ id: "m2", role: "assistant", content: "Quelle marque ?" }),
+        msg({ id: "m3", content: "Haitian" }),
+      ];
+
+      await extractOperations({ messages, summary: null, qualification: emptyQualification() });
+
+      const call = parse.mock.calls[0][0] as { messages: { role: string; content: unknown }[] };
+      expect(call.messages).toHaveLength(3);
+      expect(call.messages[call.messages.length - 1].role).toBe("user");
+      expect(JSON.stringify(call.messages[2].content)).toContain("Haitian");
+    });
+
+    it("conversation terminant par un message assistant : ajoute un dernier tour user neutre sans perdre le message assistant", async () => {
+      parse.mockResolvedValue({ parsed_output: { operations: [] } });
+      const messages: ConversationMessage[] = [
+        msg({ id: "m1", content: "Bonjour, je vends une presse Haitian" }),
+        msg({ id: "m2", role: "assistant", content: "Un conseiller va vous répondre sous peu." }),
+      ];
+
+      await extractOperations({ messages, summary: null, qualification: emptyQualification() });
+
+      const call = parse.mock.calls[0][0] as { messages: { role: string; content: unknown }[] };
+      // Le tour assistant d'origine est conservé (pas tronqué), suivi d'un
+      // dernier tour "user" ajouté pour satisfaire l'API.
+      expect(call.messages).toHaveLength(3);
+      expect(call.messages.map((m) => m.role)).toEqual(["user", "assistant", "user"]);
+      expect(JSON.stringify(call.messages[1].content)).toContain("Un conseiller va vous répondre sous peu.");
+    });
+
+    it("conversation terminant par plusieurs tours assistant consécutifs : fusion puis un seul tour user final ajouté", async () => {
+      parse.mockResolvedValue({ parsed_output: { operations: [] } });
+      const messages: ConversationMessage[] = [
+        msg({ id: "m1", content: "Je cherche une pièce SSR-40LA" }),
+        msg({ id: "m2", role: "assistant", content: "Je vérifie le stock." }),
+        msg({ id: "m3", role: "assistant", content: "Un conseiller va vous répondre." }),
+      ];
+
+      await extractOperations({ messages, summary: null, qualification: emptyQualification() });
+
+      const call = parse.mock.calls[0][0] as { messages: { role: string; content: unknown }[] };
+      expect(call.messages).toHaveLength(3);
+      expect(call.messages.map((m) => m.role)).toEqual(["user", "assistant", "user"]);
+      const mergedAssistant = JSON.stringify(call.messages[1].content);
+      expect(mergedAssistant).toContain("Je vérifie le stock.");
+      expect(mergedAssistant).toContain("Un conseiller va vous répondre.");
+    });
+
+    it("conversation vide : lève une erreur explicite sans appeler l'IA", async () => {
+      await expect(
+        extractOperations({ messages: [], summary: null, qualification: emptyQualification() })
+      ).rejects.toThrow(/aucun message/);
+      expect(parse).not.toHaveBeenCalled();
+    });
+
+    it("historique incomplet (uniquement des messages assistant, jamais de message client) : lève la même erreur explicite plutôt que d'envoyer un appel invalide", async () => {
+      const messages: ConversationMessage[] = [
+        msg({ id: "m1", role: "assistant", content: "Bonjour, comment puis-je vous aider ?" }),
+      ];
+
+      await expect(
+        extractOperations({ messages, summary: null, qualification: emptyQualification() })
+      ).rejects.toThrow(/aucun message/);
+      expect(parse).not.toHaveBeenCalled();
+    });
+  });
 });
 
 function emptyFields(): ExtractedOperation["fields"] {
