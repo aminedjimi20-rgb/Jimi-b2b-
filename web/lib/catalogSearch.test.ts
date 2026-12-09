@@ -61,9 +61,20 @@ describe("searchParts", () => {
     expect(results[0].slug).toBe("ssr-40la");
   });
 
-  it("ignore les pièces non publiées", () => {
+  it("ignore les pièces non publiées (brouillon ou archivée)", () => {
     const draft = makePart({ id: "p1", reference: "SSR-40LA", status: "draft" });
+    const archived = makePart({ id: "p2", reference: "SSR-40LB", status: "archived" });
     expect(searchParts("SSR-40LA", [draft])).toHaveLength(0);
+    expect(searchParts("SSR-40LB", [archived])).toHaveLength(0);
+  });
+
+  // Comme pour les machines : réservée/vendue restent réelles et trouvables
+  // (juste plus achetables), seules "draft" et "archived" sont masquées.
+  it("inclut les pièces réservées ou vendues (toujours réelles, juste plus achetables)", () => {
+    const reserved = makePart({ id: "p3", reference: "SSR-40LC", status: "reserved" });
+    const sold = makePart({ id: "p4", reference: "SSR-40LD", status: "sold" });
+    expect(searchParts("SSR-40LC", [reserved])).toHaveLength(1);
+    expect(searchParts("SSR-40LD", [sold])).toHaveLength(1);
   });
 
   it("retourne un tableau vide pour une requête trop courte/vide", () => {

@@ -33,7 +33,7 @@ export function searchParts(query: string, allParts: Part[], limit = 5): Part[] 
   const normalizedQuery = normalize(query);
 
   return allParts
-    .filter((p) => p.status === "published")
+    .filter((p) => p.status === "published" || p.status === "reserved" || p.status === "sold")
     .map((part) => {
       const reference = part.reference ? normalize(part.reference) : "";
       const haystack = normalize(

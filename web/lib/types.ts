@@ -89,7 +89,10 @@ export type PartCategory =
   | "moules"
   | "autre";
 export type PartCondition = "neuf" | "occasion" | "renove";
-export type PartStatus = "draft" | "published";
+// "reserved"/"sold" restent visibles publiquement (comme pour MachineStatus)
+// — juste plus achetables ; "archived" retire la fiche du catalogue public
+// sans jamais supprimer l'historique (voir isPublicPart dans lib/data.ts).
+export type PartStatus = "draft" | "published" | "reserved" | "sold" | "archived";
 
 export interface Part {
   id: string;

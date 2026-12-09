@@ -71,4 +71,47 @@ describe("POST /api/admin/parts", () => {
     const json = await res.json();
     expect(json.part.sellerId).toBeNull();
   });
+
+  // Les 3 nouveaux statuts du cycle de vie (en plus de draft/published).
+  it.each(["reserved", "sold", "archived"] as const)("accepte le statut '%s'", async (status) => {
+    const res = await POST(
+      postRequest({
+        category: "electrique",
+        name: "Carte test",
+        reference: `REF-${status}`,
+        condition: "occasion",
+        description: "",
+        price: null,
+        priceOnRequest: true,
+        photos: [],
+        status,
+      })
+    );
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.part.status).toBe(status);
+  });
+
+  // Bug trouvé en auditant ce fichier : l'ancien code faisait
+  // `status === "draft" ? "draft" : "published"`, ce qui publiait
+  // automatiquement une pièce dès que "status" contenait une valeur
+  // inconnue (faute de frappe, champ absent mal typé...). Le repli sûr est
+  // "draft", jamais "published".
+  it("une valeur de statut inconnue retombe sur 'draft', jamais 'published'", async () => {
+    const res = await POST(
+      postRequest({
+        category: "electrique",
+        name: "Carte test",
+        reference: "REF-unknown",
+        condition: "occasion",
+        description: "",
+        price: null,
+        priceOnRequest: true,
+        photos: [],
+        status: "n_importe_quoi",
+      })
+    );
+    const json = await res.json();
+    expect(json.part.status).toBe("draft");
+  });
 });

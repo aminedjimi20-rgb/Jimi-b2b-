@@ -27,7 +27,10 @@ const CONDITION_LABELS: Record<PartCondition, string> = {
 
 const STATUS_LABELS: Record<PartStatus, string> = {
   draft: "Brouillon (masquée)",
-  published: "Publiée",
+  published: "Publiée (disponible)",
+  reserved: "Réservée",
+  sold: "Vendue",
+  archived: "Archivée (masquée)",
 };
 
 export function PartsTab({ initialParts }: { initialParts: Part[] }) {

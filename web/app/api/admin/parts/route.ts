@@ -19,6 +19,7 @@ const VALID_CATEGORIES: PartCategory[] = [
   "autre",
 ];
 const VALID_CONDITIONS: PartCondition[] = ["neuf", "occasion", "renove"];
+const VALID_STATUSES: PartStatus[] = ["draft", "published", "reserved", "sold", "archived"];
 
 export async function GET() {
   if (!(await isAdminAuthenticated())) {
@@ -54,7 +55,9 @@ export async function POST(request: NextRequest) {
     condition: VALID_CONDITIONS.includes(body.condition as PartCondition)
       ? (body.condition as PartCondition)
       : "occasion",
-    status: (body.status as PartStatus) === "draft" ? "draft" : "published",
+    // Repli sur "draft" (jamais "published") pour toute valeur absente ou
+    // non reconnue — une faute de frappe ne doit jamais publier une fiche.
+    status: VALID_STATUSES.includes(body.status as PartStatus) ? (body.status as PartStatus) : "draft",
     price: body.price ? Number(body.price) : null,
     priceOnRequest: Boolean(body.priceOnRequest),
     photos: Array.isArray(body.photos)

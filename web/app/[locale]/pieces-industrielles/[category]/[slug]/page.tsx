@@ -11,8 +11,19 @@ import { CallNowButton } from "@/components/CallNowButton";
 import { getPublicPartBySlug } from "@/lib/data";
 import { buildAlternates, absoluteUrl } from "@/lib/seo";
 import { buildWhatsAppLink } from "@/config/site.config";
-import type { PartCategory, PartCondition } from "@/lib/types";
+import type { PartCategory, PartCondition, PartStatus } from "@/lib/types";
 import { MessageCircle, Cog } from "lucide-react";
+
+// Voir components/PartCard.tsx pour le détail — une pièce atteignant cette
+// page publique est toujours published/reserved/sold (jamais draft/archived,
+// filtrées par getPublicPartBySlug), mais le type couvre les 5 statuts.
+const statusTone: Record<PartStatus, "success" | "danger" | "warning" | "accent"> = {
+  published: "success",
+  sold: "danger",
+  reserved: "warning",
+  draft: "accent",
+  archived: "accent",
+};
 
 export const dynamic = "force-dynamic";
 
@@ -139,6 +150,7 @@ export default async function PartDetailPage({
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-5">
             <div className="lg:col-span-3">
               <div className="mb-4 flex flex-wrap items-center gap-2">
+                <Badge tone={statusTone[part.status]}>{t(`badges.${part.status}`)}</Badge>
                 <Badge tone="accent">{t(`pieces.categories.${category}.title`)}</Badge>
                 {part.isPromo && <Badge tone="warning">{t("badges.promo")}</Badge>}
                 {part.isDemo && <Badge tone="neutral">{t("demoDataBadge")}</Badge>}

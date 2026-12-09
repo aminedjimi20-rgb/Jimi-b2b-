@@ -8,13 +8,25 @@ import { Link } from "@/i18n/navigation";
 import { buildWhatsAppLink } from "@/config/site.config";
 import { CallNumberModal } from "@/components/CallNumberModal";
 import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
-import type { Part, PartCondition } from "@/lib/types";
+import type { Part, PartCondition, PartStatus } from "@/lib/types";
 import { Cog, MessageCircle, Phone, MapPin } from "lucide-react";
 
 const conditionTone: Record<PartCondition, "success" | "accent" | "warning"> = {
   neuf: "success",
   renove: "accent",
   occasion: "warning",
+};
+
+// Pièce publique = published/reserved/sold uniquement (voir isPublicPart
+// dans lib/data.ts) — draft/archived n'atteignent jamais ce composant, mais
+// le type couvre les 5 statuts pour rester exhaustif sans "as" ni défaut
+// silencieux. Mêmes clés de traduction que MachineCard.tsx (badges.*).
+const statusTone: Record<PartStatus, "success" | "danger" | "warning" | "accent"> = {
+  published: "success",
+  sold: "danger",
+  reserved: "warning",
+  draft: "accent",
+  archived: "accent",
 };
 
 /** Voir MachineCard.tsx pour le détail de ces deux constantes. */
@@ -38,6 +50,7 @@ export function PartCard({
 
   const badges = (
     <div className="absolute inset-x-3 top-3 flex flex-wrap gap-2">
+      <Badge tone={statusTone[part.status]}>{t(`badges.${part.status}`)}</Badge>
       <Badge tone={conditionTone[part.condition]}>{t(`pieces.condition.${part.condition}`)}</Badge>
       {part.isPromo && <Badge tone="warning">{t("badges.promo")}</Badge>}
     </div>
@@ -83,6 +96,7 @@ export function PartCard({
         <Link href={detailHref} className="relative w-28 shrink-0 overflow-hidden bg-[var(--color-surface-2)] sm:w-56">
           {image}
           <div className="absolute inset-x-1.5 top-1.5 flex flex-wrap gap-1 sm:inset-x-3 sm:top-3 sm:gap-2 [&_span]:px-1.5 [&_span]:py-0.5 [&_span]:text-[10px] sm:[&_span]:px-2.5 sm:[&_span]:py-1 sm:[&_span]:text-xs">
+            <Badge tone={statusTone[part.status]}>{t(`badges.${part.status}`)}</Badge>
             <Badge tone={conditionTone[part.condition]}>{t(`pieces.condition.${part.condition}`)}</Badge>
             {part.isPromo && <Badge tone="warning">{t("badges.promo")}</Badge>}
           </div>

@@ -23,6 +23,7 @@ const STATUS_LABELS: Record<string, string> = {
   rejected: "Rejetée",
   reserved: "Réservée",
   sold: "Vendue",
+  archived: "Archivée",
 };
 
 const STATUS_TONE: Record<string, string> = {
@@ -33,6 +34,7 @@ const STATUS_TONE: Record<string, string> = {
   reserved: "bg-purple-50 text-purple-700",
   sold: "bg-blue-50 text-blue-700",
   rented: "bg-blue-50 text-blue-700",
+  archived: "bg-slate-100 text-slate-500",
 };
 
 const REAL_ESTATE_STATUS_LABELS: Record<string, string> = {

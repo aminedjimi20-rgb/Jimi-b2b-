@@ -191,9 +191,16 @@ export async function getParts(): Promise<Part[]> {
   return [...runtime, ...(partsData as Part[])];
 }
 
+/** Pièces visibles sur le site public : exactement comme isPublic() pour les
+ *  machines ci-dessus — published/reserved/sold restent réelles et montrées
+ *  (juste plus achetables), "archived" et "draft" restent masquées. */
+function isPublicPart(p: Part): boolean {
+  return p.status === "published" || p.status === "reserved" || p.status === "sold";
+}
+
 export async function getPublicParts(): Promise<Part[]> {
   const parts = await getParts();
-  return parts.filter((p) => p.status === "published");
+  return parts.filter(isPublicPart);
 }
 
 export async function getPublicPartsByCategory(category: PartCategory): Promise<Part[]> {

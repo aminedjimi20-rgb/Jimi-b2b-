@@ -19,7 +19,7 @@ const VALID_CATEGORIES: PartCategory[] = [
   "autre",
 ];
 const VALID_CONDITIONS: PartCondition[] = ["neuf", "occasion", "renove"];
-const VALID_STATUSES: PartStatus[] = ["draft", "published"];
+const VALID_STATUSES: PartStatus[] = ["draft", "published", "reserved", "sold", "archived"];
 
 export async function PATCH(
   request: NextRequest,
