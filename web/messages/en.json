@@ -1,26 +1,53 @@
 {
   "meta": {
-    "defaultTitle": "Jimi Renovation & Installation | Plastic Injection Machines & Industrial Automation",
-    "defaultDescription": "Specialist in the renovation, retrofit and maintenance of plastic injection machines in Algeria. Industrial automation, PLC/HMI, buying and selling used machines."
+    "defaultTitle": "JIMI Industrie | Industrial Machines, Parts & Equipment in Algeria",
+    "defaultDescription": "JIMI Industrie supports the purchase, sale, maintenance and automation of industrial machines and parts in Algeria: plastic injection machines, molds, electrical, hydraulic and mechanical parts, PLC/HMI and drives."
   },
   "nav": {
     "home": "Home",
     "machines": "Machines",
+    "machinesShort": "Machines",
     "buy": "Buy a machine",
     "buyShort": "Buy",
     "sell": "Sell a machine",
     "sellShort": "Sell",
     "services": "Services",
+    "pieces": "Industrial parts",
+    "piecesShort": "Parts",
+    "moulesShort": "Molds",
+    "acheter": "Buy",
+    "vendre": "Sell",
     "realisations": "Projects",
+    "recherches": "Wanted",
     "blog": "Insights & News",
     "blogShort": "Insights",
     "contact": "Contact",
+    "search": "Search",
+    "searchPlaceholder": "Search a machine, a part, a reference...",
+    "machinesMenu": {
+      "available": "Available machines",
+      "sell": "Sell machines",
+      "buy": "Buy machines"
+    },
+    "piecesMenu": {
+      "electrique": "Electrical parts",
+      "electronique": "Electronic parts",
+      "hydraulique": "Hydraulic parts",
+      "mecanique": "Mechanical parts",
+      "automatisme": "Automation",
+      "plc-hmi": "PLC / HMI",
+      "variateurs": "Drives",
+      "servo-moteurs": "Servo motors",
+      "autre": "Other parts",
+      "sell": "Sell a part"
+    },
     "servicesMenu": {
       "renovation": "Injection machine renovation",
       "automation": "Industrial automation",
       "maintenance": "Maintenance & troubleshooting"
     },
-    "getQuote": "Request a quote"
+    "getQuote": "Request a quote",
+    "realEstateShort": "Real estate"
   },
   "cta": {
     "viewMachines": "View machines",
@@ -29,22 +56,29 @@
     "whatsapp": "Chat on WhatsApp",
     "getQuote": "Request a quote",
     "viewDetails": "View machine",
-    "contactWhatsapp": "Contact via WhatsApp",
+    "imInterested": "I'm interested",
     "requestInfo": "Request more information",
     "scheduleInspection": "Schedule an inspection",
     "proposeMachine": "Submit my machine",
+    "sellEquipment": "Sell equipment",
+    "searchPart": "Find a part",
+    "acheter": "Buy",
+    "vendre": "Sell",
+    "requestEquipment": "Request equipment",
+    "seeWanted": "See current requests",
     "sendMyRequest": "Send my request",
     "viewAll": "View all",
     "readMore": "Read article",
     "learnMore": "Learn more",
     "backToMachines": "Back to machines",
     "backToBlog": "Back to articles",
+    "backToRealisations": "Back to projects",
     "callNow": "Call now"
   },
   "hero": {
-    "badge": "Industrial Automatician — Plastic Injection",
-    "title": "Plastic injection machines & industrial automation solutions",
-    "subtitle": "Renovation, modernization, troubleshooting and brokerage for buying and selling injection machines in Algeria.",
+    "badge": "Industrial platform — Machines, parts & automation",
+    "title": "Industrial machines, parts and equipment in Algeria",
+    "subtitle": "Sale, purchase, maintenance, renovation and automation of industrial machines and equipment.",
     "stat1Value": "PLC / HMI",
     "stat1Label": "Retrofit & commissioning",
     "stat2Value": "100%",
@@ -70,27 +104,93 @@
       "action": "Request a quote"
     }
   },
+  "explainerVideo": {
+    "title": "How does JIMI Industrie work?",
+    "subtitle": "A short video explaining how to buy, sell, or request a service on the site."
+  },
   "home": {
+    "categories": {
+      "eyebrow": "What we do",
+      "title": "Machines, parts and industrial services",
+      "subtitle": "JIMI Industrie sells, buys and connects buyers and sellers around industrial equipment — and offers related technical services.",
+      "viewMore": "View more",
+      "machines": {
+        "label": "Industrial machines"
+      },
+      "pieces": {
+        "label": "Industrial parts"
+      },
+      "moules": {
+        "label": "Molds"
+      },
+      "electrique": {
+        "label": "Electrical & electronics"
+      },
+      "hydraulique": {
+        "label": "Hydraulics"
+      },
+      "automatisation": {
+        "label": "Automation"
+      },
+      "maintenance": {
+        "label": "Maintenance"
+      },
+      "retrofit": {
+        "label": "Retrofit"
+      }
+    },
     "featuredMachines": {
       "title": "Featured machines",
-      "subtitle": "A selection of injection machines currently tracked by Jimi Renovation & Installation.",
-      "demoNotice": "Demo data — machines actually available will be published here.",
-      "viewAll": "View all machines"
+      "subtitle": "A selection of injection machines currently tracked by JIMI Industrie.",
+      "viewAll": "View all machines",
+      "emptyTitle": "No machines listed yet",
+      "emptySubtitle": "Our selection is being put together. Tell us what you need — we actively search our network for it."
+    },
+    "newArrivals": {
+      "eyebrow": "What's new",
+      "title": "Latest additions",
+      "subtitle": "The latest machines and parts added to our catalog.",
+      "machinesLabel": "Machines",
+      "partsLabel": "Industrial parts"
     },
     "services": {
       "title": "Our areas of expertise",
       "subtitle": "Complete technical expertise around the injection machine, from renovation to back into production."
     },
     "whyUs": {
-      "title": "Why choose Jimi?",
+      "title": "Why choose JIMI Industrie?",
       "subtitle": "A single technical point of contact who genuinely understands the machine — not just the market.",
       "items": [
-        { "icon": "wrench", "title": "Technical expertise", "desc": "Direct intervention on PLC, HMI, drives, servo and control circuits." },
-        { "icon": "factory", "title": "Injection machine specialist", "desc": "In-depth knowledge of hydraulic, servo and hybrid machines." },
-        { "icon": "cpu", "title": "Industrial automation", "desc": "Programming, retrofit and integration of modern control systems." },
-        { "icon": "search", "title": "Technical diagnostics", "desc": "Rigorous analysis before any intervention or purchase recommendation." },
-        { "icon": "handshake", "title": "Buy/sell support", "desc": "A technical eye on every transaction, not just a commercial one." },
-        { "icon": "map", "title": "Nationwide in Algeria", "desc": "On-site service available across Algeria depending on the project." }
+        {
+          "icon": "wrench",
+          "title": "Technical expertise",
+          "desc": "Direct intervention on PLC, HMI, drives, servo and control circuits."
+        },
+        {
+          "icon": "factory",
+          "title": "Injection machine specialist",
+          "desc": "In-depth knowledge of hydraulic, servo and hybrid machines."
+        },
+        {
+          "icon": "cpu",
+          "title": "Industrial automation",
+          "desc": "Programming, retrofit and integration of modern control systems."
+        },
+        {
+          "icon": "search",
+          "title": "Technical diagnostics",
+          "desc": "Rigorous analysis before any intervention or purchase recommendation."
+        },
+        {
+          "icon": "handshake",
+          "title": "Buy/sell support",
+          "desc": "A technical eye on every transaction, not just a commercial one."
+        },
+        {
+          "icon": "map",
+          "title": "Nationwide in Algeria",
+          "desc": "On-site service available across Algeria (Algiers, Oran, Setif, Blida, Constantine, Annaba...) depending on the project's nature and location."
+        }
       ]
     },
     "intermediation": {
@@ -123,38 +223,74 @@
           "Technical inspection when needed"
         ]
       },
-      "disclaimer": "Jimi Renovation & Installation acts as a technical intermediary. Each transaction remains the direct responsibility of the buyer and seller."
+      "disclaimer": "JIMI Industrie acts as a technical intermediary. Each transaction remains the direct responsibility of the buyer and seller."
     },
     "beforeAfter": {
       "title": "Before / After",
       "subtitle": "Concrete interventions that bring a machine back into production.",
       "items": [
-        { "before": "Old electrical cabinet", "after": "New automated cabinet" },
-        { "before": "Old control system", "after": "Modern PLC + HMI" },
-        { "before": "Machine down", "after": "Machine back in service" }
+        {
+          "before": "Old electrical cabinet",
+          "after": "New automated cabinet"
+        },
+        {
+          "before": "Old control system",
+          "after": "Modern PLC + HMI"
+        },
+        {
+          "before": "Machine down",
+          "after": "Machine back in service"
+        }
       ]
     },
     "realisations": {
       "title": "Our projects",
-      "subtitle": "A look at renovation and commissioning projects supported by Jimi.",
-      "viewAll": "View all projects"
+      "subtitle": "A look at renovation and commissioning projects supported by JIMI.",
+      "viewAll": "View all projects",
+      "emptyTitle": "Our projects are coming soon",
+      "emptySubtitle": "This space will showcase our renovation, troubleshooting and commissioning projects as they're completed. For a concrete example of our work, contact us directly."
     },
     "process": {
       "title": "Our process",
       "subtitle": "A clear method, from first contact to back in production.",
       "steps": [
-        { "number": "01", "title": "Analysis", "desc": "We identify the machine, the need or the issue at hand." },
-        { "number": "02", "title": "Diagnostics", "desc": "A rigorous technical examination determines the exact cause." },
-        { "number": "03", "title": "Proposal", "desc": "We present a clear solution and a cost estimate." },
-        { "number": "04", "title": "Intervention", "desc": "Renovation, repair or commissioning, according to the identified need." },
-        { "number": "05", "title": "Testing", "desc": "Full verification of the cycle and all machine functions." },
-        { "number": "06", "title": "Delivery", "desc": "The machine is back in working order, ready for production." }
+        {
+          "number": "01",
+          "title": "Analysis",
+          "desc": "We identify the machine, the need or the issue at hand."
+        },
+        {
+          "number": "02",
+          "title": "Diagnostics",
+          "desc": "A rigorous technical examination determines the exact cause."
+        },
+        {
+          "number": "03",
+          "title": "Proposal",
+          "desc": "We present a clear solution and a cost estimate."
+        },
+        {
+          "number": "04",
+          "title": "Intervention",
+          "desc": "Renovation, repair or commissioning, according to the identified need."
+        },
+        {
+          "number": "05",
+          "title": "Testing",
+          "desc": "Full verification of the cycle and all machine functions."
+        },
+        {
+          "number": "06",
+          "title": "Delivery",
+          "desc": "The machine is back in working order, ready for production."
+        }
       ]
     },
     "testimonials": {
       "title": "Client testimonials",
-      "subtitle": "This space will soon feature feedback from our clients.",
-      "emptyState": "Client testimonials will be published here as projects are completed."
+      "subtitle": "What our clients say about our work.",
+      "emptyState": "Client testimonials will be published here as projects are completed.",
+      "cta": "Leave a review"
     },
     "faq": {
       "title": "Frequently asked questions",
@@ -168,17 +304,26 @@
     }
   },
   "machines": {
+    "seoTitle": "Industrial machines for sale Algeria | JIMI Industrie",
+    "seoDescription": "Industrial plastic injection machines for sale in Algeria: verified catalog, listed price or price on request, secure intermediation by JIMI Industrie.",
     "pageTitle": "Available injection machines",
-    "pageSubtitle": "Machines tracked by Jimi Renovation & Installation, with first-level technical verification.",
-    "demoBanner": "The listings below are demo examples used to illustrate how the site works. They do not correspond to machines actually for sale.",
+    "pageSubtitle": "Machines tracked by JIMI Industrie, with first-level technical verification.",
+    "emptyCatalog": {
+      "title": "No machines available right now",
+      "subtitle": "Our catalog is being put together. Tell us what you need and we'll get back to you with matching proposals."
+    },
     "filters": {
       "title": "Filter machines",
+      "search": "Search",
+      "searchPlaceholder": "Brand, model, reference...",
       "brand": "Brand",
       "allBrands": "All brands",
       "type": "Type",
       "allTypes": "All types",
       "status": "Availability",
       "allStatus": "All",
+      "activity": "Sale / Rental",
+      "allActivities": "All",
       "tonnageMin": "Min. tonnage",
       "tonnageMax": "Max. tonnage",
       "reset": "Reset",
@@ -188,30 +333,376 @@
     "noResults": "No machine matches your criteria. Try widening your search or send us your request directly.",
     "noResultsCta": "Send my request",
     "priceOnRequest": "Price on request",
+    "videoBadge": "Video available",
     "notFoundBanner": {
       "title": "Can't find the machine you need?",
       "subtitle": "Tell us exactly what you need: tonnage, brand, budget. We'll search for you.",
       "cta": "I'm looking for a machine"
     }
   },
+  "pieces": {
+    "eyebrow": "Industrial parts",
+    "pageTitle": "Industrial parts",
+    "pageSubtitle": "A wide catalog of spare parts for industrial machines: electrical, electronic, hydraulic, mechanical, automation, PLC/HMI, drives, servo motors and molds — new, used or refurbished.",
+    "seoTitle": "Industrial parts Algeria | Electrical, electronic, hydraulic, mechanical",
+    "seoDescription": "Industrial parts catalog in Algeria: electrical, electronic, hydraulic, mechanical parts, automation, PLC/HMI, drives and servo motors. New, used or refurbished.",
+    "viewCategory": "View category",
+    "viewGrid": "Grid",
+    "viewList": "List",
+    "reference": "Ref.",
+    "requestPrice": "Request price",
+    "whatsappRequest": "Hello JIMI, I'd like the price for the part \"{name}\" (ref. {reference}).",
+    "condition": {
+      "neuf": "New",
+      "occasion": "Used",
+      "renove": "Refurbished"
+    },
+    "emptyCategory": {
+      "title": "No parts currently available in this category",
+      "subtitle": "Our parts catalog is being built up. Tell us the reference you're looking for and we'll get back to you quickly."
+    },
+    "applicationsTitle": "Common applications",
+    "faqTitle": "Frequently asked questions",
+    "relatedTitle": "Other categories",
+    "notFoundBanner": {
+      "title": "Can't find the exact reference?",
+      "subtitle": "Tell us which part you're looking for — we'll search our network for it.",
+      "cta": "Request this equipment"
+    },
+    "categories": {
+      "electrique": {
+        "title": "Electrical parts",
+        "description": "Contactors, relays, circuit breakers, disconnect switches, industrial wiring, power supplies and electrical protection for industrial machines and installations.",
+        "seoTitle": "Industrial electrical parts Algeria",
+        "seoDescription": "Contactors, relays, circuit breakers, disconnect switches, wiring and electrical power supplies for industrial machines in Algeria.",
+        "examples": [
+          "Contactors",
+          "Electrical relays",
+          "Circuit breakers",
+          "Disconnect switches",
+          "Industrial wiring",
+          "Power supplies",
+          "Electrical protection"
+        ],
+        "applications": [
+          "Industrial electrical cabinets",
+          "Distribution panels",
+          "Power circuits of injection machines",
+          "Motor protection",
+          "Production installations"
+        ],
+        "servicesNote": "These parts are often replaced during a renovation or an electrical repair. Our team handles diagnosis and replacement as part of our maintenance and renovation services.",
+        "faq": [
+          {
+            "q": "How do I know if a contactor or relay is faulty?",
+            "a": "Common signs are a motor that no longer starts, an abnormal clicking noise, or a machine repeatedly tripping into an electrical fault. An on-site diagnosis confirms the fault before replacement."
+          },
+          {
+            "q": "Do you replace these parts on site?",
+            "a": "Yes, through our maintenance and repair service, with a prior diagnosis to identify the actual cause of the fault."
+          }
+        ]
+      },
+      "electronique": {
+        "title": "Electronic parts",
+        "description": "Circuit boards, sensors, control boards, modules and electronic components for industrial machines.",
+        "seoTitle": "Industrial electronic parts Algeria",
+        "seoDescription": "Circuit boards, sensors, control boards and electronic components for industrial machines in Algeria.",
+        "examples": [
+          "Circuit boards",
+          "Sensors",
+          "Control boards",
+          "Electronic modules",
+          "Electronic components"
+        ],
+        "applications": [
+          "Control boards for injection machines",
+          "Sensor acquisition systems",
+          "Temperature regulation",
+          "PLC interface modules"
+        ],
+        "servicesNote": "A faulty circuit board is a common cause of production downtime. We diagnose the fault before proposing a replacement, as part of our maintenance work.",
+        "faq": [
+          {
+            "q": "Can a faulty circuit board be repaired?",
+            "a": "It depends on the component involved. A precise diagnosis determines whether a targeted repair is possible or a replacement is needed."
+          },
+          {
+            "q": "How do I identify the exact reference of my board?",
+            "a": "Send us a photo of the board (reference, brand) on WhatsApp — we'll help you identify the matching part."
+          }
+        ]
+      },
+      "hydraulique": {
+        "title": "Hydraulic parts",
+        "description": "Hydraulic pumps, cylinders, valves, solenoid valves, hoses, fittings and hydraulic components.",
+        "seoTitle": "Industrial hydraulic parts Algeria",
+        "seoDescription": "Hydraulic pumps, cylinders, valves, solenoid valves, hoses, fittings and hydraulic components for industrial machines in Algeria.",
+        "examples": [
+          "Hydraulic pumps",
+          "Cylinders",
+          "Valves",
+          "Solenoid valves",
+          "Hoses",
+          "Fittings",
+          "Hydraulic components"
+        ],
+        "applications": [
+          "Clamping and injection circuits of presses",
+          "Lifting systems",
+          "Mold-closing cylinders",
+          "Industrial hydraulic power units"
+        ],
+        "servicesNote": "A leak or a drop in hydraulic pressure directly affects the production cycle. We handle diagnosis, repair and replacement of hydraulic components.",
+        "faq": [
+          {
+            "q": "What are the signs of a hydraulic pump reaching end of life?",
+            "a": "A pressure drop, an unusual noise, overheating oil, or a slower cycle are frequent signs to have checked quickly."
+          },
+          {
+            "q": "Does the hydraulic oil need to be drained when replacing a part?",
+            "a": "It depends on the condition of the oil and the part being replaced. A check is recommended, especially after a pump failure."
+          }
+        ]
+      },
+      "mecanique": {
+        "title": "Mechanical parts",
+        "description": "Bearings, belts, gears, sprockets, shafts, couplings and industrial mechanical parts.",
+        "seoTitle": "Industrial mechanical parts Algeria",
+        "seoDescription": "Bearings, belts, gears, sprockets, shafts, couplings and industrial mechanical parts available in Algeria.",
+        "examples": [
+          "Bearings",
+          "Belts",
+          "Gears",
+          "Sprockets",
+          "Shafts",
+          "Couplings",
+          "Industrial mechanical parts"
+        ],
+        "applications": [
+          "Transmission systems of industrial machines",
+          "Conveyors",
+          "Press opening/closing mechanisms",
+          "Production equipment"
+        ],
+        "servicesNote": "Mechanical wear is progressive: a neglected bearing or belt can cause a heavier failure. Preventive checks limit unplanned downtime.",
+        "faq": [
+          {
+            "q": "How often should bearings on an industrial machine be replaced?",
+            "a": "It depends on usage and working conditions. Regular checks (noise, vibration, play) help anticipate replacement before failure."
+          },
+          {
+            "q": "Do you offer preventive mechanical inspection?",
+            "a": "Yes, as part of our maintenance services, with an on-site diagnosis."
+          }
+        ]
+      },
+      "automatisme": {
+        "title": "Industrial automation",
+        "description": "Position sensors, detectors, actuators, control buttons and automation components for automated production lines.",
+        "seoTitle": "Industrial automation parts Algeria",
+        "seoDescription": "Position sensors, detectors, actuators and industrial automation components for machines and production lines in Algeria.",
+        "examples": [
+          "Position sensors",
+          "Detectors",
+          "Actuators",
+          "Control buttons",
+          "Automation components"
+        ],
+        "applications": [
+          "Position detection on production lines",
+          "Machine safety",
+          "Automated counting and sorting",
+          "Control buttons and panels"
+        ],
+        "servicesNote": "These components are at the heart of your line's automation. We handle installation, replacement and integration of sensors and control elements.",
+        "faq": [
+          {
+            "q": "Can a faulty position sensor stop an entire line?",
+            "a": "Yes, especially on automated lines where a detection fault triggers a safety stop. A quick diagnosis identifies the sensor at fault."
+          },
+          {
+            "q": "Do you handle integrating new sensors?",
+            "a": "Yes, as part of our industrial automation services."
+          }
+        ]
+      },
+      "plc-hmi": {
+        "title": "PLC / HMI",
+        "description": "Programmable logic controllers (PLC), control screens and panels (HMI) for driving and monitoring industrial machines.",
+        "seoTitle": "PLC HMI Algeria — industrial controllers and panels",
+        "seoDescription": "Programmable logic controllers (PLC) and control screens (HMI) for industrial machines, new or used, available in Algeria.",
+        "examples": [
+          "Programmable controllers",
+          "HMI screens",
+          "Control panels",
+          "I/O modules"
+        ],
+        "applications": [
+          "Driving injection presses",
+          "Production line supervision",
+          "Operator interfaces (HMI)",
+          "Control controllers"
+        ],
+        "servicesNote": "Replacing a PLC or an HMI screen often requires reprogramming or adapting the existing program. We support this step as part of our automation services.",
+        "faq": [
+          {
+            "q": "Can an old PLC be replaced with a newer model?",
+            "a": "Yes, it's a common retrofit operation. It usually requires porting the existing program, adapted to the new hardware."
+          },
+          {
+            "q": "What should I do if the HMI screen stops responding?",
+            "a": "A diagnosis determines whether the issue is the screen, the wiring or the program. Contact us for an assessment."
+          }
+        ]
+      },
+      "variateurs": {
+        "title": "Drives",
+        "description": "Frequency and speed drives for industrial electric motors, suited to machine retrofit and maintenance.",
+        "seoTitle": "Industrial drive Algeria",
+        "seoDescription": "Frequency and speed drives for industrial motors, new or used, available in Algeria.",
+        "examples": [
+          "Frequency drives",
+          "Speed drives",
+          "Drive accessories"
+        ],
+        "applications": [
+          "Speed control of press motors",
+          "Variable-flow hydraulic pumps",
+          "Conveyors and drive systems",
+          "Industrial ventilation"
+        ],
+        "servicesNote": "A poorly tuned or faulty drive can cause excess power consumption or a machine stop. We handle diagnosis, parameter setting and replacement.",
+        "faq": [
+          {
+            "q": "How do I know if a frequency drive is causing a motor fault?",
+            "a": "A fault code shown on the drive, overheating, or a motor no longer responding to commands are the first things to check."
+          },
+          {
+            "q": "Does replacing a drive require reconfiguration?",
+            "a": "Yes, parameters must be adapted to the motor and the application. We handle this during replacement."
+          }
+        ]
+      },
+      "servo-moteurs": {
+        "title": "Servo motors",
+        "description": "Servo motors, drivers and encoders for industrial machines requiring precise positioning and advanced automation.",
+        "seoTitle": "Industrial servo motor Algeria",
+        "seoDescription": "Servo motors, drivers and encoders for industrial machines in Algeria, new or used.",
+        "examples": [
+          "Servo motors",
+          "Servo drivers",
+          "Encoders"
+        ],
+        "applications": [
+          "Precision axes on injection presses",
+          "Pick-and-place robots",
+          "Dosing systems",
+          "Machines requiring precise positioning"
+        ],
+        "servicesNote": "A faulty servo motor or driver directly affects production precision. We handle diagnosis and replacement, with parameter porting when needed.",
+        "faq": [
+          {
+            "q": "What signs indicate a servo motor issue?",
+            "a": "Loss of precision, an unusual noise, a position error, or a fault code on the driver are the most common signs."
+          },
+          {
+            "q": "Does a replaced servo motor need reconfiguration?",
+            "a": "Yes, the driver's parameters must be adapted to the new motor to guarantee operating precision."
+          }
+        ]
+      },
+      "moules": {
+        "title": "Molds",
+        "description": "Plastic injection molds, industrial molds, mold parts and accessories.",
+        "seoTitle": "Plastic injection molds Algeria",
+        "seoDescription": "Plastic injection molds, industrial molds and mold parts/accessories available in Algeria.",
+        "examples": [
+          "Plastic injection molds",
+          "Industrial molds",
+          "Mold parts and accessories"
+        ],
+        "applications": [
+          "Series production of plastic parts",
+          "Multi-cavity molds",
+          "Sector-specific tooling (automotive, packaging, appliances...)",
+          "Prototyping molds"
+        ],
+        "servicesNote": "A poorly maintained mold loses precision and lifespan. We support its diagnosis, repair and refurbishment when feasible.",
+        "faq": [
+          {
+            "q": "Can a damaged mold be repaired instead of replaced?",
+            "a": "In many cases, yes, depending on the type of damage (wear, crack, damaged cavity). A technical assessment evaluates feasibility."
+          },
+          {
+            "q": "How is the value of a used mold estimated?",
+            "a": "Overall condition, number of cavities, machined material and usage history are the main criteria considered."
+          }
+        ]
+      },
+      "autre": {
+        "title": "Other industrial parts",
+        "description": "Various industrial parts and components that don't fit the categories above — describe what you need, we'll check our stock and supplier network.",
+        "seoTitle": "Other industrial parts Algeria",
+        "seoDescription": "Various industrial parts and components for machines and equipment, outside the electrical, hydraulic, mechanical, automation and mold categories — Algeria.",
+        "examples": [
+          "Industrial fasteners",
+          "Seals and gaskets",
+          "Bearings",
+          "Belts and pulleys",
+          "Sensors",
+          "Miscellaneous accessories"
+        ],
+        "applications": [
+          "General machine maintenance",
+          "One-off repairs",
+          "Common wear parts",
+          "Production accessories"
+        ],
+        "servicesNote": "If the part you're looking for doesn't fit a specific category, describe it to us: we'll check our stock and supplier network before proposing a solution.",
+        "faq": [
+          {
+            "q": "I can't find the part I'm looking for, what should I do?",
+            "a": "Contact us with a description of the part (photo, reference if available, machine concerned): we'll search our stock and supplier network to offer you a solution quickly."
+          },
+          {
+            "q": "Do you source custom or brand-specific parts?",
+            "a": "We can search for parts specific to your machine's brand and model. Contact us with the technical details for a targeted search."
+          }
+        ]
+      }
+    },
+    "allCategories": "All parts",
+    "searchPlaceholder": "Search by name, reference, brand...",
+    "noSearchResults": "No part matches your search. Try another term or contact us directly."
+  },
   "badges": {
-    "disponible": "Available",
-    "vendue": "Sold",
-    "reservee": "Reserved",
-    "nouveau": "New"
+    "published": "Available",
+    "sold": "Sold",
+    "reserved": "Reserved",
+    "promo": "Promo"
+  },
+  "activity": {
+    "vente": "For sale",
+    "location": "For rent"
   },
   "machineDetail": {
     "galleryTitle": "Photo gallery",
+    "videoSectionTitle": "Watch the machine in action",
     "specsTitle": "Technical specifications",
     "descriptionTitle": "Technical description",
     "worksTitle": "Work performed",
     "defectsTitle": "Points of attention / possible defects",
     "accessoriesTitle": "Included accessories",
     "interestedTitle": "Interested in this machine?",
-    "interestedSubtitle": "Contact us for more information or to arrange a technical inspection.",
+    "interestedSubtitle": "Leave us your details: JIMI puts you in touch with the seller, in full confidentiality.",
+    "interestDefaultMessage": "Hello, I'm interested in the machine {machine}. I'd like more information.",
+    "interestSuccessTitle": "Your request has been received",
+    "interestSuccessMessage": "Thank you. Your request has been received. Our team will contact you shortly.",
     "specs": {
       "brand": "Brand",
       "model": "Model",
+      "reference": "Reference",
       "year": "Year",
       "tonnage": "Tonnage",
       "clampingForce": "Clamping force",
@@ -231,6 +722,8 @@
     }
   },
   "buyPage": {
+    "seoTitle": "Buy industrial machines Algeria | JIMI Industrie",
+    "seoDescription": "Buy industrial plastic injection machines in Algeria: describe your need, JIMI Industrie searches its network for the matching machine.",
     "title": "I'm looking for a machine",
     "subtitle": "Describe your need precisely: we actively search our network for a matching machine.",
     "successTitle": "Your request has been sent",
@@ -242,33 +735,212 @@
   },
   "sellPage": {
     "title": "Want to sell your machine?",
-    "intro": "If you own an injection machine and want to sell it, send us its details: we'll help you find a serious buyer.",
+    "intro": "JIMI reviews your machine and handles putting it in front of interested buyers. Your contact details are never shown publicly — JIMI acts as the go-between with interested buyers.",
+    "privacyNote": "Your contact details stay private and are only visible to our team — they never appear on the public listing.",
     "successTitle": "Your machine has been submitted",
-    "successMessage": "Thank you, your listing has been sent to our team. We'll contact you to confirm the details and give it visibility.",
+    "successMessage": "Thank you, your listing has been sent to our team for review. Once approved, it will be published on the site — we'll reach out if we need more details.",
     "sections": {
       "machine": "Machine information",
       "contact": "Your contact details",
       "media": "Photos and video"
     }
   },
+  "sellEquipment": {
+    "eyebrow": "Sell equipment",
+    "pageTitle": "Sell equipment",
+    "pageSubtitle": "Industrial machine, spare part, or mold: tell us what you'd like to sell, we'll get back to you quickly.",
+    "seoTitle": "Sell industrial equipment Algeria | JIMI Industrie",
+    "seoDescription": "Sell an industrial machine, a spare part, or a mold in Algeria: describe your equipment, JIMI Industrie gets back to you quickly.",
+    "typePrompt": "What would you like to sell?",
+    "changeType": "Change equipment type",
+    "successTitle": "Your submission has been sent",
+    "successMessage": "Thank you, we've received the information about your equipment. Our team will get back to you quickly.",
+    "sections": {
+      "equipment": "Equipment information",
+      "contact": "Your contact details",
+      "media": "Photos"
+    },
+    "types": {
+      "machine": {
+        "label": "Industrial machine",
+        "description": "Injection press, production line, complete equipment"
+      },
+      "piece": {
+        "label": "Spare part",
+        "description": "Electronics, hydraulics, mechanical..."
+      },
+      "moule": {
+        "label": "Mold",
+        "description": "Plastic injection mold or industrial mold"
+      },
+      "autre": {
+        "label": "Other",
+        "description": "Another type of industrial equipment"
+      }
+    }
+  },
+  "catalogueHub": {
+    "eyebrow": "Buy",
+    "pageTitle": "What are you looking for?",
+    "pageSubtitle": "Browse our catalogue by category: industrial machines, spare parts or injection molds.",
+    "seoTitle": "Buy a machine, a part or a mold in Algeria | JIMI Industrie",
+    "seoDescription": "Browse the JIMI Industrie catalogue in Algeria: plastic injection machines, industrial parts and injection molds, new, used or refurbished.",
+    "cards": {
+      "machines": {
+        "title": "Industrial machines",
+        "description": "New, used or refurbished plastic injection machines, ready to buy.",
+        "cta": "View machines"
+      },
+      "pieces": {
+        "title": "Industrial parts",
+        "description": "Electrical, electronic, hydraulic, mechanical, automation, PLC/HMI, drives and servo motors.",
+        "cta": "View parts"
+      },
+      "moules": {
+        "title": "Injection molds",
+        "description": "Plastic injection molds for your production lines, new or used.",
+        "cta": "View molds"
+      }
+    },
+    "notFound": "Looking for something specific that isn't in the catalogue?",
+    "notFoundCta": "Describe what you need, we'll look for it for you"
+  },
+  "wanted": {
+    "eyebrow": "Wanted",
+    "pageTitle": "What our customers are looking for",
+    "pageSubtitle": "Have one of these? Click \"I have this\" to leave your details — we'll put you in touch.",
+    "seoTitle": "Machines and parts wanted in Algeria | JIMI Industrie",
+    "seoDescription": "Equipment our customers are looking for in Algeria: if you have one of these machines, parts or molds, contact us.",
+    "emptyTitle": "No requests right now",
+    "emptySubtitle": "Check back later, or tell us what you're looking for too.",
+    "offerCta": "I have this",
+    "offerMessagePlaceholder": "Condition, price, your location...",
+    "offerSubmit": "Send my details",
+    "offerSuccessTitle": "Thanks, your message was sent",
+    "offerSuccessMessage": "We're checking your offer and will get back to you shortly."
+  },
+  "search": {
+    "eyebrow": "Search",
+    "pageTitle": "Search",
+    "pageSubtitle": "Find a machine or a part by brand, model or reference.",
+    "seoTitle": "Search a machine or a part | JIMI Industrie",
+    "seoDescription": "Search among the machines and industrial parts available at JIMI Industrie in Algeria.",
+    "placeholder": "Brand, model, reference...",
+    "resultsTitle": "Results for \"{query}\"",
+    "resultsCount": "{count} result(s)",
+    "noQueryTitle": "What are you looking for?",
+    "noQuerySubtitle": "Type a brand, model or reference to search among available machines and parts.",
+    "noResultsTitle": "No results for \"{query}\"",
+    "noResultsSubtitle": "Try another keyword, or describe what you need: we'll check our stock and supplier network.",
+    "machinesSectionTitle": "Machines ({count})",
+    "piecesSectionTitle": "Industrial parts ({count})"
+  },
+  "acheterHub": {
+    "eyebrow": "Buy",
+    "pageTitle": "Buy industrial equipment",
+    "pageSubtitle": "Machine, part, mold or equipment: tell us what you're looking for, we'll connect you with the matching offer.",
+    "seoTitle": "Buy a machine, part or mold in Algeria | JIMI Industrie",
+    "seoDescription": "Buy an industrial machine, a spare part, a mold or any other equipment in Algeria: describe your need, JIMI Industrie searches its network for you.",
+    "typePrompt": "What would you like to buy?",
+    "changeType": "Change equipment type",
+    "successTitle": "Your request has been sent",
+    "successMessage": "Thank you, we've received your request. Our team will get back to you quickly with matching offers.",
+    "sections": {
+      "need": "Your need",
+      "contact": "Your contact details"
+    },
+    "types": {
+      "machine": {
+        "label": "Industrial machine",
+        "description": "Injection press, production line, complete equipment"
+      },
+      "piece": {
+        "label": "Spare part",
+        "description": "Electrical, electronic, hydraulic, mechanical..."
+      },
+      "moule": {
+        "label": "Mold",
+        "description": "Plastic injection mold or industrial mold"
+      },
+      "equipement": {
+        "label": "Other equipment",
+        "description": "Automation, PLC/HMI, drive, servo motor..."
+      },
+      "service": {
+        "label": "A service",
+        "description": "Maintenance, renovation, automation — request a quote"
+      }
+    }
+  },
+  "testimonialForm": {
+    "eyebrow": "Client review",
+    "pageTitle": "Leave a review",
+    "pageSubtitle": "Your feedback helps us improve and helps other clients trust us.",
+    "rating": "Your rating",
+    "message": "Your testimonial",
+    "messagePlaceholder": "Describe your experience with JIMI Industrie...",
+    "moderationNote": "Your testimonial will be published on the site after review by our team.",
+    "submit": "Send my review",
+    "successTitle": "Thank you for your review!",
+    "successMessage": "Your testimonial has been received. It will be published on the site after review."
+  },
+  "mediaUploader": {
+    "addPhotos": "Add photos",
+    "addVideo": "Add a video",
+    "uploading": "Uploading…",
+    "mainPhotoBadge": "Main",
+    "setAsMain": "Set as main photo",
+    "remove": "Remove",
+    "replace": "Replace",
+    "maxReached": "Maximum number of photos reached",
+    "notConfigured": "File storage is not configured yet."
+  },
   "services": {
     "pageTitle": "Our services",
     "pageSubtitle": "Complete technical expertise for the renovation, automation and maintenance of your injection machines.",
+    "seoTitle": "Plastic Injection Machine Services Algeria",
+    "seoDescription": "JIMI Industrie offers renovation, automation and maintenance of plastic injection machines in Algeria, from diagnosis to production restart.",
     "categories": {
       "renovation": {
         "title": "Injection machine renovation",
         "desc": "Full upgrade of older machines, from electrical retrofit to commissioning.",
-        "items": ["Electrical retrofit", "Cabinet replacement", "PLC", "HMI", "Drives", "Servo systems", "Sensors", "Wiring", "Machine safety", "Commissioning"]
+        "items": [
+          "Electrical retrofit",
+          "Cabinet replacement",
+          "PLC",
+          "HMI",
+          "Drives",
+          "Servo systems",
+          "Sensors",
+          "Wiring",
+          "Machine safety",
+          "Commissioning"
+        ]
       },
       "automation": {
         "title": "Industrial automation",
         "desc": "Integration of modern control systems to improve precision, safety and productivity.",
-        "items": ["PLC programming", "HMI interfaces", "Variable frequency drives (VFD)", "Servo systems", "Industrial sensors", "Industrial communication"]
+        "items": [
+          "PLC programming",
+          "HMI interfaces",
+          "Variable frequency drives (VFD)",
+          "Servo systems",
+          "Industrial sensors",
+          "Industrial communication"
+        ]
       },
       "maintenance": {
         "title": "Maintenance & troubleshooting",
         "desc": "Fast diagnostics and targeted intervention to limit production downtime.",
-        "items": ["Fault diagnostics", "Electrical faults", "Hydraulic control", "Temperature regulation", "Injection cycle", "Automatic mode", "Safety systems"]
+        "items": [
+          "Fault diagnostics",
+          "Electrical faults",
+          "Hydraulic control",
+          "Temperature regulation",
+          "Injection cycle",
+          "Automatic mode",
+          "Safety systems"
+        ]
       },
       "modernisation": {
         "title": "Modernization",
@@ -282,9 +954,14 @@
     }
   },
   "servicePages": {
+    "video": {
+      "title": "Watch the video"
+    },
     "renovation": {
       "title": "Plastic injection machine renovation",
       "subtitle": "Electrical retrofit, PLC, HMI and full commissioning of your injection machines.",
+      "seoTitle": "Plastic Injection Machine Renovation Algeria",
+      "seoDescription": "Plastic injection machine renovation in Algeria: electrical retrofit, PLC, HMI and full commissioning, without replacing the still-functional hydraulics.",
       "intro": "An older injection machine, even in good mechanical condition, quickly becomes a production bottleneck once its control system is obsolete. Renovation modernizes the electrical cabinet, control and safety of the machine, without replacing the still-functional hydraulic and mechanical assembly.",
       "whatWeDo": "What a renovation includes",
       "items": [
@@ -299,6 +976,8 @@
     "automation": {
       "title": "Industrial automation",
       "subtitle": "PLC programming, HMI, drives and integration of modern control systems.",
+      "seoTitle": "Industrial Automation Algeria | PLC, HMI, Drives",
+      "seoDescription": "Industrial automation in Algeria: PLC programming, HMI interfaces, frequency drives and servo systems for injection machines and production lines.",
       "intro": "Industrial automation improves the precision, repeatability and safety of your production equipment. It applies to injection machines as well as other industrial equipment requiring automated control.",
       "whatWeDo": "Areas of intervention",
       "items": [
@@ -313,6 +992,8 @@
     "maintenance": {
       "title": "Injection machine maintenance & troubleshooting",
       "subtitle": "Fast diagnostics and targeted intervention to limit production downtime.",
+      "seoTitle": "Plastic Injection Machine Maintenance & Repair",
+      "seoDescription": "Maintenance and repair of plastic injection machines in Algeria: fault diagnosis, hydraulic regulation, injection cycle issues and fast on-site intervention.",
       "intro": "Unplanned production downtime has a direct cost on your business. Our troubleshooting approach favors precise diagnostics before any intervention, to identify the actual cause of the failure rather than replacing parts at random.",
       "whatWeDo": "Areas of intervention",
       "items": [
@@ -328,7 +1009,10 @@
   "realisations": {
     "pageTitle": "Our projects",
     "pageSubtitle": "An overview of renovation, troubleshooting and commissioning projects.",
-    "demoBanner": "The projects below illustrate the type of intervention performed. New real projects will be added over time.",
+    "emptyState": {
+      "title": "Our projects are coming soon",
+      "subtitle": "This page will showcase our renovation, troubleshooting and commissioning projects as they're completed. For a concrete example of our work, contact us directly."
+    },
     "labels": {
       "machine": "Machine",
       "brand": "Brand",
@@ -336,13 +1020,28 @@
       "problem": "Initial problem",
       "solution": "Solution provided",
       "result": "Result"
+    },
+    "interventionTypes": {
+      "renovation": "Renovation",
+      "automatisation": "Automation",
+      "reparation": "Repair",
+      "retrofit": "Retrofit",
+      "installation": "Installation",
+      "mise-en-service": "Commissioning"
     }
   },
   "blog": {
     "pageTitle": "Insights & News",
     "pageSubtitle": "Technical advice for choosing, maintaining and upgrading your injection machines.",
     "readTime": "min read",
-    "relatedTitle": "Also worth reading"
+    "relatedTitle": "Also worth reading",
+    "cta": {
+      "title": "Have a question about this?",
+      "subtitle": "Our team can advise you on your specific case, free of charge.",
+      "quote": "Request a quote",
+      "whatsapp": "Chat on WhatsApp"
+    },
+    "faqTitle": "Frequently Asked Questions"
   },
   "contactPage": {
     "title": "Contact us",
@@ -350,26 +1049,97 @@
     "infoTitle": "Our contact details",
     "formTitle": "Send a message",
     "successTitle": "Message sent",
-    "successMessage": "Thank you for your message. We will get back to you as soon as possible."
+    "successMessage": "Thank you for your message. We will get back to you as soon as possible.",
+    "seoDescription": "Contact JIMI Industrie for your machines, industrial parts or molds: on-site service available across Algeria (Algiers, Oran, Setif, Blida, Constantine, Annaba and other wilayas)."
   },
   "faqItems": [
-    { "q": "Do you buy machines?", "a": "We do not buy machines directly. We support the connection between sellers and buyers, with a first-level technical verification." },
-    { "q": "Do you help sell a machine?", "a": "Yes. You can send us your machine's information via the dedicated form, and we give it visibility to interested buyers." },
-    { "q": "Do you work throughout Algeria?", "a": "Yes, on-site service is possible in all wilayas depending on the nature and location of the project." },
-    { "q": "Do you renovate old machines?", "a": "Yes, renovation and electrical retrofit of older machines make up a significant part of our activity." },
-    { "q": "Can you inspect a machine before purchase?", "a": "Yes, a technical inspection can be arranged before purchase, on request, to verify the machine's actual condition." },
-    { "q": "How do I request a specific machine?", "a": "Use the \"I'm looking for a machine\" form, specifying tonnage, brand, budget and desired condition. We then search our network." },
-    { "q": "How do I get a quote?", "a": "Contact us via WhatsApp, phone or the contact form describing your need. We'll get back to you with a clear proposal." },
-    { "q": "What types of machines do you handle?", "a": "Mainly hydraulic, servo or hybrid plastic injection machines, as well as related automation equipment." }
+    {
+      "q": "Do you buy machines?",
+      "a": "We do not buy machines directly. We support the connection between sellers and buyers, with a first-level technical verification."
+    },
+    {
+      "q": "Do you help sell a machine?",
+      "a": "Yes. You can send us your machine's information via the dedicated form, and we give it visibility to interested buyers."
+    },
+    {
+      "q": "Do you work throughout Algeria?",
+      "a": "Yes, on-site service is possible in all wilayas depending on the nature and location of the project."
+    },
+    {
+      "q": "Do you renovate old machines?",
+      "a": "Yes, renovation and electrical retrofit of older machines make up a significant part of our activity."
+    },
+    {
+      "q": "Can you inspect a machine before purchase?",
+      "a": "Yes, a technical inspection can be arranged before purchase, on request, to verify the machine's actual condition."
+    },
+    {
+      "q": "How do I request a specific machine?",
+      "a": "Use the \"I'm looking for a machine\" form, specifying tonnage, brand, budget and desired condition. We then search our network."
+    },
+    {
+      "q": "How do I get a quote?",
+      "a": "Contact us via WhatsApp, phone or the contact form describing your need. We'll get back to you with a clear proposal."
+    },
+    {
+      "q": "What types of machines do you handle?",
+      "a": "Mainly hydraulic, servo or hybrid plastic injection machines, as well as related automation equipment."
+    },
+    {
+      "q": "Do you also offer spare parts, not just machines?",
+      "a": "Yes. We offer electrical, electronic, hydraulic and mechanical parts, as well as automation components (PLC, HMI, drives, servo motors) and industrial molds."
+    },
+    {
+      "q": "Do you offer industrial automation services (PLC, drives, servo)?",
+      "a": "Yes, automation is part of our services: PLC/HMI programming and upgrades, and integration of variable frequency drives and servo motors, as part of a retrofit or a new project."
+    }
   ],
   "footer": {
-    "description": "Specialist in the renovation, automation and maintenance of plastic injection machines. Buying, selling and brokering industrial machines in Algeria.",
+    "tagline": "Machines • Parts • Molds • Automation",
+    "description": "Buying, selling and brokering industrial machines, parts and equipment. Automation, maintenance and renovation of plastic injection machines in Algeria.",
     "navTitle": "Navigation",
     "servicesTitle": "Services",
     "contactTitle": "Contact",
     "legalTitle": "Information",
+    "partnersTitle": "Trusted by",
     "rights": "All rights reserved.",
-    "madeWith": "Professional website — Jimi Renovation & Installation"
+    "madeWith": "Professional website — JIMI Industrie",
+    "privacyLink": "Privacy Policy"
+  },
+  "privacyPage": {
+    "title": "Privacy Policy",
+    "subtitle": "How JIMI Industrie collects, uses and protects your personal data.",
+    "updated": "Last updated: September 2026",
+    "sections": [
+      {
+        "heading": "What data we collect",
+        "body": "We collect the information you voluntarily provide: through the site's forms (name, phone, email, company, request details), through WhatsApp (your number and the content of your messages, including photos you send us to identify a machine, a part, or a fault), or by phone/email."
+      },
+      {
+        "heading": "How we use your data",
+        "body": "Your data is used only to process your request: to contact you back, prepare a quote, arrange an intervention, or finalize the purchase or sale of a machine. We never use it for unsolicited advertising and never sell it to third parties."
+      },
+      {
+        "heading": "WhatsApp assistant and artificial intelligence",
+        "body": "Our WhatsApp button may be connected to an automated assistant that replies on our behalf when we are unavailable. This assistant relies on Anthropic's Claude API to understand and respond to your messages: the content of your conversation is sent to this provider to generate a reply, for that purpose only. A member of our team can take over the conversation at any time, and the assistant never provides a price, delay, or information that hasn't been confirmed by our team."
+      },
+      {
+        "heading": "Sharing with technical providers",
+        "body": "To run the site and our services, we use technical providers who may process your data on our behalf: Meta (WhatsApp Business Platform) for messaging, Google Firebase for secure storage of requests, Cloudinary for hosting photos and videos, and Anthropic for the AI assistant described above. None of these providers is authorized to use your data for any purpose other than the one we've engaged them for."
+      },
+      {
+        "heading": "Data retention",
+        "body": "We keep your data for as long as necessary to process your request and provide commercial follow-up (warranty, after-sales service). You may request deletion of your data at any time by contacting us."
+      },
+      {
+        "heading": "Your rights",
+        "body": "You may at any time request to access, correct, or delete the data we hold about you by writing to the address below."
+      },
+      {
+        "heading": "Contact",
+        "body": "For any question about this privacy policy or your personal data, contact us at aminedjimi20@gmail.com or via WhatsApp."
+      }
+    ]
   },
   "forms": {
     "fields": {
@@ -381,6 +1151,7 @@
       "wilaya": "Wilaya",
       "message": "Message",
       "brand": "Brand",
+      "reference": "Brand / reference (if available)",
       "model": "Model",
       "tonnage": "Tonnage",
       "tonnageMin": "Minimum tonnage",
@@ -395,6 +1166,9 @@
       "driveType": "Servo / Hydraulic",
       "specificNeed": "Specific need",
       "priceWanted": "Desired price (DZD)",
+      "negotiable": "Negotiable price",
+      "condition": "Condition",
+      "budget": "Budget (DZD)",
       "description": "Description",
       "availability": "Availability",
       "photos": "Photos",
@@ -412,9 +1186,23 @@
       "video": "https://..."
     },
     "options": {
-      "state": { "excellent": "Excellent", "good": "Good condition", "average": "Average condition", "toRenovate": "Needs renovation" },
-      "driveType": { "hydraulic": "Hydraulic", "servo": "Servo", "hybrid": "Hybrid", "indifferent": "No preference" },
-      "machineType": { "injection": "Plastic injection", "blowMolding": "Blow molding / extrusion", "other": "Other" }
+      "state": {
+        "excellent": "Excellent",
+        "good": "Good condition",
+        "average": "Average condition",
+        "toRenovate": "Needs renovation"
+      },
+      "driveType": {
+        "hydraulic": "Hydraulic",
+        "servo": "Servo",
+        "hybrid": "Hybrid",
+        "indifferent": "No preference"
+      },
+      "machineType": {
+        "injection": "Plastic injection",
+        "blowMolding": "Blow molding / extrusion",
+        "other": "Other"
+      }
     },
     "buttons": {
       "send": "Send",
@@ -430,11 +1218,12 @@
     "whatsappAlternative": "You can also write to us directly on"
   },
   "whatsappMessages": {
-    "machineInterest": "Hello Jimi, I'm interested in the {brand} {model} {tonnage} machine. I'd like more information.",
-    "serviceQuote": "Hello Jimi, I'd like a quote for renovating my injection machine.",
-    "generalContact": "Hello Jimi, I'd like more information about your services.",
-    "buyRequest": "Hello Jimi, I'm looking for an injection machine. I'd like to send you my criteria.",
-    "sellRequest": "Hello Jimi, I'd like to offer an injection machine for sale."
+    "serviceQuote": "Hello JIMI, I'd like a quote for renovating my injection machine.",
+    "generalContact": "Hello JIMI, I'd like more information about your services.",
+    "buyRequest": "Hello JIMI, I'm looking for an injection machine. I'd like to send you my criteria.",
+    "sellRequest": "Hello JIMI, I'd like to offer an injection machine for sale.",
+    "sellEquipmentRequest": "Hello JIMI, I'd like to offer equipment for sale (machine, part or mold).",
+    "aiAssistant": "Hello 👋 I'd like to talk to the JIMI AI assistant."
   },
   "notFound": {
     "title": "Page not found",
@@ -444,5 +1233,90 @@
   "langSwitcher": {
     "label": "Language"
   },
-  "demoDataBadge": "Demo"
+  "demoDataBadge": "Demo",
+  "push": {
+    "manageEnabled": "🔔 Notifications on",
+    "manageDisabled": "🔕 Enable notifications",
+    "errorPermissionDenied": "Permission denied — enable notifications for this site in your browser settings.",
+    "errorGeneric": "Couldn't enable notifications on this device/browser."
+  },
+  "partDetail": {
+    "galleryTitle": "Photos",
+    "specsTitle": "Specifications",
+    "descriptionTitle": "Description",
+    "interestedTitle": "Interested in this part?",
+    "interestedSubtitle": "Send us your request and we'll get back to you quickly with availability and price.",
+    "backToCategory": "Back to category",
+    "specs": {
+      "brand": "Brand",
+      "model": "Model",
+      "reference": "Reference",
+      "condition": "Condition",
+      "wilaya": "Location",
+      "price": "Price",
+      "compatibility": "Compatibility"
+    }
+  },
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "subtitle": "Something went wrong on our end. You can try again or go back home.",
+    "retry": "Try again",
+    "home": "Back to home"
+  },
+  "aiWidget": {
+    "openLabel": "JIMI AI Assistant",
+    "closeLabel": "Close assistant",
+    "title": "JIMI AI",
+    "subtitle": "JIMI Industrie sales assistant",
+    "placeholder": "Type your message…",
+    "send": "Send",
+    "welcome": "Hi 👋 I'm the JIMI AI assistant. I can help you search for a machine or part, list an item for sale, or request a quote. How can I help?",
+    "thinking": "JIMI AI is typing…",
+    "errorMessage": "Sorry, I'm having a technical issue. You can try again, or contact us directly on WhatsApp.",
+    "whatsappFallback": "Contact on WhatsApp",
+    "humanRequired": "A member of our team will take over this conversation.",
+    "closed": "This conversation is closed. Start a new one if you need anything else.",
+    "attachLabel": "Attach a photo",
+    "removeImage": "Remove photo",
+    "uploadingImage": "Uploading photo…",
+    "errorImageUpload": "Couldn't send this photo. Try again, or describe what you need in text.",
+    "errorImageUnsupported": "Unsupported image format or size (JPG, PNG or WEBP, 8 MB max)."
+  },
+  "callModal": {
+    "title": "Who would you like to call?",
+    "subtitle": "Choose a number to start the call.",
+    "cancel": "Cancel"
+  },
+  "realEstate": {
+    "eyebrow": "Industrial real estate",
+    "pageTitle": "Industrial land and premises",
+    "pageSubtitle": "Land, factories, warehouses, premises and workshops available for sale or rent in Algeria.",
+    "seoTitle": "Industrial land and premises in Algeria | JIMI Industrie",
+    "seoDescription": "Industrial land, factories, warehouses and professional premises for sale or rent in Algeria, offered by JIMI Industrie.",
+    "emptyTitle": "No property available right now",
+    "emptySubtitle": "Check back later, or contact us to describe what you're looking for.",
+    "kindLabels": {
+      "terrain": "Industrial land",
+      "usine": "Factory / production unit",
+      "hangar": "Warehouse",
+      "local": "Industrial/commercial premises",
+      "atelier": "Workshop / professional space",
+      "autre": "Other property"
+    },
+    "activityLabels": {
+      "vente": "For sale",
+      "location": "For rent"
+    },
+    "fields": {
+      "wilaya": "Province",
+      "commune": "Municipality",
+      "surface": "Surface area",
+      "price": "Price",
+      "priceOnRequest": "Price on request",
+      "description": "Description"
+    },
+    "viewDetails": "View property",
+    "backToList": "Back to properties",
+    "whatsappRequest": "Hello JIMI, I'm interested in the property \"{title}\". Could you give me more information?"
+  }
 }

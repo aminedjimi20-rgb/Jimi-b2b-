@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { buildWhatsAppLink } from "@/config/site.config";
-import { ArrowRight, MessageCircle, ShieldCheck } from "lucide-react";
+import { ShoppingCart, MessageCircle, ShieldCheck, Tag, PackageSearch, FileText, Megaphone } from "lucide-react";
 
 export async function Hero() {
   const t = await getTranslations();
@@ -42,14 +42,47 @@ export async function Hero() {
           </p>
 
           <div
-            className="animate-fade-up mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row"
+            className="animate-fade-up mt-9 flex flex-col flex-wrap items-center justify-center gap-3 sm:flex-row"
             style={{ animationDelay: "220ms" }}
           >
-            <Button href="/machines" size="lg" icon={<ArrowRight size={18} />}>
-              {t("cta.viewMachines")}
+            <Button href="/catalogue" size="lg" icon={<ShoppingCart size={18} />}>
+              {t("cta.acheter")}
             </Button>
-            <Button href="/acheter-machine" size="lg" variant="outline" className="!bg-transparent !text-white !border-white/25 hover:!border-white">
-              {t("cta.requestMachine")}
+            <Button
+              href="/vendre-equipement"
+              size="lg"
+              variant="primary"
+              className="!bg-[var(--color-accent-2)] hover:!bg-[#00968a]"
+              icon={<Tag size={18} />}
+            >
+              {t("cta.vendre")}
+            </Button>
+            <Button
+              href="/acheter"
+              size="lg"
+              variant="outline"
+              className="!bg-transparent !text-white !border-white/25 hover:!border-white"
+              icon={<PackageSearch size={18} />}
+            >
+              {t("cta.requestEquipment")}
+            </Button>
+            <Button
+              href="/recherches"
+              size="lg"
+              variant="outline"
+              className="!bg-transparent !text-white !border-white/25 hover:!border-white"
+              icon={<Megaphone size={18} />}
+            >
+              {t("cta.seeWanted")}
+            </Button>
+            <Button
+              href="/contact"
+              size="lg"
+              variant="outline"
+              className="!bg-transparent !text-white !border-white/25 hover:!border-white"
+              icon={<FileText size={18} />}
+            >
+              {t("cta.getQuote")}
             </Button>
             <Button href={waLink} external size="lg" variant="whatsapp" icon={<MessageCircle size={18} />}>
               {t("cta.whatsapp")}

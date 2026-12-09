@@ -2,100 +2,1958 @@
   {
     "id": "a1",
     "slug": "comment-choisir-une-machine-injection-occasion",
-    "title": "Comment choisir une machine d'injection d'occasion ?",
-    "excerpt": "Les critères techniques essentiels à vérifier avant d'acheter une machine d'injection plastique d'occasion, pour éviter les mauvaises surprises.",
     "readTimeMinutes": 6,
     "publishedAt": "2026-02-10",
-    "category": "Achat",
-    "content": [
-      "Acheter une machine d'injection d'occasion peut représenter une excellente opportunité économique, à condition de vérifier certains points techniques essentiels avant de finaliser la transaction.",
-      "Le premier critère à examiner est l'état du système de commande : PLC, HMI et contrôleur. Une machine mécaniquement saine mais dotée d'un contrôleur obsolète ou en fin de vie constructeur peut représenter un risque important en cas de panne future, faute de pièces disponibles.",
-      "Le second point concerne le groupe hydraulique ou servo : recherchez des traces de fuites, écoutez le bruit de fonctionnement de la pompe, et si possible, faites tourner la machine à vide puis en cycle réel avant achat.",
-      "Il est également essentiel de vérifier l'historique d'utilisation : nombre d'heures de fonctionnement si disponible, type de production réalisée (matières abrasives ou non), et les éventuels travaux de maintenance déjà effectués.",
-      "Enfin, une inspection technique indépendante, réalisée par un professionnel qui n'est pas partie à la transaction, reste le meilleur moyen de sécuriser votre achat, en particulier pour les machines de tonnage important représentant un investissement conséquent."
-    ]
+    "translations": {
+      "fr": {
+        "title": "Comment choisir une machine d'injection d'occasion ?",
+        "excerpt": "Les critères techniques essentiels à vérifier avant d'acheter une machine d'injection plastique d'occasion, pour éviter les mauvaises surprises.",
+        "category": "Achat",
+        "content": [
+          "Acheter une machine d'injection d'occasion peut représenter une excellente opportunité économique, à condition de vérifier certains points techniques essentiels avant de finaliser la transaction.",
+          "Le premier critère à examiner est l'état du système de commande : PLC, HMI et contrôleur. Une machine mécaniquement saine mais dotée d'un contrôleur obsolète ou en fin de vie constructeur peut représenter un risque important en cas de panne future, faute de pièces disponibles.",
+          "Le second point concerne le groupe hydraulique ou servo : recherchez des traces de fuites, écoutez le bruit de fonctionnement de la pompe, et si possible, faites tourner la machine à vide puis en cycle réel avant achat.",
+          "Il est également essentiel de vérifier l'historique d'utilisation : nombre d'heures de fonctionnement si disponible, type de production réalisée (matières abrasives ou non), et les éventuels travaux de maintenance déjà effectués.",
+          "Enfin, une inspection technique indépendante, réalisée par un professionnel qui n'est pas partie à la transaction, reste le meilleur moyen de sécuriser votre achat, en particulier pour les machines de tonnage important représentant un investissement conséquent."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/machines",
+            "label": "Voir les machines disponibles"
+          },
+          {
+            "href": "/acheter-machine",
+            "label": "Demander une machine"
+          },
+          {
+            "href": "/services/maintenance-depannage",
+            "label": "Maintenance et dépannage"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Combien d'heures de fonctionnement sont acceptables pour une machine d'occasion ?",
+            "a": "Il n'y a pas de seuil universel : une machine bien entretenue avec 40 000 heures peut être plus fiable qu'une machine à 15 000 heures négligée. L'historique de maintenance compte plus que le compteur seul."
+          },
+          {
+            "q": "Faut-il se méfier d'un prix anormalement bas ?",
+            "a": "Oui, un prix très inférieur au marché cache souvent un problème non déclaré (contrôleur en panne, fuite majeure). Une inspection avant achat reste le meilleur moyen de vérifier."
+          }
+        ]
+      },
+      "ar": {
+        "title": "كيف تختار آلة حقن مستعملة؟",
+        "excerpt": "المعايير التقنية الأساسية التي يجب التحقق منها قبل شراء آلة حقن بلاستيك مستعملة، لتجنب المفاجآت غير السارة.",
+        "category": "الشراء",
+        "content": [
+          "شراء آلة حقن مستعملة قد يمثل فرصة اقتصادية ممتازة، بشرط التحقق من بعض النقاط التقنية الأساسية قبل إتمام الصفقة.",
+          "المعيار الأول الذي يجب فحصه هو حالة نظام التحكم: PLC وHMI ووحدة التحكم. آلة سليمة ميكانيكياً لكن مزودة بوحدة تحكم متقادمة أو متوقفة عن الإنتاج قد تمثل خطراً كبيراً في حال حدوث عطل مستقبلي، بسبب عدم توفر القطع.",
+          "النقطة الثانية تتعلق بالمجموعة الهيدروليكية أو السيرفو: ابحث عن آثار التسرب، استمع لصوت تشغيل المضخة، وإن أمكن شغّل الآلة بدون حمولة ثم في دورة حقيقية قبل الشراء.",
+          "من الضروري أيضاً التحقق من تاريخ الاستخدام: عدد ساعات التشغيل إن توفرت، نوع الإنتاج المنجز (مواد كاشطة أم لا)، وأعمال الصيانة التي أُجريت سابقاً.",
+          "أخيراً، الفحص التقني المستقل الذي يجريه محترف غير طرف في الصفقة يبقى أفضل وسيلة لتأمين شرائك، خاصة بالنسبة لآلات ذات قوة شدّية كبيرة تمثل استثماراً معتبراً."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/machines",
+            "label": "عرض الآلات المتوفرة"
+          },
+          {
+            "href": "/acheter-machine",
+            "label": "طلب آلة"
+          },
+          {
+            "href": "/services/maintenance-depannage",
+            "label": "الصيانة والإصلاح"
+          }
+        ],
+        "faq": [
+          {
+            "q": "كم عدد ساعات التشغيل المقبولة لآلة مستعملة؟",
+            "a": "لا يوجد حد عام: آلة جيدة الصيانة بـ40,000 ساعة قد تكون أكثر موثوقية من آلة بـ15,000 ساعة مهملة. سجل الصيانة أهم من عداد الساعات وحده."
+          },
+          {
+            "q": "هل يجب الحذر من سعر منخفض بشكل غير طبيعي؟",
+            "a": "نعم، سعر أقل بكثير من السوق يخفي غالباً مشكلة غير معلنة (وحدة تحكم معطلة، تسرب كبير). الفحص قبل الشراء يبقى أفضل وسيلة للتحقق."
+          }
+        ]
+      },
+      "en": {
+        "title": "How to Choose a Used Injection Machine?",
+        "excerpt": "The essential technical criteria to check before buying a used plastic injection machine, to avoid unpleasant surprises.",
+        "category": "Buying",
+        "content": [
+          "Buying a used injection machine can be an excellent economic opportunity, provided certain essential technical points are checked before finalizing the transaction.",
+          "The first criterion to examine is the condition of the control system: PLC, HMI and controller. A mechanically sound machine fitted with an obsolete or discontinued controller can be a significant risk in case of future failure, due to unavailable parts.",
+          "The second point concerns the hydraulic or servo unit: look for signs of leaks, listen to the pump's operating noise, and if possible, run the machine unloaded then through a real cycle before buying.",
+          "It's also essential to check the usage history: number of operating hours if available, type of production run (abrasive materials or not), and any maintenance work already carried out.",
+          "Finally, an independent technical inspection carried out by a professional who is not party to the transaction remains the best way to secure your purchase, especially for high-tonnage machines representing a significant investment."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/machines",
+            "label": "Browse available machines"
+          },
+          {
+            "href": "/acheter-machine",
+            "label": "Request a machine"
+          },
+          {
+            "href": "/services/maintenance-depannage",
+            "label": "Maintenance & repair"
+          }
+        ],
+        "faq": [
+          {
+            "q": "How many operating hours are acceptable for a used machine?",
+            "a": "There's no universal threshold: a well-maintained machine with 40,000 hours can be more reliable than a neglected one with 15,000. Maintenance history matters more than the hour counter alone."
+          },
+          {
+            "q": "Should I be wary of an unusually low price?",
+            "a": "Yes, a price well below market often hides an undisclosed problem (failed controller, major leak). A pre-purchase inspection remains the best way to verify."
+          }
+        ]
+      }
+    }
   },
   {
     "id": "a2",
     "slug": "difference-entre-servo-et-hydraulique",
-    "title": "Quelle différence entre servo et hydraulique ?",
-    "excerpt": "Comprendre les différences techniques entre une machine hydraulique classique et une machine à entraînement servo avant de faire votre choix.",
     "readTimeMinutes": 5,
     "publishedAt": "2026-02-24",
-    "category": "Technique",
-    "content": [
-      "Les machines d'injection plastique se distinguent principalement par leur type d'entraînement : hydraulique classique, servo-hydraulique, ou full-électrique. Ce choix a un impact direct sur la consommation énergétique, la précision et le coût de maintenance.",
-      "Une machine hydraulique classique utilise une pompe qui fonctionne en continu, indépendamment du besoin réel du cycle. Cette technologie est robuste, bien connue des techniciens, mais énergivore.",
-      "Une machine servo utilise un moteur servo qui n'entraîne la pompe hydraulique que lorsque cela est nécessaire, ce qui permet des économies d'énergie significatives, souvent entre 30% et 60% selon le profil de production.",
-      "En termes de précision, les machines servo offrent généralement un meilleur contrôle de la vitesse et de la pression d'injection, ce qui peut améliorer la répétabilité pour des pièces techniques exigeantes.",
-      "Le choix entre les deux dépend de votre production : cadence, type de pièces, budget d'investissement et coût de l'énergie électrique dans votre région."
-    ]
+    "translations": {
+      "fr": {
+        "title": "Quelle différence entre servo et hydraulique ?",
+        "excerpt": "Comprendre les différences techniques entre une machine hydraulique classique et une machine à entraînement servo avant de faire votre choix.",
+        "category": "Technique",
+        "content": [
+          "Les machines d'injection plastique se distinguent principalement par leur type d'entraînement : hydraulique classique, servo-hydraulique, ou full-électrique. Ce choix a un impact direct sur la consommation énergétique, la précision et le coût de maintenance.",
+          "Une machine hydraulique classique utilise une pompe qui fonctionne en continu, indépendamment du besoin réel du cycle. Cette technologie est robuste, bien connue des techniciens, mais énergivore.",
+          "Une machine servo utilise un moteur servo qui n'entraîne la pompe hydraulique que lorsque cela est nécessaire, ce qui permet des économies d'énergie significatives, souvent entre 30% et 60% selon le profil de production.",
+          "En termes de précision, les machines servo offrent généralement un meilleur contrôle de la vitesse et de la pression d'injection, ce qui peut améliorer la répétabilité pour des pièces techniques exigeantes.",
+          "Le choix entre les deux dépend de votre production : cadence, type de pièces, budget d'investissement et coût de l'énergie électrique dans votre région."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/machines",
+            "label": "Voir les machines disponibles"
+          },
+          {
+            "href": "/pieces-industrielles/hydraulique",
+            "label": "Pièces hydrauliques"
+          },
+          {
+            "href": "/pieces-industrielles/servo-moteurs",
+            "label": "Servo moteurs"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Une machine hydraulique classique peut-elle être convertie en servo ?",
+            "a": "Oui, un retrofit servo-hydraulique est possible sur de nombreuses machines existantes en remplaçant le groupe motopompe, avec un gain énergétique immédiat."
+          },
+          {
+            "q": "Le tout-électrique est-il toujours le meilleur choix ?",
+            "a": "Pas systématiquement : il excelle en précision et rapidité mais coûte plus cher à l'achat. Pour une production standard, une machine servo-hydraulique reste souvent plus rentable."
+          }
+        ]
+      },
+      "ar": {
+        "title": "ما الفرق بين السيرفو والهيدروليك؟",
+        "excerpt": "فهم الفروقات التقنية بين آلة هيدروليكية تقليدية وآلة بمحرك سيرفو قبل اتخاذ قرار الشراء.",
+        "category": "تقني",
+        "content": [
+          "تتميز آلات حقن البلاستيك بشكل أساسي حسب نوع نظام الدفع: هيدروليكي تقليدي، سيرفو-هيدروليكي، أو كهربائي بالكامل. هذا الاختيار يؤثر مباشرة على استهلاك الطاقة والدقة وتكلفة الصيانة.",
+          "الآلة الهيدروليكية التقليدية تستخدم مضخة تعمل باستمرار، بغض النظر عن الحاجة الفعلية للدورة. هذه التقنية قوية ومعروفة جيداً لدى الفنيين، لكنها مستهلكة للطاقة.",
+          "الآلة ذات السيرفو تستخدم محرك سيرفو لا يشغّل المضخة الهيدروليكية إلا عند الحاجة، مما يسمح بتوفير كبير في الطاقة، غالباً بين 30% و60% حسب نمط الإنتاج.",
+          "من حيث الدقة، توفر آلات السيرفو عموماً تحكماً أفضل في سرعة وضغط الحقن، مما يحسّن ثبات الإنتاج بالنسبة للقطع التقنية الدقيقة.",
+          "الاختيار بين الاثنين يعتمد على إنتاجك: سرعة الإنتاج، نوع القطع، ميزانية الاستثمار، وتكلفة الطاقة الكهربائية في منطقتك."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/machines",
+            "label": "عرض الآلات المتوفرة"
+          },
+          {
+            "href": "/pieces-industrielles/hydraulique",
+            "label": "قطع هيدروليكية"
+          },
+          {
+            "href": "/pieces-industrielles/servo-moteurs",
+            "label": "محركات السيرفو"
+          }
+        ],
+        "faq": [
+          {
+            "q": "هل يمكن تحويل آلة هيدروليكية تقليدية إلى سيرفو؟",
+            "a": "نعم، تحديث سيرفو-هيدروليكي ممكن على العديد من الآلات الموجودة باستبدال مجموعة المضخة، مع توفير فوري في الطاقة."
+          },
+          {
+            "q": "هل الكهربائي بالكامل هو الخيار الأفضل دائماً؟",
+            "a": "ليس دائماً: يتميز بالدقة والسرعة لكنه أغلى ثمناً. للإنتاج القياسي، تبقى الآلة السيرفو-هيدروليكية غالباً أكثر جدوى."
+          }
+        ]
+      },
+      "en": {
+        "title": "What's the Difference Between Servo and Hydraulic?",
+        "excerpt": "Understanding the technical differences between a classic hydraulic machine and a servo-driven machine before making your choice.",
+        "category": "Technical",
+        "content": [
+          "Plastic injection machines are primarily distinguished by their drive type: classic hydraulic, servo-hydraulic, or fully electric. This choice has a direct impact on energy consumption, precision, and maintenance cost.",
+          "A classic hydraulic machine uses a pump that runs continuously, regardless of the cycle's actual needs. This technology is robust and well known to technicians, but energy-hungry.",
+          "A servo machine uses a servo motor that only drives the hydraulic pump when needed, allowing significant energy savings, often between 30% and 60% depending on the production profile.",
+          "In terms of precision, servo machines generally offer better control of injection speed and pressure, which can improve repeatability for demanding technical parts.",
+          "The choice between the two depends on your production: cycle rate, part type, investment budget, and the cost of electricity in your region."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/machines",
+            "label": "Browse available machines"
+          },
+          {
+            "href": "/pieces-industrielles/hydraulique",
+            "label": "Hydraulic parts"
+          },
+          {
+            "href": "/pieces-industrielles/servo-moteurs",
+            "label": "Servo motors"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can a classic hydraulic machine be converted to servo?",
+            "a": "Yes, a servo-hydraulic retrofit is possible on many existing machines by replacing the pump unit, with immediate energy savings."
+          },
+          {
+            "q": "Is fully electric always the best choice?",
+            "a": "Not always: it excels in precision and speed but costs more upfront. For standard production, a servo-hydraulic machine often remains more cost-effective."
+          }
+        ]
+      }
+    }
   },
   {
     "id": "a3",
     "slug": "verifier-machine-injection-avant-achat",
-    "title": "Comment vérifier une machine d'injection avant achat ?",
-    "excerpt": "La checklist technique à suivre pour évaluer sérieusement une machine d'injection avant de vous engager.",
     "readTimeMinutes": 7,
     "publishedAt": "2026-03-05",
-    "category": "Achat",
-    "content": [
-      "Avant d'acheter une machine d'injection, une vérification méthodique permet d'éviter des coûts de remise en état imprévus après l'achat.",
-      "Commencez par une inspection visuelle générale : état du bâti, présence de fuites hydrauliques, état des câbles électriques apparents et propreté générale de la machine.",
-      "Testez ensuite le fonctionnement à vide : ouverture et fermeture du moule, mouvement d'injection, éjection. Écoutez les bruits anormaux et observez la fluidité des mouvements.",
-      "Vérifiez le système de sécurité : portes de sécurité, capteurs d'ouverture, arrêt d'urgence. Une machine ne respectant plus les normes de sécurité de base nécessitera une mise à niveau avant exploitation.",
-      "Si possible, demandez un essai avec un moule et une matière représentative de votre production, afin de valider la stabilité du cycle sur plusieurs répétitions consécutives.",
-      "Enfin, faites établir un rapport technique écrit, qui vous servira de référence en cas de litige ou pour orienter une éventuelle négociation du prix."
-    ]
+    "translations": {
+      "fr": {
+        "title": "Comment vérifier une machine d'injection avant achat ?",
+        "excerpt": "La checklist technique à suivre pour évaluer sérieusement une machine d'injection avant de vous engager.",
+        "category": "Achat",
+        "content": [
+          "Avant d'acheter une machine d'injection, une vérification méthodique permet d'éviter des coûts de remise en état imprévus après l'achat.",
+          "Commencez par une inspection visuelle générale : état du bâti, présence de fuites hydrauliques, état des câbles électriques apparents et propreté générale de la machine.",
+          "Testez ensuite le fonctionnement à vide : ouverture et fermeture du moule, mouvement d'injection, éjection. Écoutez les bruits anormaux et observez la fluidité des mouvements.",
+          "Vérifiez le système de sécurité : portes de sécurité, capteurs d'ouverture, arrêt d'urgence. Une machine ne respectant plus les normes de sécurité de base nécessitera une mise à niveau avant exploitation.",
+          "Si possible, demandez un essai avec un moule et une matière représentative de votre production, afin de valider la stabilité du cycle sur plusieurs répétitions consécutives.",
+          "Enfin, faites établir un rapport technique écrit, qui vous servira de référence en cas de litige ou pour orienter une éventuelle négociation du prix."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/acheter-machine",
+            "label": "Demander une machine"
+          },
+          {
+            "href": "/machines",
+            "label": "Voir les machines disponibles"
+          },
+          {
+            "href": "/services/maintenance-depannage",
+            "label": "Maintenance et dépannage"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Peut-on vérifier une machine sans la faire fonctionner ?",
+            "a": "Une inspection visuelle donne des indices utiles mais reste insuffisante : le test en fonctionnement est indispensable pour détecter des bruits anormaux ou dérives invisibles à l'arrêt."
+          },
+          {
+            "q": "Qui peut réaliser une inspection technique indépendante ?",
+            "a": "Un technicien ou automaticien expérimenté, non impliqué dans la transaction, capable d'évaluer la partie mécanique, hydraulique et le système de commande."
+          }
+        ]
+      },
+      "ar": {
+        "title": "كيف تفحص آلة حقن قبل الشراء؟",
+        "excerpt": "قائمة التحقق التقنية التي يجب اتباعها لتقييم آلة حقن بجدية قبل الالتزام بالشراء.",
+        "category": "الشراء",
+        "content": [
+          "قبل شراء آلة حقن، يسمح الفحص المنهجي بتجنب تكاليف إصلاح غير متوقعة بعد الشراء.",
+          "ابدأ بفحص بصري عام: حالة الهيكل، وجود تسربات هيدروليكية، حالة الكابلات الكهربائية الظاهرة والنظافة العامة للآلة.",
+          "اختبر بعد ذلك التشغيل بدون حمولة: فتح وإغلاق القالب، حركة الحقن، الإخراج. استمع للأصوات غير الطبيعية وراقب سلاسة الحركات.",
+          "تحقق من نظام الأمان: أبواب الأمان، حساسات الفتح، زر التوقف الطارئ. آلة لا تحترم معايير الأمان الأساسية ستحتاج لتحديث قبل التشغيل.",
+          "إن أمكن، اطلب اختباراً بقالب ومادة تمثل إنتاجك الفعلي، للتحقق من ثبات الدورة على عدة تكرارات متتالية.",
+          "أخيراً، اطلب تقريراً تقنياً مكتوباً، سيكون مرجعاً لك في حال وجود نزاع أو للتفاوض على السعر."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/acheter-machine",
+            "label": "طلب آلة"
+          },
+          {
+            "href": "/machines",
+            "label": "عرض الآلات المتوفرة"
+          },
+          {
+            "href": "/services/maintenance-depannage",
+            "label": "الصيانة والإصلاح"
+          }
+        ],
+        "faq": [
+          {
+            "q": "هل يمكن فحص آلة دون تشغيلها؟",
+            "a": "الفحص البصري يعطي مؤشرات مفيدة لكنه غير كافٍ: اختبار التشغيل ضروري لاكتشاف أصوات غير طبيعية أو انحرافات لا تظهر أثناء التوقف."
+          },
+          {
+            "q": "من يمكنه إجراء فحص تقني مستقل؟",
+            "a": "فني أو مهندس أتمتة ذو خبرة، غير طرف في الصفقة، قادر على تقييم الجزء الميكانيكي والهيدروليكي ونظام التحكم."
+          }
+        ]
+      },
+      "en": {
+        "title": "How to Check an Injection Machine Before Buying?",
+        "excerpt": "The technical checklist to follow to seriously evaluate an injection machine before committing.",
+        "category": "Buying",
+        "content": [
+          "Before buying an injection machine, a methodical check helps avoid unexpected refurbishment costs after purchase.",
+          "Start with a general visual inspection: condition of the frame, presence of hydraulic leaks, condition of visible electrical cabling, and overall cleanliness of the machine.",
+          "Then test unloaded operation: mold opening and closing, injection movement, ejection. Listen for abnormal noise and watch how smoothly the movements run.",
+          "Check the safety system: safety doors, opening sensors, emergency stop. A machine that no longer meets basic machine-safety standards will need an upgrade before operation.",
+          "If possible, ask for a trial run with a mold and material representative of your production, to validate cycle stability over several consecutive repetitions.",
+          "Finally, have a written technical report drawn up, which will serve as a reference in case of a dispute or to guide a possible price negotiation."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/acheter-machine",
+            "label": "Request a machine"
+          },
+          {
+            "href": "/machines",
+            "label": "Browse available machines"
+          },
+          {
+            "href": "/services/maintenance-depannage",
+            "label": "Maintenance & repair"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can a machine be checked without running it?",
+            "a": "A visual inspection gives useful clues but isn't enough: a functional test is essential to detect abnormal noise or drift that's invisible at standstill."
+          },
+          {
+            "q": "Who can perform an independent technical inspection?",
+            "a": "An experienced technician or automation engineer not involved in the deal, able to assess the mechanical, hydraulic, and control system."
+          }
+        ]
+      }
+    }
   },
   {
     "id": "a4",
     "slug": "machine-180-tonnes-que-verifier",
-    "title": "Machine 180 tonnes : que faut-il vérifier ?",
-    "excerpt": "Les points spécifiques à contrôler sur une machine de tonnage moyen, très recherchée sur le marché algérien.",
     "readTimeMinutes": 5,
     "publishedAt": "2026-03-18",
-    "category": "Technique",
-    "content": [
-      "Les machines de tonnage moyen, autour de 150 à 200 tonnes, sont parmi les plus recherchées sur le marché algérien de l'occasion, en raison de leur polyvalence pour de nombreux types de production.",
-      "Sur ce segment, un point de vigilance particulier concerne l'usure des colonnes de fermeture et l'alignement du plateau mobile, qui peuvent affecter la précision de fermeture du moule.",
-      "Le groupe d'injection doit également être vérifié : usure du fourreau et de la vis, en particulier si la machine a été utilisée avec des matières chargées en fibre de verre ou en charges minérales, plus abrasives.",
-      "Sur ces tonnages, le contrôleur électronique est souvent le premier élément à nécessiter une modernisation, les modèles antérieurs à 2010 étant fréquemment équipés de systèmes propriétaires difficiles à maintenir.",
-      "Un diagnostic technique ciblé permet de déterminer si une simple remise à niveau électrique suffit, ou si une rénovation plus complète est nécessaire avant remise en production."
-    ]
+    "translations": {
+      "fr": {
+        "title": "Machine 180 tonnes : que faut-il vérifier ?",
+        "excerpt": "Les points spécifiques à contrôler sur une machine de tonnage moyen, très recherchée sur le marché algérien.",
+        "category": "Technique",
+        "content": [
+          "Les machines de tonnage moyen, autour de 150 à 200 tonnes, sont parmi les plus recherchées sur le marché algérien de l'occasion, en raison de leur polyvalence pour de nombreux types de production.",
+          "Sur ce segment, un point de vigilance particulier concerne l'usure des colonnes de fermeture et l'alignement du plateau mobile, qui peuvent affecter la précision de fermeture du moule.",
+          "Le groupe d'injection doit également être vérifié : usure du fourreau et de la vis, en particulier si la machine a été utilisée avec des matières chargées en fibre de verre ou en charges minérales, plus abrasives.",
+          "Sur ces tonnages, le contrôleur électronique est souvent le premier élément à nécessiter une modernisation, les modèles antérieurs à 2010 étant fréquemment équipés de systèmes propriétaires difficiles à maintenir.",
+          "Un diagnostic technique ciblé permet de déterminer si une simple remise à niveau électrique suffit, ou si une rénovation plus complète est nécessaire avant remise en production."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/machines",
+            "label": "Voir les machines disponibles"
+          },
+          {
+            "href": "/services/renovation-machine-injection",
+            "label": "Rénovation de machine"
+          },
+          {
+            "href": "/pieces-industrielles/plc-hmi",
+            "label": "PLC / HMI"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Pourquoi ce tonnage est-il si demandé en Algérie ?",
+            "a": "Autour de 150-200 tonnes, une machine couvre un large éventail de pièces, ce qui en fait un bon compromis pour une PME qui démarre ou diversifie sa production."
+          },
+          {
+            "q": "Un contrôleur antérieur à 2010 est-il forcément à remplacer ?",
+            "a": "Pas nécessairement s'il fonctionne bien et que des pièces sont disponibles, mais ces systèmes propriétaires deviennent progressivement plus difficiles à dépanner."
+          }
+        ]
+      },
+      "ar": {
+        "title": "آلة 180 طن: ما الذي يجب فحصه؟",
+        "excerpt": "النقاط الخاصة الواجب فحصها في آلة ذات قوة شدّية متوسطة، وهي الأكثر طلباً في السوق الجزائرية.",
+        "category": "تقني",
+        "content": [
+          "آلات القوة الشدّية المتوسطة، بين 150 و200 طن، هي من بين الأكثر طلباً في سوق الآلات المستعملة الجزائري، نظراً لتعدد استخداماتها في أنواع كثيرة من الإنتاج.",
+          "في هذه الفئة، هناك نقطة انتباه خاصة تتعلق بتآكل أعمدة الإغلاق ومحاذاة اللوحة المتحركة، والتي قد تؤثر على دقة إغلاق القالب.",
+          "يجب أيضاً فحص مجموعة الحقن: تآكل الأسطوانة واللولب، خاصة إذا استُخدمت الآلة مع مواد مقواة بألياف الزجاج أو محملة بمعادن، وهي أكثر كشطاً.",
+          "في هذه القوى الشدّية، تكون وحدة التحكم الإلكترونية غالباً أول عنصر يحتاج للتحديث، حيث أن الموديلات السابقة لعام 2010 غالباً ما تكون مزودة بأنظمة خاصة يصعب صيانتها.",
+          "تشخيص تقني موجّه يسمح بتحديد ما إذا كان تحديث كهربائي بسيط كافياً، أو ما إذا كان تجديد أشمل ضرورياً قبل إعادة التشغيل."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/machines",
+            "label": "عرض الآلات المتوفرة"
+          },
+          {
+            "href": "/services/renovation-machine-injection",
+            "label": "تجديد الآلات"
+          },
+          {
+            "href": "/pieces-industrielles/plc-hmi",
+            "label": "PLC / HMI"
+          }
+        ],
+        "faq": [
+          {
+            "q": "لماذا هذه القوة الشدّية مطلوبة بكثرة في الجزائر؟",
+            "a": "حول 150-200 طن، تغطي الآلة مجموعة واسعة من القطع، مما يجعلها خياراً جيداً لمؤسسة صغيرة تبدأ أو تنوّع إنتاجها."
+          },
+          {
+            "q": "هل وحدة تحكم أقدم من 2010 يجب استبدالها حتماً؟",
+            "a": "ليس بالضرورة إن كانت تعمل جيداً وتتوفر قطعها، لكن هذه الأنظمة الخاصة تصبح تدريجياً أصعب في الصيانة."
+          }
+        ]
+      },
+      "en": {
+        "title": "180-Tonne Machine: What Should You Check?",
+        "excerpt": "The specific points to check on a mid-tonnage machine, highly sought after on the Algerian market.",
+        "category": "Technical",
+        "content": [
+          "Mid-tonnage machines, around 150 to 200 tonnes, are among the most sought-after on the Algerian used-equipment market, due to their versatility across many types of production.",
+          "On this segment, a particular point of attention concerns wear on the clamping tie bars and alignment of the moving platen, which can affect mold-closing precision.",
+          "The injection unit must also be checked: wear on the barrel and screw, especially if the machine has been used with glass-fiber-reinforced or mineral-filled materials, which are more abrasive.",
+          "At these tonnages, the electronic controller is often the first element needing modernization, as models built before 2010 are frequently fitted with proprietary systems that are hard to maintain.",
+          "A targeted technical diagnosis helps determine whether a simple electrical upgrade is enough, or whether a more complete renovation is needed before putting the machine back into production."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/machines",
+            "label": "Browse available machines"
+          },
+          {
+            "href": "/services/renovation-machine-injection",
+            "label": "Machine renovation"
+          },
+          {
+            "href": "/pieces-industrielles/plc-hmi",
+            "label": "PLC / HMI"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why is this tonnage so sought after in Algeria?",
+            "a": "Around 150-200 tonnes, a machine covers a wide range of parts, making it a good fit for an SME starting up or diversifying production."
+          },
+          {
+            "q": "Does a controller older than 2010 always need replacing?",
+            "a": "Not necessarily if it still works well and parts are available, but these proprietary systems gradually become harder to service."
+          }
+        ]
+      }
+    }
   },
   {
     "id": "a5",
     "slug": "quand-renover-plutot-que-remplacer",
-    "title": "Quand rénover une machine au lieu de la remplacer ?",
-    "excerpt": "Les critères pour décider entre rénovation et remplacement complet d'une machine d'injection vieillissante.",
     "readTimeMinutes": 6,
     "publishedAt": "2026-04-02",
-    "category": "Rénovation",
-    "content": [
-      "Face à une machine vieillissante, la question du remplacement se pose naturellement. Pourtant, dans de nombreux cas, une rénovation ciblée constitue une alternative économiquement plus intéressante.",
-      "Le critère décisif est l'état de la partie mécanique et hydraulique : bâti, colonnes, vérins, groupe hydraulique. Si ces éléments sont sains, l'essentiel de la valeur de la machine est préservé.",
-      "La rénovation se concentre alors sur ce qui devient réellement obsolète avec le temps : l'armoire électrique, le PLC, l'interface HMI, les variateurs et les capteurs de sécurité.",
-      "Ce type d'intervention permet généralement de retrouver un niveau de contrôle et de sécurité proche d'une machine neuve, pour une fraction de son coût d'achat.",
-      "Le remplacement complet reste préférable lorsque la structure mécanique présente une usure avancée, ou lorsque le besoin de production évolue vers un tonnage ou une technologie différente."
-    ]
+    "translations": {
+      "fr": {
+        "title": "Quand rénover une machine au lieu de la remplacer ?",
+        "excerpt": "Les critères pour décider entre rénovation et remplacement complet d'une machine d'injection vieillissante.",
+        "category": "Rénovation",
+        "content": [
+          "Face à une machine vieillissante, la question du remplacement se pose naturellement. Pourtant, dans de nombreux cas, une rénovation ciblée constitue une alternative économiquement plus intéressante.",
+          "Le critère décisif est l'état de la partie mécanique et hydraulique : bâti, colonnes, vérins, groupe hydraulique. Si ces éléments sont sains, l'essentiel de la valeur de la machine est préservé.",
+          "La rénovation se concentre alors sur ce qui devient réellement obsolète avec le temps : l'armoire électrique, le PLC, l'interface HMI, les variateurs et les capteurs de sécurité.",
+          "Ce type d'intervention permet généralement de retrouver un niveau de contrôle et de sécurité proche d'une machine neuve, pour une fraction de son coût d'achat.",
+          "Le remplacement complet reste préférable lorsque la structure mécanique présente une usure avancée, ou lorsque le besoin de production évolue vers un tonnage ou une technologie différente."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/services/renovation-machine-injection",
+            "label": "Rénovation de machine"
+          },
+          {
+            "href": "/services/automatisation-industrielle",
+            "label": "Automatisation industrielle"
+          },
+          {
+            "href": "/machines",
+            "label": "Voir les machines disponibles"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Combien coûte une rénovation par rapport à une machine neuve ?",
+            "a": "Cela varie selon l'étendue des travaux, mais une rénovation électrique/automatisme complète représente généralement une fraction du prix d'une machine neuve équivalente."
+          },
+          {
+            "q": "Combien de temps dure un projet de rénovation ?",
+            "a": "Cela dépend du périmètre (simple mise à niveau PLC ou refonte complète), mais un diagnostic précis permet d'estimer un délai réaliste avant de lancer les travaux."
+          }
+        ]
+      },
+      "ar": {
+        "title": "متى تجدد آلة بدلاً من استبدالها؟",
+        "excerpt": "المعايير لاتخاذ القرار بين تجديد آلة حقن قديمة واستبدالها بالكامل.",
+        "category": "التجديد",
+        "content": [
+          "أمام آلة قديمة، يُطرح سؤال الاستبدال بشكل طبيعي. لكن في حالات كثيرة، يشكّل التجديد الموجّه بديلاً أكثر جدوى من الناحية الاقتصادية.",
+          "المعيار الحاسم هو حالة الجزء الميكانيكي والهيدروليكي: الهيكل، الأعمدة، المكابس، المجموعة الهيدروليكية. إذا كانت هذه العناصر سليمة، فإن جوهر قيمة الآلة محفوظ.",
+          "يركّز التجديد حينها على ما يتقادم فعلياً مع الوقت: الخزانة الكهربائية، PLC، واجهة HMI، المحولات وحساسات الأمان.",
+          "هذا النوع من التدخل يسمح عادة باستعادة مستوى تحكم وأمان قريب من آلة جديدة، بجزء بسيط من تكلفة شرائها.",
+          "يبقى الاستبدال الكامل أفضل عندما يُظهر الهيكل الميكانيكي تآكلاً متقدماً، أو عندما تتطور حاجة الإنتاج نحو قوة شدّية أو تقنية مختلفة."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/services/renovation-machine-injection",
+            "label": "تجديد الآلات"
+          },
+          {
+            "href": "/services/automatisation-industrielle",
+            "label": "الأتمتة الصناعية"
+          },
+          {
+            "href": "/machines",
+            "label": "عرض الآلات المتوفرة"
+          }
+        ],
+        "faq": [
+          {
+            "q": "كم تكلف عملية التجديد مقارنة بآلة جديدة؟",
+            "a": "يختلف الأمر حسب حجم الأعمال، لكن تجديداً كهربائياً/أتمتة كاملاً يمثل عادة جزءاً بسيطاً من سعر آلة جديدة مماثلة."
+          },
+          {
+            "q": "كم يستغرق مشروع التجديد من الوقت؟",
+            "a": "يعتمد على النطاق (تحديث بسيط لـPLC أو إعادة تصميم كاملة)، لكن تشخيصاً دقيقاً يسمح بتقدير مدة واقعية قبل بدء الأعمال."
+          }
+        ]
+      },
+      "en": {
+        "title": "When to Renovate a Machine Instead of Replacing It?",
+        "excerpt": "The criteria for deciding between renovating and fully replacing an aging injection machine.",
+        "category": "Renovation",
+        "content": [
+          "Faced with an aging machine, the question of replacement naturally arises. Yet in many cases, a targeted renovation is a more economically attractive alternative.",
+          "The deciding factor is the condition of the mechanical and hydraulic parts: frame, tie bars, cylinders, hydraulic unit. If these elements are sound, most of the machine's value is preserved.",
+          "Renovation then focuses on what genuinely becomes obsolete over time: the electrical cabinet, the PLC, the HMI interface, drives, and safety sensors.",
+          "This type of work usually restores a level of control and safety close to a new machine, for a fraction of its purchase cost.",
+          "Full replacement remains preferable when the mechanical structure shows advanced wear, or when production needs shift toward a different tonnage or technology."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/services/renovation-machine-injection",
+            "label": "Machine renovation"
+          },
+          {
+            "href": "/services/automatisation-industrielle",
+            "label": "Industrial automation"
+          },
+          {
+            "href": "/machines",
+            "label": "Browse available machines"
+          }
+        ],
+        "faq": [
+          {
+            "q": "How much does a renovation cost compared to a new machine?",
+            "a": "It varies with the scope of work, but a full electrical/automation renovation is typically a fraction of an equivalent new machine's price."
+          },
+          {
+            "q": "How long does a renovation project take?",
+            "a": "It depends on the scope (a simple PLC upgrade or a full overhaul), but a precise diagnosis allows a realistic timeline before starting the work."
+          }
+        ]
+      }
+    }
   },
   {
     "id": "a6",
     "slug": "points-a-controler-avant-achat-occasion",
-    "title": "Les points à contrôler avant l'achat d'une machine d'occasion",
-    "excerpt": "Une synthèse pratique des points de contrôle indispensables avant de signer l'achat d'une machine d'injection d'occasion.",
     "readTimeMinutes": 5,
     "publishedAt": "2026-04-20",
-    "category": "Achat",
-    "content": [
-      "Pour synthétiser les points essentiels abordés dans nos précédents articles, voici une liste pratique à garder en tête avant tout achat de machine d'injection d'occasion.",
-      "Documentation : historique d'entretien, factures de maintenance, année de fabrication et, si possible, heures de fonctionnement réelles.",
-      "État mécanique : bâti, colonnes, alignement du plateau mobile, absence de jeu excessif dans les mouvements.",
-      "État hydraulique : absence de fuites, bruit de fonctionnement normal de la pompe, état des flexibles.",
-      "Système de commande : ancienneté du PLC et du HMI, disponibilité des pièces détachées, possibilité de retrofit si nécessaire.",
-      "Sécurité : conformité des portes, capteurs et arrêts d'urgence aux exigences minimales de sécurité machine.",
-      "Un accompagnement technique lors de cette vérification reste le meilleur moyen d'acheter en toute confiance, particulièrement pour un premier achat de machine d'occasion."
-    ]
+    "translations": {
+      "fr": {
+        "title": "Les points à contrôler avant l'achat d'une machine d'occasion",
+        "excerpt": "Une synthèse pratique des points de contrôle indispensables avant de signer l'achat d'une machine d'injection d'occasion.",
+        "category": "Achat",
+        "content": [
+          "Pour synthétiser les points essentiels abordés dans nos précédents articles, voici une liste pratique à garder en tête avant tout achat de machine d'injection d'occasion.",
+          "Documentation : historique d'entretien, factures de maintenance, année de fabrication et, si possible, heures de fonctionnement réelles.",
+          "État mécanique : bâti, colonnes, alignement du plateau mobile, absence de jeu excessif dans les mouvements.",
+          "État hydraulique : absence de fuites, bruit de fonctionnement normal de la pompe, état des flexibles.",
+          "Système de commande : ancienneté du PLC et du HMI, disponibilité des pièces détachées, possibilité de retrofit si nécessaire.",
+          "Sécurité : conformité des portes, capteurs et arrêts d'urgence aux exigences minimales de sécurité machine.",
+          "Un accompagnement technique lors de cette vérification reste le meilleur moyen d'acheter en toute confiance, particulièrement pour un premier achat de machine d'occasion."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/acheter-machine",
+            "label": "Demander une machine"
+          },
+          {
+            "href": "/machines",
+            "label": "Voir les machines disponibles"
+          },
+          {
+            "href": "/services/maintenance-depannage",
+            "label": "Maintenance et dépannage"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Cette checklist s'applique-t-elle à tous les tonnages ?",
+            "a": "Oui, les grands principes (mécanique, hydraulique, commande, sécurité) restent les mêmes ; seuls les points de vigilance spécifiques diffèrent selon le tonnage et l'entraînement."
+          },
+          {
+            "q": "Faut-il exiger un essai en production avant d'acheter ?",
+            "a": "C'est fortement recommandé, en particulier pour un premier achat : un essai avec votre propre moule et matière valide la stabilité réelle du cycle."
+          }
+        ]
+      },
+      "ar": {
+        "title": "النقاط الواجب فحصها قبل شراء آلة مستعملة",
+        "excerpt": "ملخص عملي للنقاط الأساسية الواجب التحقق منها قبل توقيع شراء آلة حقن مستعملة.",
+        "category": "الشراء",
+        "content": [
+          "لتلخيص النقاط الأساسية التي تناولناها في مقالاتنا السابقة، إليك قائمة عملية يجب مراعاتها قبل أي شراء لآلة حقن مستعملة.",
+          "التوثيق: سجل الصيانة، فواتير الصيانة، سنة الصنع، وإن أمكن، ساعات التشغيل الفعلية.",
+          "الحالة الميكانيكية: الهيكل، الأعمدة، محاذاة اللوحة المتحركة، عدم وجود فراغ زائد في الحركات.",
+          "الحالة الهيدروليكية: عدم وجود تسربات، صوت تشغيل طبيعي للمضخة، حالة الخراطيم.",
+          "نظام التحكم: قِدم PLC وHMI، توفر قطع الغيار، إمكانية التحديث إن لزم الأمر.",
+          "الأمان: مطابقة الأبواب والحساسات وأزرار التوقف الطارئ لمتطلبات السلامة الدنيا للآلة.",
+          "يبقى المرافقة التقنية أثناء هذا الفحص أفضل وسيلة للشراء بثقة تامة، خاصة عند أول شراء لآلة مستعملة."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/acheter-machine",
+            "label": "طلب آلة"
+          },
+          {
+            "href": "/machines",
+            "label": "عرض الآلات المتوفرة"
+          },
+          {
+            "href": "/services/maintenance-depannage",
+            "label": "الصيانة والإصلاح"
+          }
+        ],
+        "faq": [
+          {
+            "q": "هل تنطبق هذه القائمة على جميع القوى الشدّية؟",
+            "a": "نعم، المبادئ الأساسية (الميكانيك، الهيدروليك، التحكم، الأمان) تبقى نفسها؛ فقط نقاط الانتباه الخاصة تختلف حسب القوة ونوع الدفع."
+          },
+          {
+            "q": "هل يجب طلب اختبار إنتاج فعلي قبل الشراء؟",
+            "a": "يُنصح بشدة، خاصة عند أول شراء: اختبار بقالبك ومادتك الخاصة يتحقق من ثبات الدورة الفعلي."
+          }
+        ]
+      },
+      "en": {
+        "title": "Points to Check Before Buying a Used Machine",
+        "excerpt": "A practical summary of the essential checkpoints before signing off on a used injection machine purchase.",
+        "category": "Buying",
+        "content": [
+          "To summarize the key points covered in our previous articles, here is a practical checklist to keep in mind before any used injection machine purchase.",
+          "Documentation: maintenance history, service invoices, year of manufacture and, if possible, actual operating hours.",
+          "Mechanical condition: frame, tie bars, moving platen alignment, no excessive play in the movements.",
+          "Hydraulic condition: no leaks, normal pump operating noise, condition of the hoses.",
+          "Control system: age of the PLC and HMI, spare-part availability, possibility of a retrofit if needed.",
+          "Safety: doors, sensors and emergency stops compliant with minimum machine-safety requirements.",
+          "Technical support during this inspection remains the best way to buy with full confidence, especially for a first used-machine purchase."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/acheter-machine",
+            "label": "Request a machine"
+          },
+          {
+            "href": "/machines",
+            "label": "Browse available machines"
+          },
+          {
+            "href": "/services/maintenance-depannage",
+            "label": "Maintenance & repair"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does this checklist apply to all tonnages?",
+            "a": "Yes, the core principles (mechanical, hydraulic, control, safety) stay the same; only the specific watch-points differ by tonnage and drive type."
+          },
+          {
+            "q": "Should I require a production trial before buying?",
+            "a": "Strongly recommended, especially for a first purchase: a trial with your own mold and material validates real cycle stability."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "a7",
+    "slug": "choisir-machine-injection-plastique-adaptee",
+    "readTimeMinutes": 6,
+    "publishedAt": "2026-03-01",
+    "translations": {
+      "fr": {
+        "title": "Choisir une machine d'injection plastique adaptée",
+        "excerpt": "Tonnage, type de commande, cadence, matière transformée : les critères qui déterminent la machine d'injection réellement adaptée à votre activité.",
+        "category": "Machines",
+        "content": [
+          "Choisir une machine d'injection plastique ne se résume pas à comparer des prix : la machine doit correspondre à votre production réelle, pas à une moyenne du marché. La première question à trancher est le type de pièce à produire et la matière utilisée, car chaque matière (PP, ABS, PA chargé fibre de verre, PC...) impose des contraintes de pression d'injection et de température différentes.",
+          "Le tonnage (force de fermeture) se calcule à partir de la surface projetée de la pièce et de la pression matière dans l'empreinte, pas au hasard. Une machine sous-dimensionnée génère des bavures et une usure prématurée du moule ; une machine surdimensionnée augmente inutilement la consommation électrique et le coût du cycle.",
+          "Le choix entre commande hydraulique, servo-hydraulique ou tout-électrique dépend de votre cadence cible et de votre budget énergie. Une machine servo réduit sensiblement la consommation et le bruit par rapport à une hydraulique classique, avec un surcoût à l'achat qui se rentabilise sur la durée pour une production en 2 ou 3 équipes.",
+          "Il faut aussi anticiper l'évolution de votre production : une machine achetée pour une seule référence aujourd'hui devra peut-être produire des pièces plus grandes ou plus techniques demain. Prévoir une marge de tonnage raisonnable évite un remplacement prématuré.",
+          "Enfin, la disponibilité de pièces détachées et d'un service de maintenance pour la marque choisie est un critère aussi important que la fiche technique elle-même : une machine performante mais orpheline de support devient vite un handicap de production."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/machines",
+            "label": "Voir les machines disponibles"
+          },
+          {
+            "href": "/acheter-machine",
+            "label": "Demander une machine"
+          },
+          {
+            "href": "/services/automatisation-industrielle",
+            "label": "Automatisation industrielle"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Quelle est la première question à se poser avant de choisir une machine ?",
+            "a": "Le type de pièce et la matière à transformer, car ces deux éléments déterminent la pression d'injection nécessaire et donc l'essentiel des caractéristiques requises."
+          },
+          {
+            "q": "Faut-il toujours prévoir une marge de tonnage ?",
+            "a": "Oui, une marge raisonnable évite un remplacement prématuré si votre production évolue vers des pièces plus grandes ou plus techniques."
+          }
+        ]
+      },
+      "ar": {
+        "title": "كيف تختار آلة حقن بلاستيك مناسبة لإنتاجك",
+        "excerpt": "القوة الشدّية، نوع التحكم، سرعة الإنتاج، نوع المادة: المعايير التي تحدد آلة الحقن المناسبة فعلاً لنشاطك.",
+        "category": "الآلات",
+        "content": [
+          "اختيار آلة حقن بلاستيك لا يقتصر على مقارنة الأسعار، بل يجب أن تتوافق الآلة مع إنتاجك الفعلي. أول سؤال يجب طرحه هو نوع القطعة والمادة المستخدمة (PP، ABS، PA مقوى بألياف الزجاج، PC...)، لأن كل مادة تفرض ضغط حقن ودرجة حرارة مختلفين.",
+          "قوة الإغلاق (Tonnage) تُحسب بناءً على المساحة المسقطة للقطعة وضغط المادة داخل القالب، وليس عشوائياً. آلة ذات قوة غير كافية تُنتج زوائد بلاستيكية وتآكلاً سريعاً للقالب، بينما آلة أكبر من اللازم تزيد استهلاك الكهرباء وتكلفة الدورة دون فائدة.",
+          "الاختيار بين التحكم الهيدروليكي أو السيرفو-هيدروليكي أو الكهربائي بالكامل يعتمد على سرعة الإنتاج المستهدفة وميزانية الطاقة لديك. الآلة ذات السيرفو تقلل الاستهلاك والضجيج مقارنة بالهيدروليكية التقليدية.",
+          "يجب أيضاً توقع تطور إنتاجك مستقبلاً: آلة اشتُريت لمرجع واحد اليوم قد تحتاج لإنتاج قطع أكبر أو أكثر تعقيداً غداً. ترك هامش معقول في القوة يتجنب استبدالاً مبكراً للآلة.",
+          "أخيراً، توفر قطع الغيار وخدمة الصيانة للعلامة المختارة معيار بنفس أهمية المواصفات التقنية: آلة قوية لكن بدون دعم فني تصبح سريعاً عائقاً للإنتاج."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/machines",
+            "label": "عرض الآلات المتوفرة"
+          },
+          {
+            "href": "/acheter-machine",
+            "label": "طلب آلة"
+          },
+          {
+            "href": "/services/automatisation-industrielle",
+            "label": "الأتمتة الصناعية"
+          }
+        ],
+        "faq": [
+          {
+            "q": "ما هو أول سؤال يجب طرحه قبل اختيار آلة؟",
+            "a": "نوع القطعة والمادة المراد معالجتها، لأن هذين العنصرين يحددان ضغط الحقن اللازم وبالتالي معظم المواصفات المطلوبة."
+          },
+          {
+            "q": "هل يجب دائماً ترك هامش في القوة الشدّية؟",
+            "a": "نعم، هامش معقول يتجنب استبدالاً مبكراً إذا تطور إنتاجك نحو قطع أكبر أو أكثر تعقيداً."
+          }
+        ]
+      },
+      "en": {
+        "title": "How to Choose the Right Plastic Injection Machine",
+        "excerpt": "Clamping force, drive type, cycle speed, material: the criteria that determine which injection machine actually fits your operation.",
+        "category": "Machines",
+        "content": [
+          "Choosing a plastic injection machine is not just about comparing prices — the machine has to match your actual production, not a market average. The first question is the part and material you're producing, since each material (PP, ABS, glass-fiber PA, PC...) requires different injection pressure and temperature.",
+          "Clamping force (tonnage) should be calculated from the part's projected area and cavity pressure, not guessed. An undersized machine causes flash and premature mold wear; an oversized one wastes power and increases cycle cost with no benefit.",
+          "The choice between hydraulic, servo-hydraulic, or fully electric drive depends on your target cycle speed and energy budget. A servo machine cuts power consumption and noise noticeably compared to a classic hydraulic one, with the extra upfront cost paying off over multi-shift production.",
+          "You should also plan for how your production may evolve: a machine bought for one part today may need to run larger or more technical parts tomorrow. Leaving a reasonable tonnage margin avoids an early replacement.",
+          "Finally, spare-part availability and maintenance support for the chosen brand matter as much as the spec sheet itself — a powerful machine with no support becomes a production risk."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/machines",
+            "label": "Browse available machines"
+          },
+          {
+            "href": "/acheter-machine",
+            "label": "Request a machine"
+          },
+          {
+            "href": "/services/automatisation-industrielle",
+            "label": "Industrial automation"
+          }
+        ],
+        "faq": [
+          {
+            "q": "What's the first question to ask before choosing a machine?",
+            "a": "The part type and material to process, since these two factors determine the required injection pressure and therefore most of the needed specs."
+          },
+          {
+            "q": "Should I always leave a tonnage margin?",
+            "a": "Yes, a reasonable margin avoids an early replacement if your production shifts toward larger or more technical parts."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "a8",
+    "slug": "machine-neuve-ou-occasion-que-choisir",
+    "readTimeMinutes": 5,
+    "publishedAt": "2026-03-05",
+    "translations": {
+      "fr": {
+        "title": "Machine industrielle neuve ou occasion : comment choisir ?",
+        "excerpt": "Investissement, délai de mise en production, garantie, évolutivité : les vrais critères pour trancher entre machine neuve et machine d'occasion.",
+        "category": "Achat",
+        "content": [
+          "La question neuf ou occasion dépend d'abord de votre horizon d'investissement. Une machine neuve immobilise davantage de capital mais offre une garantie constructeur, une durée de vie résiduelle maximale et un support technique direct pendant plusieurs années.",
+          "Une machine d'occasion bien entretenue permet de démarrer une production ou d'augmenter une capacité rapidement, avec un budget nettement inférieur et souvent un délai de disponibilité plus court qu'une commande neuve dont le délai de fabrication peut atteindre plusieurs mois.",
+          "Le risque principal de l'occasion n'est pas l'âge de la machine mais son historique : une machine de 10 ans bien entretenue, avec un contrôleur à jour, peut être plus fiable qu'une machine de 3 ans négligée. C'est pourquoi l'inspection technique avant achat reste indispensable.",
+          "Sur le plan financier, une machine neuve se justifie surtout pour une production critique en continu, où le coût d'un arrêt imprévu dépasse largement l'écart de prix avec l'occasion. Pour une activité en croissance ou une nouvelle ligne, l'occasion reste souvent le choix le plus rationnel.",
+          "Dans les deux cas, le vrai critère de décision est le coût total de possession sur 5 à 10 ans : prix d'achat, consommation énergétique, disponibilité des pièces détachées et fréquence de maintenance attendue."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/machines",
+            "label": "Voir les machines disponibles"
+          },
+          {
+            "href": "/acheter",
+            "label": "Demander un équipement"
+          },
+          {
+            "href": "/vendre-machine",
+            "label": "Vendre une machine"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Une machine neuve est-elle toujours plus fiable qu'une occasion ?",
+            "a": "Pas automatiquement : une occasion bien entretenue avec un contrôleur à jour peut être plus fiable qu'une neuve mal entretenue par la suite. Cela dépend surtout de l'entretien."
+          },
+          {
+            "q": "Quel est le principal risque financier de l'achat neuf ?",
+            "a": "Le délai de fabrication, souvent plusieurs mois, qui immobilise votre projet, pour un capital engagé plus important."
+          }
+        ]
+      },
+      "ar": {
+        "title": "آلة صناعية جديدة أم مستعملة: كيف تختار؟",
+        "excerpt": "الاستثمار، مدة بدء الإنتاج، الضمان، قابلية التطور: المعايير الحقيقية للاختيار بين آلة جديدة وأخرى مستعملة.",
+        "category": "الشراء",
+        "content": [
+          "سؤال الجديد أو المستعمل يعتمد أولاً على أفق استثمارك. الآلة الجديدة تتطلب رأس مال أكبر لكنها تقدم ضمان الصانع وأقصى عمر افتراضي ودعماً فنياً مباشراً لعدة سنوات.",
+          "الآلة المستعملة الجيدة الصيانة تسمح ببدء إنتاج أو زيادة طاقة إنتاجية بسرعة وبميزانية أقل بكثير، وغالباً بمدة توفر أقصر من طلبية جديدة قد تستغرق تصنيعها عدة أشهر.",
+          "الخطر الأساسي في الشراء المستعمل ليس عمر الآلة بل تاريخها: آلة عمرها 10 سنوات لكن جيدة الصيانة ومزودة بوحدة تحكم محدّثة قد تكون أكثر موثوقية من آلة عمرها 3 سنوات مهملة. لهذا يبقى الفحص التقني قبل الشراء أمراً ضرورياً.",
+          "من الناحية المالية، الآلة الجديدة تُبرر نفسها خاصة في إنتاج حساس ومستمر، حيث تكلفة توقف غير متوقع تفوق بكثير فارق السعر مع المستعملة. أما لنشاط في طور النمو أو خط إنتاج جديد، فالمستعملة غالباً هي الخيار الأكثر منطقية.",
+          "في الحالتين، المعيار الحقيقي للقرار هو التكلفة الإجمالية للامتلاك على مدى 5 إلى 10 سنوات: سعر الشراء، استهلاك الطاقة، توفر قطع الغيار، وتكرار الصيانة المتوقع."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/machines",
+            "label": "عرض الآلات المتوفرة"
+          },
+          {
+            "href": "/acheter",
+            "label": "طلب معدة"
+          },
+          {
+            "href": "/vendre-machine",
+            "label": "بيع آلة"
+          }
+        ],
+        "faq": [
+          {
+            "q": "هل الآلة الجديدة دائماً أكثر موثوقية من المستعملة؟",
+            "a": "ليس تلقائياً: آلة مستعملة جيدة الصيانة بوحدة تحكم محدّثة قد تكون أكثر موثوقية من جديدة تُهمل صيانتها لاحقاً. الأمر يعتمد أساساً على الصيانة."
+          },
+          {
+            "q": "ما هو الخطر المالي الرئيسي لشراء آلة جديدة؟",
+            "a": "مدة التصنيع، التي قد تصل لعدة أشهر وتُعطّل مشروعك، مقابل رأس مال أكبر يُستثمر."
+          }
+        ]
+      },
+      "en": {
+        "title": "New or Used Industrial Machine: How to Decide",
+        "excerpt": "Capital, time to production, warranty, scalability: the real criteria for choosing between a new and a used machine.",
+        "category": "Buying",
+        "content": [
+          "New versus used first depends on your investment horizon. A new machine ties up more capital but comes with a manufacturer warranty, maximum remaining service life, and direct technical support for several years.",
+          "A well-maintained used machine lets you start production or scale up quickly, at a noticeably lower budget and often shorter lead time than a new order, which can take months to manufacture.",
+          "The main risk with used equipment isn't age but history: a well-maintained 10-year-old machine with an updated controller can be more reliable than a neglected 3-year-old one. That's why a technical inspection before purchase is essential.",
+          "Financially, a new machine makes sense mainly for critical, continuous production, where the cost of unplanned downtime far exceeds the price gap with used equipment. For a growing business or a new line, used equipment is often the more rational choice.",
+          "Either way, the real decision criterion is total cost of ownership over 5 to 10 years: purchase price, energy consumption, spare-part availability, and expected maintenance frequency."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/machines",
+            "label": "Browse available machines"
+          },
+          {
+            "href": "/acheter",
+            "label": "Request equipment"
+          },
+          {
+            "href": "/vendre-machine",
+            "label": "Sell a machine"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is a new machine always more reliable than a used one?",
+            "a": "Not automatically: a well-maintained used machine with an updated controller can be more reliable than a new one poorly maintained afterward. It mainly comes down to upkeep."
+          },
+          {
+            "q": "What's the main financial risk of buying new?",
+            "a": "The manufacturing lead time, often several months, which stalls your project, for a larger capital commitment."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "a9",
+    "slug": "checklist-achat-equipement-industriel-occasion",
+    "readTimeMinutes": 6,
+    "publishedAt": "2026-03-10",
+    "translations": {
+      "fr": {
+        "title": "Checklist avant d'acheter un équipement industriel d'occasion",
+        "excerpt": "Une méthode en 5 points pour inspecter machine, pièce ou moule d'occasion avant achat, au-delà du seul aspect visuel.",
+        "category": "Achat",
+        "content": [
+          "Avant tout achat d'équipement industriel d'occasion, commencez par documenter la traçabilité : depuis quand la machine tourne, dans quel secteur, sur quel type de matière ou de pièce, et si un carnet de maintenance existe. L'absence totale d'historique est en soi une information à prendre en compte dans la négociation.",
+          "L'inspection visuelle doit dépasser la simple propreté de la machine : vérifiez les traces de fuite hydraulique au niveau des vérins et flexibles, l'état des câbles électriques, la présence de jeu mécanique sur les colonnes et les glissières, et l'usure des composants d'usure connus (buses, clapets anti-retour, joints).",
+          "Le test fonctionnel est l'étape la plus importante et ne doit jamais être sauté : faites tourner l'équipement à vide, puis en charge si possible, sur plusieurs cycles complets. Écoutez les bruits anormaux, observez la stabilité des paramètres affichés et la répétabilité du cycle.",
+          "Vérifiez ensuite la compatibilité électrique et de commande avec votre installation : tension, protocole de communication du PLC, disponibilité des pièces de rechange pour la marque et le modèle concernés, en particulier pour les composants électroniques dont certains modèles sont retirés du marché.",
+          "Enfin, chiffrez le budget de remise en état probable (pièces d'usure, mise à niveau électrique, transport, installation) avant de comparer le prix affiché à une machine neuve équivalente : c'est ce coût total qui détermine si l'affaire est réellement avantageuse."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/acheter",
+            "label": "Faire une demande d'achat"
+          },
+          {
+            "href": "/pieces-industrielles",
+            "label": "Pièces industrielles"
+          },
+          {
+            "href": "/services/maintenance-depannage",
+            "label": "Maintenance et dépannage"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Cette checklist s'applique-t-elle aussi aux pièces et moules ?",
+            "a": "Oui, les principes de traçabilité, d'inspection visuelle et de test fonctionnel s'appliquent à tout équipement industriel d'occasion."
+          },
+          {
+            "q": "Que faire si le vendeur refuse un test fonctionnel ?",
+            "a": "C'est un signal d'alerte à prendre au sérieux : un vendeur de bonne foi accepte généralement une démonstration, surtout pour un investissement important."
+          }
+        ]
+      },
+      "ar": {
+        "title": "قائمة تحقق كاملة قبل شراء معدات صناعية مستعملة",
+        "excerpt": "منهجية من 5 نقاط لفحص آلة أو قطعة أو قالب مستعمل قبل الشراء، تتجاوز المظهر الخارجي فقط.",
+        "category": "الشراء",
+        "content": [
+          "قبل أي شراء لمعدات صناعية مستعملة، ابدأ بتوثيق تاريخ الاستخدام: منذ متى تعمل الآلة، في أي قطاع، على أي نوع من المواد أو القطع، وهل يوجد سجل صيانة. غياب أي تاريخ يُعتبر بحد ذاته معلومة يجب أخذها بعين الاعتبار عند التفاوض.",
+          "الفحص البصري يجب أن يتجاوز نظافة الآلة فقط: تحقق من آثار تسرب هيدروليكي عند المكابس والخراطيم، حالة الكابلات الكهربائية، وجود فراغ ميكانيكي في الأعمدة والسكك، وتآكل القطع المعروفة (الفوهات، الصمامات، الحلقات المانعة للتسرب).",
+          "الاختبار الوظيفي هو أهم خطوة ولا يجب تخطيه أبداً: شغّل المعدة بدون حمولة ثم بحمولة إن أمكن، على عدة دورات كاملة. استمع للأصوات غير الطبيعية وراقب استقرار المعاملات المعروضة.",
+          "تحقق بعد ذلك من التوافق الكهربائي ونظام التحكم مع منشأتك: الجهد، بروتوكول اتصال وحدة التحكم PLC، وتوفر قطع الغيار للعلامة والموديل، خاصة للمكونات الإلكترونية التي قد تكون بعض موديلاتها متوقفة عن الإنتاج.",
+          "أخيراً، قدّر ميزانية إعادة التأهيل المحتملة (قطع التآكل، تحديث كهربائي، نقل، تركيب) قبل مقارنة السعر المعروض بآلة جديدة مماثلة: هذه التكلفة الإجمالية هي ما يحدد إن كانت الصفقة مفيدة فعلاً."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/acheter",
+            "label": "تقديم طلب شراء"
+          },
+          {
+            "href": "/pieces-industrielles",
+            "label": "قطع الغيار الصناعية"
+          },
+          {
+            "href": "/services/maintenance-depannage",
+            "label": "الصيانة والإصلاح"
+          }
+        ],
+        "faq": [
+          {
+            "q": "هل تنطبق هذه القائمة أيضاً على القطع والقوالب؟",
+            "a": "نعم، مبادئ التتبع والفحص البصري والاختبار الوظيفي تنطبق على أي معدة صناعية مستعملة."
+          },
+          {
+            "q": "ماذا أفعل إن رفض البائع اختباراً وظيفياً؟",
+            "a": "هذه إشارة تحذير يجب أخذها بجدية: البائع الجاد يقبل عادة عرضاً تجريبياً، خاصة لاستثمار كبير."
+          }
+        ]
+      },
+      "en": {
+        "title": "Checklist Before Buying Used Industrial Equipment",
+        "excerpt": "A 5-point method to inspect a used machine, part, or mold before purchase, beyond just how it looks.",
+        "category": "Buying",
+        "content": [
+          "Before buying any used industrial equipment, start by documenting its history: how long the machine has run, in what industry, on what material or part, and whether a maintenance log exists. No history at all is itself information worth factoring into negotiation.",
+          "Visual inspection needs to go beyond cleanliness: check for hydraulic leaks around cylinders and hoses, the condition of electrical cabling, mechanical play in columns and slides, and wear on known consumable parts (nozzles, check valves, seals).",
+          "The functional test is the most important step and should never be skipped: run the equipment unloaded, then loaded if possible, over several full cycles. Listen for abnormal noise and watch whether displayed parameters stay stable and repeatable.",
+          "Then check electrical and control compatibility with your setup: voltage, the PLC's communication protocol, and spare-part availability for that brand and model — especially for electronic components, since some older models are discontinued.",
+          "Finally, estimate the likely refurbishment budget (wear parts, electrical upgrades, transport, installation) before comparing the asking price to an equivalent new machine — that total cost is what determines whether the deal is actually worthwhile."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/acheter",
+            "label": "Submit a buying request"
+          },
+          {
+            "href": "/pieces-industrielles",
+            "label": "Industrial parts"
+          },
+          {
+            "href": "/services/maintenance-depannage",
+            "label": "Maintenance & repair"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does this checklist also apply to parts and molds?",
+            "a": "Yes, the principles of traceability, visual inspection, and functional testing apply to any used industrial equipment."
+          },
+          {
+            "q": "What if the seller refuses a functional test?",
+            "a": "That's a warning sign worth taking seriously: a genuine seller usually agrees to a demonstration, especially for a significant investment."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "a10",
+    "slug": "comment-choisir-tonnage-machine-injection",
+    "readTimeMinutes": 5,
+    "publishedAt": "2026-03-15",
+    "translations": {
+      "fr": {
+        "title": "Comment choisir le bon tonnage d'une machine d'injection",
+        "excerpt": "La méthode de calcul du tonnage nécessaire selon la surface projetée de la pièce, et pourquoi se tromper coûte cher.",
+        "category": "Machines",
+        "content": [
+          "Le tonnage, ou force de fermeture, doit compenser la pression exercée par la matière fondue dans l'empreinte pendant l'injection, afin d'éviter que le moule ne s'ouvre et ne génère des bavures. Il se calcule à partir de la surface projetée de la pièce (dans le plan de joint) multipliée par la pression spécifique de la matière utilisée.",
+          "Chaque matière a sa propre pression spécifique de référence : les matières chargées fibre de verre ou les techniques comme le PC nécessitent généralement une pression plus élevée que les matières standards comme le PP ou le PEHD, ce qui augmente le tonnage requis à surface égale.",
+          "Il faut aussi intégrer le nombre d'empreintes du moule : un moule 4 empreintes multiplie la surface projetée totale et donc le tonnage nécessaire, même si chaque pièce individuellement est petite. Sous-estimer ce facteur est une erreur fréquente lors du passage d'un prototype à une production en série.",
+          "Un sous-dimensionnement provoque des bavures, une usure prématurée du moule et des dérives dimensionnelles sur la pièce ; un surdimensionnement excessif augmente inutilement la consommation électrique et le coût d'achat sans bénéfice qualité.",
+          "En pratique, il est recommandé de prévoir une marge de sécurité raisonnable (généralement 10 à 20 %) par rapport au calcul théorique, pour absorber les variations de process et anticiper une évolution future de la pièce ou du moule."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/machines",
+            "label": "Voir les machines disponibles"
+          },
+          {
+            "href": "/acheter-machine",
+            "label": "Demander une machine"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Peut-on utiliser une machine avec un tonnage plus élevé que nécessaire ?",
+            "a": "Techniquement oui, mais cela augmente inutilement la consommation électrique et le coût du cycle sans bénéfice qualité."
+          },
+          {
+            "q": "Le nombre d'empreintes du moule change-t-il le calcul du tonnage ?",
+            "a": "Oui, directement : un moule à plusieurs empreintes multiplie la surface projetée totale, donc le tonnage nécessaire, même si chaque pièce est petite."
+          }
+        ]
+      },
+      "ar": {
+        "title": "كيف تختار القوة الشدّية المناسبة لآلة حقن البلاستيك",
+        "excerpt": "طريقة حساب القوة الشدّية المطلوبة حسب المساحة المسقطة للقطعة، ولماذا يكلف الخطأ فيها ثمناً باهظاً.",
+        "category": "الآلات",
+        "content": [
+          "القوة الشدّية (Tonnage) يجب أن تعوّض الضغط الذي تمارسه المادة المنصهرة داخل القالب أثناء الحقن، لمنع فتح القالب وظهور الزوائد البلاستيكية. تُحسب بناءً على المساحة المسقطة للقطعة مضروبة في الضغط النوعي للمادة المستخدمة.",
+          "لكل مادة ضغط نوعي مرجعي خاص بها: المواد المقواة بألياف الزجاج أو المواد التقنية مثل PC تتطلب عادة ضغطاً أعلى من المواد القياسية مثل PP أو PEHD، مما يرفع القوة المطلوبة عند نفس المساحة.",
+          "يجب أيضاً احتساب عدد تجاويف القالب: قالب بـ4 تجاويف يضاعف المساحة المسقطة الإجمالية وبالتالي القوة المطلوبة، حتى لو كانت كل قطعة صغيرة بمفردها. تجاهل هذا العامل خطأ شائع عند الانتقال من نموذج أولي إلى إنتاج بسلسلة.",
+          "نقص القوة يسبب زوائد بلاستيكية وتآكلاً مبكراً للقالب وانحرافات في أبعاد القطعة؛ أما القوة الزائدة فترفع استهلاك الكهرباء وتكلفة الشراء دون فائدة في الجودة.",
+          "عملياً، يُنصح بترك هامش أمان معقول (عادة 10 إلى 20٪) فوق الحساب النظري، لامتصاص تغيرات العملية والتحضير لتطور مستقبلي في القطعة أو القالب."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/machines",
+            "label": "عرض الآلات المتوفرة"
+          },
+          {
+            "href": "/acheter-machine",
+            "label": "طلب آلة"
+          }
+        ],
+        "faq": [
+          {
+            "q": "هل يمكن استخدام آلة بقوة شدّية أعلى من اللازم؟",
+            "a": "تقنياً نعم، لكن ذلك يرفع استهلاك الكهرباء وتكلفة الدورة دون فائدة في الجودة."
+          },
+          {
+            "q": "هل عدد تجاويف القالب يغيّر حساب القوة الشدّية؟",
+            "a": "نعم، مباشرة: قالب متعدد التجاويف يضاعف المساحة المسقطة الإجمالية، وبالتالي القوة المطلوبة، حتى لو كانت كل قطعة صغيرة."
+          }
+        ]
+      },
+      "en": {
+        "title": "How to Choose the Right Injection Machine Tonnage",
+        "excerpt": "How to calculate the clamping force needed from a part's projected area, and why getting it wrong is costly.",
+        "category": "Machines",
+        "content": [
+          "Tonnage, or clamping force, has to offset the pressure the molten material exerts inside the mold during injection, so the mold doesn't crack open and cause flash. It's calculated from the part's projected area (at the parting line) multiplied by the material's specific pressure.",
+          "Every material has its own reference specific pressure: glass-fiber-reinforced or engineering materials like PC generally need higher pressure than standard materials like PP or HDPE, which raises the required tonnage for the same area.",
+          "You also need to factor in the number of mold cavities: a 4-cavity mold multiplies the total projected area, and therefore the required tonnage, even if each individual part is small. Underestimating this is a common mistake when moving from a prototype to series production.",
+          "Undersizing causes flash, premature mold wear, and dimensional drift in the part; excessive oversizing needlessly increases power consumption and purchase cost with no quality benefit.",
+          "In practice, it's recommended to leave a reasonable safety margin (typically 10 to 20%) above the theoretical calculation, to absorb process variation and allow for future changes to the part or mold."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/machines",
+            "label": "Browse available machines"
+          },
+          {
+            "href": "/acheter-machine",
+            "label": "Request a machine"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can I use a machine with more tonnage than needed?",
+            "a": "Technically yes, but it needlessly increases power consumption and cycle cost with no quality benefit."
+          },
+          {
+            "q": "Does the number of mold cavities change the tonnage calculation?",
+            "a": "Yes, directly: a multi-cavity mold multiplies the total projected area, and therefore the required tonnage, even if each part is small."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "a11",
+    "slug": "pannes-frequentes-machine-injection-plastique",
+    "readTimeMinutes": 6,
+    "publishedAt": "2026-03-20",
+    "translations": {
+      "fr": {
+        "title": "Pannes fréquentes en injection plastique : causes et solutions",
+        "excerpt": "Les pannes hydrauliques, électriques et mécaniques les plus courantes sur presse à injecter, et comment les diagnostiquer rapidement.",
+        "category": "Maintenance",
+        "content": [
+          "Les pannes hydrauliques figurent parmi les plus fréquentes sur presse à injecter : perte de pression progressive (pompe usée, clapet défectueux), surchauffe de l'huile (échangeur encrassé, niveau bas) ou fuite externe au niveau des flexibles et raccords. Un contrôle régulier de la propreté et du niveau d'huile évite une grande partie de ces incidents.",
+          "Côté électrique, les résistances de chauffe du fourreau et leurs thermocouples sont des points de défaillance classiques : une zone de chauffe qui ne monte plus en température, ou qui oscille de façon anormale, indique généralement une résistance grillée ou un thermocouple déréglé, facilement identifiable par un contrôle de continuité.",
+          "Sur le plan mécanique, l'usure du système de fermeture (colonnes, genouillère, glissières) se traduit souvent par un bruit anormal au moment de la fermeture du moule ou par un défaut d'alignement visible sur la pièce produite. Un graissage régulier selon le plan constructeur limite fortement ce type d'usure.",
+          "Les défauts sur pièce produite (bavures, manques de matière, retassures) ne sont pas toujours liés à la machine elle-même : ils peuvent aussi provenir du moule, du réglage des paramètres process, ou de la matière première (humidité, contamination). Un diagnostic méthodique doit donc croiser machine, moule et matière avant de conclure.",
+          "Enfin, un contrôleur ou PLC qui affiche des erreurs de communication ou perd ses paramètres nécessite souvent une vérification des connexions et de l'alimentation avant d'envisager un remplacement de carte, qui reste l'intervention la plus coûteuse à éviter par une maintenance préventive régulière."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/services/maintenance-depannage",
+            "label": "Maintenance et dépannage"
+          },
+          {
+            "href": "/pieces-industrielles/hydraulique",
+            "label": "Pièces hydrauliques"
+          },
+          {
+            "href": "/pieces-industrielles/electrique",
+            "label": "Pièces électriques"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Comment savoir si une panne vient de la machine ou du moule ?",
+            "a": "Un défaut sur pièce peut venir de la machine, du moule ou de la matière première — un diagnostic méthodique doit isoler chaque facteur avant de conclure."
+          },
+          {
+            "q": "Faut-il un contrat de maintenance préventive ?",
+            "a": "C'est recommandé pour les productions continues : un contrôle régulier de l'hydraulique et des paramètres du PLC évite la majorité des pannes coûteuses."
+          }
+        ]
+      },
+      "ar": {
+        "title": "الأعطال الشائعة في آلات حقن البلاستيك: الأسباب والحلول",
+        "excerpt": "أكثر الأعطال الهيدروليكية والكهربائية والميكانيكية شيوعاً في آلات الحقن، وكيفية تشخيصها بسرعة.",
+        "category": "الصيانة",
+        "content": [
+          "تُعد الأعطال الهيدروليكية من أكثر الأعطال شيوعاً في آلات الحقن: فقدان تدريجي للضغط (مضخة متآكلة، صمام معيب)، ارتفاع درجة حرارة الزيت (مبادل حراري متسخ، مستوى منخفض)، أو تسرب خارجي عند الخراطيم والوصلات. الفحص الدوري لنظافة ومستوى الزيت يتجنب جزءاً كبيراً من هذه الأعطال.",
+          "على الجانب الكهربائي، تُعتبر مقاومات التسخين في الأسطوانة وأزواجها الحرارية نقاط عطل كلاسيكية: منطقة تسخين لا ترتفع درجة حرارتها أو تتذبذب بشكل غير طبيعي تشير عادة إلى مقاومة محترقة أو زوج حراري غير مضبوط، يمكن تحديده بسهولة بفحص الاستمرارية.",
+          "على المستوى الميكانيكي، تآكل نظام الإغلاق (الأعمدة، مفصل الركبة، السكك) يظهر غالباً كصوت غير طبيعي عند إغلاق القالب أو خلل في محاذاة القطعة المنتجة. التشحيم المنتظم حسب خطة الصانع يقلل بشدة من هذا النوع من التآكل.",
+          "عيوب القطعة المنتجة (زوائد، نقص مادة، تجاويف انكماش) لا ترتبط دائماً بالآلة نفسها: قد تنتج عن القالب أو ضبط معاملات العملية أو المادة الخام (رطوبة، تلوث). لذا يجب أن يشمل التشخيص المنهجي الآلة والقالب والمادة معاً.",
+          "أخيراً، وحدة تحكم PLC تعرض أخطاء اتصال أو تفقد معاملاتها تتطلب غالباً فحص التوصيلات والتغذية الكهربائية قبل التفكير في استبدال البطاقة الإلكترونية، وهو التدخل الأكثر تكلفة والذي يمكن تجنبه بصيانة وقائية منتظمة."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/services/maintenance-depannage",
+            "label": "الصيانة والإصلاح"
+          },
+          {
+            "href": "/pieces-industrielles/hydraulique",
+            "label": "قطع هيدروليكية"
+          },
+          {
+            "href": "/pieces-industrielles/electrique",
+            "label": "قطع كهربائية"
+          }
+        ],
+        "faq": [
+          {
+            "q": "كيف أعرف إن كان العطل من الآلة أم من القالب؟",
+            "a": "عيب في القطعة قد ينتج عن الآلة أو القالب أو المادة الخام — التشخيص المنهجي يجب أن يعزل كل عامل قبل الاستنتاج."
+          },
+          {
+            "q": "هل يلزم عقد صيانة وقائية؟",
+            "a": "يُنصح به للإنتاج المستمر: الفحص المنتظم للهيدروليك ومعاملات PLC يتجنب معظم الأعطال المكلفة."
+          }
+        ]
+      },
+      "en": {
+        "title": "Common Injection Machine Failures: Causes and Fixes",
+        "excerpt": "The most common hydraulic, electrical, and mechanical failures on injection presses, and how to diagnose them quickly.",
+        "category": "Maintenance",
+        "content": [
+          "Hydraulic failures are among the most common on injection presses: gradual pressure loss (worn pump, faulty valve), oil overheating (clogged heat exchanger, low level), or external leaks at hoses and fittings. Regular checks of oil cleanliness and level prevent a large share of these incidents.",
+          "On the electrical side, barrel heater bands and their thermocouples are classic failure points: a heating zone that won't reach temperature, or that swings erratically, usually points to a burnt-out heater or a faulty thermocouple, easily identified with a continuity check.",
+          "Mechanically, wear in the clamping system (tie bars, toggle, slides) often shows up as abnormal noise when the mold closes, or as visible misalignment on the produced part. Regular greasing per the manufacturer's schedule greatly limits this kind of wear.",
+          "Defects on the produced part (flash, short shots, sink marks) aren't always caused by the machine itself — they can also come from the mold, process parameter settings, or the raw material (moisture, contamination). A methodical diagnosis has to check machine, mold, and material together before concluding.",
+          "Finally, a controller or PLC showing communication errors or losing its parameters usually calls for checking connections and power supply before considering a board replacement — the costliest fix, and one that regular preventive maintenance helps avoid."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/services/maintenance-depannage",
+            "label": "Maintenance & repair"
+          },
+          {
+            "href": "/pieces-industrielles/hydraulique",
+            "label": "Hydraulic parts"
+          },
+          {
+            "href": "/pieces-industrielles/electrique",
+            "label": "Electrical parts"
+          }
+        ],
+        "faq": [
+          {
+            "q": "How do I know if a fault comes from the machine or the mold?",
+            "a": "A part defect can come from the machine, the mold, or the raw material — a methodical diagnosis has to isolate each factor before concluding."
+          },
+          {
+            "q": "Do I need a preventive maintenance contract?",
+            "a": "Recommended for continuous production: regularly checking hydraulics and PLC parameters avoids most costly failures."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "a12",
+    "slug": "retrofit-industriel-par-ou-commencer",
+    "readTimeMinutes": 6,
+    "publishedAt": "2026-03-25",
+    "translations": {
+      "fr": {
+        "title": "Retrofit industriel : par où commencer et quand investir ?",
+        "excerpt": "Automatisation, commande, hydraulique : comment prioriser un projet de retrofit et estimer son retour sur investissement.",
+        "category": "Rénovation",
+        "content": [
+          "Le retrofit industriel consiste à moderniser une machine existante (commande, automatisation, partie hydraulique ou électrique) plutôt que la remplacer entièrement, en s'appuyant sur un châssis mécanique encore sain. C'est souvent la solution la plus rapide et la plus économique pour retrouver fiabilité et précision.",
+          "Le point de départ d'un projet de retrofit est toujours un diagnostic complet de la machine : état mécanique du bâti et des organes de mouvement, état du groupe hydraulique, et surtout obsolescence du système de commande. Un PLC ou un variateur dont le constructeur ne fournit plus de pièces est souvent le déclencheur du projet.",
+          "La priorité va généralement à la partie commande et automatisation : remplacer un PLC obsolète par un modèle actuel, moderniser l'interface HMI et sécuriser les entrées/sorties apporte un gain immédiat en fiabilité et en facilité de maintenance, pour un coût nettement inférieur à un remplacement de machine.",
+          "Le retrofit hydraulique (pompe, distributeurs, groupe) ou l'ajout de variation de fréquence sur les moteurs existants permet ensuite de réduire la consommation énergétique et d'améliorer la répétabilité du cycle, avec un retour sur investissement généralement mesurable sur 12 à 24 mois selon l'usage.",
+          "Le retrofit devient moins pertinent que le remplacement lorsque le bâti mécanique lui-même montre des signes de fatigue structurelle, ou lorsque le coût cumulé des interventions nécessaires approche celui d'une machine d'occasion récente en bon état : c'est ce comparatif chiffré qui doit trancher, pas une préférence a priori."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/services/renovation-machine-injection",
+            "label": "Rénovation de machine"
+          },
+          {
+            "href": "/services/automatisation-industrielle",
+            "label": "Automatisation industrielle"
+          },
+          {
+            "href": "/machines",
+            "label": "Voir les machines disponibles"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Faut-il arrêter la production pendant un retrofit ?",
+            "a": "Cela dépend du périmètre : une mise à niveau du PLC nécessite un arrêt limité, tandis qu'un retrofit hydraulique complet demande une immobilisation plus longue."
+          },
+          {
+            "q": "Le retrofit est-il possible sur toutes les marques de machines ?",
+            "a": "Dans la grande majorité des cas oui, tant que le châssis mécanique est sain — la compatibilité se vérifie au cas par cas lors du diagnostic."
+          }
+        ]
+      },
+      "ar": {
+        "title": "التحديث الصناعي (Retrofit): من أين تبدأ ومتى تستثمر؟",
+        "excerpt": "الأتمتة، التحكم، الهيدروليك: كيف ترتب أولويات مشروع تحديث وتقدّر عائده على الاستثمار.",
+        "category": "التجديد",
+        "content": [
+          "التحديث الصناعي (Retrofit) يعني تحديث آلة موجودة (نظام التحكم، الأتمتة، الجزء الهيدروليكي أو الكهربائي) بدلاً من استبدالها بالكامل، بالاعتماد على هيكل ميكانيكي لا يزال سليماً. غالباً ما يكون هذا الحل الأسرع والأكثر اقتصاداً لاستعادة الموثوقية والدقة.",
+          "نقطة انطلاق أي مشروع تحديث هي دائماً تشخيص شامل للآلة: حالة الهيكل الميكانيكي وأعضاء الحركة، حالة المجموعة الهيدروليكية، وخاصة تقادم نظام التحكم. وحدة PLC أو محول تردد لم يعد الصانع يوفر قطعه غالباً ما يكون سبب انطلاق المشروع.",
+          "الأولوية عموماً تكون للتحكم والأتمتة: استبدال PLC متقادم بموديل حديث، تحديث واجهة HMI وتأمين المداخل والمخارج يمنح تحسناً فورياً في الموثوقية وسهولة الصيانة، بتكلفة أقل بكثير من استبدال الآلة.",
+          "التحديث الهيدروليكي (المضخة، الموزعات، المجموعة) أو إضافة محول تردد على المحركات الموجودة يسمح بعدها بتقليل استهلاك الطاقة وتحسين ثبات الدورة، مع عائد استثمار يُقاس عادة خلال 12 إلى 24 شهراً حسب الاستخدام.",
+          "يصبح التحديث أقل جدوى من الاستبدال عندما يُظهر الهيكل الميكانيكي نفسه علامات إجهاد بنيوي، أو عندما تقترب التكلفة التراكمية للتدخلات اللازمة من تكلفة آلة مستعملة حديثة بحالة جيدة: هذه المقارنة الرقمية هي التي يجب أن تحسم القرار، وليس تفضيلاً مسبقاً."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/services/renovation-machine-injection",
+            "label": "تجديد الآلات"
+          },
+          {
+            "href": "/services/automatisation-industrielle",
+            "label": "الأتمتة الصناعية"
+          },
+          {
+            "href": "/machines",
+            "label": "عرض الآلات المتوفرة"
+          }
+        ],
+        "faq": [
+          {
+            "q": "هل يجب إيقاف الإنتاج أثناء التحديث؟",
+            "a": "يعتمد على النطاق: تحديث PLC يتطلب توقفاً محدوداً، بينما تحديث هيدروليكي كامل يتطلب توقفاً أطول يُخطط له مسبقاً."
+          },
+          {
+            "q": "هل التحديث ممكن على جميع العلامات التجارية للآلات؟",
+            "a": "في الغالبية العظمى من الحالات نعم، طالما أن الهيكل الميكانيكي سليم — يتم التحقق من التوافق حالة بحالة أثناء التشخيص."
+          }
+        ]
+      },
+      "en": {
+        "title": "Industrial Retrofit: Where to Start and When It's Worth It",
+        "excerpt": "Automation, controls, hydraulics: how to prioritize a retrofit project and estimate its return on investment.",
+        "category": "Renovation",
+        "content": [
+          "Industrial retrofit means modernizing an existing machine (controls, automation, hydraulic or electrical parts) instead of fully replacing it, relying on a mechanical frame that's still sound. It's often the fastest and most economical way to restore reliability and precision.",
+          "The starting point of any retrofit project is always a full machine diagnosis: mechanical condition of the frame and moving parts, condition of the hydraulic unit, and above all obsolescence of the control system. A PLC or drive whose manufacturer no longer supplies parts is often what triggers the project.",
+          "Priority usually goes to controls and automation: replacing an obsolete PLC with a current model, modernizing the HMI, and securing inputs/outputs brings an immediate gain in reliability and ease of maintenance, at a much lower cost than replacing the machine.",
+          "Hydraulic retrofit (pump, valves, unit) or adding variable frequency drives to existing motors then reduces energy consumption and improves cycle repeatability, typically with a return on investment measurable within 12 to 24 months depending on usage.",
+          "Retrofit becomes less relevant than replacement once the mechanical frame itself shows structural fatigue, or when the cumulative cost of needed work approaches that of a recent used machine in good condition — that numeric comparison should decide it, not a default preference."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/services/renovation-machine-injection",
+            "label": "Machine renovation"
+          },
+          {
+            "href": "/services/automatisation-industrielle",
+            "label": "Industrial automation"
+          },
+          {
+            "href": "/machines",
+            "label": "Browse available machines"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does production need to stop during a retrofit?",
+            "a": "It depends on the scope: a PLC upgrade needs limited downtime, while a full hydraulic retrofit requires longer downtime planned in advance."
+          },
+          {
+            "q": "Is retrofit possible on all machine brands?",
+            "a": "In the vast majority of cases yes, as long as the mechanical frame is sound — compatibility is checked case by case during diagnosis."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "a13",
+    "slug": "comment-choisir-variateur-frequence-industriel",
+    "readTimeMinutes": 5,
+    "publishedAt": "2026-03-30",
+    "translations": {
+      "fr": {
+        "title": "Comment choisir un variateur de fréquence industriel",
+        "excerpt": "Puissance moteur, type de charge, protocole de communication : les critères pour choisir le bon variateur de fréquence.",
+        "category": "Automatisation",
+        "content": [
+          "Le premier critère de choix d'un variateur de fréquence est le dimensionnement en puissance et en courant par rapport au moteur qu'il pilote, avec une marge de sécurité pour absorber les pics de démarrage, en particulier sur les applications à fort couple de démarrage comme le pompage ou le broyage.",
+          "Le type de charge entraînée conditionne le profil de variateur : une charge à couple constant (convoyeur, extrudeuse) et une charge à couple variable (pompe centrifuge, ventilateur) n'exigent pas les mêmes réglages ni le même dimensionnement thermique du variateur.",
+          "La compatibilité de communication avec votre système existant est essentielle : Modbus, Profibus, Profinet ou Ethernet/IP selon l'automate déjà en place, pour permettre un pilotage centralisé et une remontée d'informations (courant, température, défauts) sans intégration complexe.",
+          "L'environnement d'installation compte également : un variateur installé dans une ambiance poussiéreuse ou humide nécessite un indice de protection (IP) adapté, tandis qu'une armoire ventilée ou climatisée permet d'utiliser un modèle standard à moindre coût.",
+          "Enfin, privilégiez une marque dont les pièces détachées et le support technique sont disponibles localement : un variateur en panne sans pièce de rechange rapide immobilise toute une ligne de production, un coût souvent bien supérieur à l'écart de prix entre marques."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/pieces-industrielles/variateurs",
+            "label": "Variateurs de fréquence"
+          },
+          {
+            "href": "/services/automatisation-industrielle",
+            "label": "Automatisation industrielle"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Un variateur générique convient-il à toutes les applications ?",
+            "a": "Non, le dimensionnement doit correspondre au moteur et au type de charge — un variateur mal adapté réduit sa durée de vie et ses performances."
+          },
+          {
+            "q": "Peut-on remplacer un variateur en panne par une autre marque ?",
+            "a": "C'est possible si les paramètres électriques et le protocole de communication sont compatibles avec l'automate existant, mais cela demande souvent une reconfiguration."
+          }
+        ]
+      },
+      "ar": {
+        "title": "كيف تختار محول التردد الصناعي المناسب",
+        "excerpt": "قدرة المحرك، نوع الحمولة، بروتوكول الاتصال: المعايير لاختيار محول التردد المناسب.",
+        "category": "الأتمتة",
+        "content": [
+          "المعيار الأول لاختيار محول التردد هو مطابقته من حيث القدرة والتيار مع المحرك الذي سيقوده، مع هامش أمان لامتصاص ذروة الانطلاق، خاصة في التطبيقات ذات عزم انطلاق عالٍ مثل الضخ أو الطحن.",
+          "نوع الحمولة المُدارة يحدد نوع المحول المطلوب: حمولة ذات عزم ثابت (ناقل، بثق) وحمولة ذات عزم متغير (مضخة طاردة مركزية، مروحة) لا تتطلبان نفس الإعدادات أو نفس التصميم الحراري للمحول.",
+          "توافق الاتصال مع نظامك الحالي أمر أساسي: Modbus أو Profibus أو Profinet أو Ethernet/IP حسب وحدة التحكم الموجودة، للسماح بتحكم مركزي ونقل المعلومات (التيار، الحرارة، الأعطال) دون تكامل معقد.",
+          "بيئة التركيب مهمة أيضاً: محول مثبت في بيئة مغبرة أو رطبة يتطلب درجة حماية (IP) مناسبة، بينما خزانة مهوّاة أو مكيّفة تسمح باستخدام موديل قياسي بتكلفة أقل.",
+          "أخيراً، فضّل علامة تجارية تتوفر قطع غيارها ودعمها الفني محلياً: محول معطل بدون قطعة غيار سريعة يوقف خط إنتاج كامل، وهي تكلفة غالباً أعلى بكثير من فارق السعر بين العلامات."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/pieces-industrielles/variateurs",
+            "label": "محولات التردد"
+          },
+          {
+            "href": "/services/automatisation-industrielle",
+            "label": "الأتمتة الصناعية"
+          }
+        ],
+        "faq": [
+          {
+            "q": "هل يناسب محول التردد العام جميع التطبيقات؟",
+            "a": "لا، يجب أن يتوافق التصميم مع المحرك ونوع الحمولة — محول غير مناسب يقلل عمره وأداءه."
+          },
+          {
+            "q": "هل يمكن استبدال محول معطل بعلامة أخرى؟",
+            "a": "ممكن إذا كانت المعاملات الكهربائية وبروتوكول الاتصال متوافقين مع وحدة التحكم الموجودة، لكن ذلك يتطلب غالباً إعادة ضبط."
+          }
+        ]
+      },
+      "en": {
+        "title": "How to Choose an Industrial Variable Frequency Drive",
+        "excerpt": "Motor power, load type, communication protocol: the criteria for picking the right VFD.",
+        "category": "Automation",
+        "content": [
+          "The first criterion for choosing a variable frequency drive is sizing it in power and current against the motor it will drive, with a safety margin to absorb starting peaks — especially for applications with high starting torque like pumping or grinding.",
+          "The type of driven load determines the drive profile: a constant-torque load (conveyor, extruder) and a variable-torque load (centrifugal pump, fan) don't need the same settings or the same thermal sizing of the drive.",
+          "Communication compatibility with your existing system is essential: Modbus, Profibus, Profinet, or Ethernet/IP depending on the PLC already in place, to allow centralized control and data feedback (current, temperature, faults) without complex integration.",
+          "The installation environment matters too: a drive installed in a dusty or humid setting needs a suitable protection rating (IP), while a ventilated or air-conditioned cabinet allows a standard, lower-cost model.",
+          "Finally, favor a brand whose spare parts and technical support are available locally: a failed drive with no fast replacement part stops an entire production line — a cost usually far higher than the price gap between brands."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/pieces-industrielles/variateurs",
+            "label": "Frequency drives"
+          },
+          {
+            "href": "/services/automatisation-industrielle",
+            "label": "Industrial automation"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does a generic drive suit every application?",
+            "a": "No, sizing must match the motor and load type — a poorly matched drive reduces both lifespan and performance."
+          },
+          {
+            "q": "Can a failed drive be replaced with a different brand?",
+            "a": "Possible if electrical parameters and the communication protocol are compatible with the existing PLC, but it often requires reconfiguration."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "a14",
+    "slug": "comment-choisir-servo-moteur-industriel",
+    "readTimeMinutes": 5,
+    "publishedAt": "2026-04-03",
+    "translations": {
+      "fr": {
+        "title": "Comment choisir un servo-moteur industriel",
+        "excerpt": "Couple, inertie, précision de positionnement : comment sélectionner le servo-moteur adapté à votre axe et éviter le sous ou sur-dimensionnement.",
+        "category": "Automatisation",
+        "content": [
+          "Le choix d'un servo-moteur commence par le calcul du couple requis sur l'axe concerné, en tenant compte du couple statique (charge, frottements) et du couple dynamique nécessaire pour accélérer la charge dans le temps de cycle imposé.",
+          "L'adéquation entre l'inertie de la charge et l'inertie du rotor du servo-moteur est un critère technique souvent négligé : un rapport d'inertie trop élevé entraîne des oscillations et une perte de précision de positionnement, en particulier sur les applications de découpe ou d'assemblage de précision.",
+          "La précision de positionnement requise détermine le type de codeur (résolution, absolu ou incrémental) : une application de simple mise en mouvement n'a pas les mêmes exigences qu'un axe de dosage ou de positionnement millimétrique nécessitant un retour de position en temps réel.",
+          "Le protocole de communication entre le servo-moteur, son variateur et l'automate doit être cohérent avec l'architecture existante (EtherCAT, CANopen, Profinet...) pour garantir un temps de cycle de communication compatible avec la dynamique demandée à l'axe.",
+          "Enfin, dans un contexte de remplacement ou de retrofit, privilégier autant que possible la compatibilité mécanique et électrique avec l'installation existante limite le coût et la complexité de l'intervention, sans pour autant sacrifier les performances réellement nécessaires à l'application."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/pieces-industrielles/servo-moteurs",
+            "label": "Servo moteurs"
+          },
+          {
+            "href": "/pieces-industrielles/variateurs",
+            "label": "Variateurs de fréquence"
+          },
+          {
+            "href": "/services/automatisation-industrielle",
+            "label": "Automatisation industrielle"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Qu'est-ce que le rapport d'inertie et pourquoi est-il important ?",
+            "a": "C'est le rapport entre l'inertie de la charge et celle du rotor du servo-moteur ; un rapport trop élevé cause des oscillations et une perte de précision."
+          },
+          {
+            "q": "Un servo-moteur peut-il remplacer un moteur asynchrone classique ?",
+            "a": "Oui, dans le cadre d'un retrofit visant plus de précision, mais cela nécessite aussi un variateur et un système de commande adaptés."
+          }
+        ]
+      },
+      "ar": {
+        "title": "كيف تختار محرك سيرفو لتطبيقك الصناعي",
+        "excerpt": "العزم، القصور الذاتي، دقة التموضع: كيف تختار محرك السيرفو المناسب لمحورك وتتجنب نقص أو زيادة الحجم.",
+        "category": "الأتمتة",
+        "content": [
+          "اختيار محرك السيرفو يبدأ بحساب العزم المطلوب على المحور المعني، مع مراعاة العزم الساكن (الحمولة، الاحتكاك) والعزم الديناميكي اللازم لتسريع الحمولة ضمن زمن الدورة المفروض.",
+          "التوافق بين قصور الحمولة الذاتي وقصور دوار محرك السيرفو معيار تقني غالباً ما يُهمل: نسبة قصور ذاتي مرتفعة جداً تؤدي إلى اهتزازات وفقدان دقة التموضع، خاصة في تطبيقات القص أو التجميع الدقيق.",
+          "دقة التموضع المطلوبة تحدد نوع المشفّر (الدقة، مطلق أو تزايدي): تطبيق حركة بسيطة لا يتطلب نفس متطلبات محور جرعات أو تموضع بدقة مليمترية يحتاج تغذية راجعة للموضع في الزمن الحقيقي.",
+          "بروتوكول الاتصال بين محرك السيرفو ومحوله ووحدة التحكم يجب أن يتوافق مع البنية الموجودة (EtherCAT، CANopen، Profinet...) لضمان زمن دورة اتصال متوافق مع الديناميكية المطلوبة من المحور.",
+          "أخيراً، في سياق استبدال أو تحديث، تفضيل التوافق الميكانيكي والكهربائي مع المنشأة الموجودة قدر الإمكان يقلل تكلفة وتعقيد التدخل، دون التضحية بالأداء الضروري فعلاً للتطبيق."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/pieces-industrielles/servo-moteurs",
+            "label": "محركات السيرفو"
+          },
+          {
+            "href": "/pieces-industrielles/variateurs",
+            "label": "محولات التردد"
+          },
+          {
+            "href": "/services/automatisation-industrielle",
+            "label": "الأتمتة الصناعية"
+          }
+        ],
+        "faq": [
+          {
+            "q": "ما هي نسبة القصور الذاتي ولماذا هي مهمة؟",
+            "a": "هي النسبة بين قصور الحمولة وقصور دوار محرك السيرفو؛ نسبة مرتفعة جداً تسبب اهتزازات وفقدان دقة التموضع."
+          },
+          {
+            "q": "هل يمكن لمحرك السيرفو أن يحل محل محرك لا متزامن تقليدي؟",
+            "a": "نعم، ضمن تحديث يهدف لمزيد من الدقة، لكن ذلك يتطلب أيضاً محولاً ونظام تحكم مناسبين."
+          }
+        ]
+      },
+      "en": {
+        "title": "How to Choose an Industrial Servo Motor",
+        "excerpt": "Torque, inertia, positioning accuracy: how to select the right servo motor for your axis and avoid under- or oversizing.",
+        "category": "Automation",
+        "content": [
+          "Choosing a servo motor starts with calculating the required torque on the axis in question, accounting for static torque (load, friction) and the dynamic torque needed to accelerate the load within the imposed cycle time.",
+          "Matching the load's inertia to the servo motor's rotor inertia is a technical criterion often overlooked: too high an inertia ratio causes oscillation and loss of positioning accuracy, especially in precision cutting or assembly applications.",
+          "The required positioning accuracy determines the encoder type (resolution, absolute or incremental): a simple motion application doesn't have the same requirements as a dosing or millimeter-level positioning axis needing real-time position feedback.",
+          "The communication protocol between the servo motor, its drive, and the PLC must match the existing architecture (EtherCAT, CANopen, Profinet...) to guarantee a communication cycle time compatible with the dynamics required of the axis.",
+          "Finally, in a replacement or retrofit context, favoring mechanical and electrical compatibility with the existing setup as much as possible limits cost and complexity, without sacrificing the performance the application actually needs."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/pieces-industrielles/servo-moteurs",
+            "label": "Servo motors"
+          },
+          {
+            "href": "/pieces-industrielles/variateurs",
+            "label": "Frequency drives"
+          },
+          {
+            "href": "/services/automatisation-industrielle",
+            "label": "Industrial automation"
+          }
+        ],
+        "faq": [
+          {
+            "q": "What is the inertia ratio and why does it matter?",
+            "a": "It's the ratio between the load's inertia and the servo motor's rotor inertia; too high a ratio causes oscillation and loss of positioning accuracy."
+          },
+          {
+            "q": "Can a servo motor replace a classic asynchronous motor?",
+            "a": "Yes, as part of a retrofit aiming for more precision, but it also requires a matching drive and control system."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "a15",
+    "slug": "plc-ou-relais-que-choisir-automatisme",
+    "readTimeMinutes": 5,
+    "publishedAt": "2026-04-08",
+    "translations": {
+      "fr": {
+        "title": "PLC ou relais : que choisir pour votre automatisme industriel ?",
+        "excerpt": "Complexité de la logique, évolutivité, coût de maintenance : quand la logique câblée suffit encore et quand un PLC devient indispensable.",
+        "category": "Automatisation",
+        "content": [
+          "Pour un automatisme simple, avec un nombre limité d'entrées/sorties et une logique fixe qui n'évoluera pas, une solution à base de relais et de logique câblée reste parfois pertinente : coût initial faible, aucune programmation nécessaire, et une maintenance compréhensible par un électricien sans compétence en automatisme.",
+          "Dès que la logique devient plus complexe (temporisations multiples, comptages, séquences conditionnelles, plusieurs modes de fonctionnement), un PLC devient largement plus fiable et plus simple à maintenir qu'un enchevêtrement de relais, en plus d'offrir un diagnostic de panne bien plus rapide via son logiciel de programmation.",
+          "L'évolutivité est un argument décisif en faveur du PLC : ajouter une fonction ou modifier une séquence se fait par simple modification du programme, sans recâblage physique, ce qui réduit considérablement le temps et le coût d'une modification future de la machine.",
+          "Le PLC permet également une supervision et une traçabilité impossibles avec une logique câblée pure : historique de défauts, comptage de production, communication avec un poste de supervision ou un système de gestion de production (MES), un besoin de plus en plus fréquent même pour des installations de taille modeste.",
+          "En résumé, le relais garde sa place pour des fonctions de sécurité simples et dédiées ou des automatismes très basiques et figés, tandis que le PLC s'impose dès qu'il y a une réelle logique de production à piloter, une perspective d'évolution, ou un besoin de traçabilité."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/pieces-industrielles/plc-hmi",
+            "label": "PLC / HMI"
+          },
+          {
+            "href": "/pieces-industrielles/automatisme",
+            "label": "Automatisme"
+          },
+          {
+            "href": "/services/automatisation-industrielle",
+            "label": "Automatisation industrielle"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Peut-on mélanger relais et PLC sur une même installation ?",
+            "a": "Oui, c'est courant : les fonctions de sécurité critiques restent parfois en logique câblée dédiée, tandis que la logique de production passe par le PLC."
+          },
+          {
+            "q": "Un PLC est-il rentable pour une petite installation ?",
+            "a": "Dès qu'il y a plusieurs modes de fonctionnement ou une perspective d'évolution, oui : le gain en temps de modification compense rapidement le surcoût initial."
+          }
+        ]
+      },
+      "ar": {
+        "title": "PLC أو المرحلات: ماذا تختار لنظام الأتمتة الصناعي لديك؟",
+        "excerpt": "تعقيد المنطق، قابلية التطور، تكلفة الصيانة: متى يكفي المنطق السلكي التقليدي ومتى يصبح PLC ضرورياً.",
+        "category": "الأتمتة",
+        "content": [
+          "لنظام أتمتة بسيط، بعدد محدود من المداخل/المخارج ومنطق ثابت لن يتغير، يبقى حل قائم على المرحلات والمنطق السلكي مناسباً أحياناً: تكلفة أولية منخفضة، لا حاجة للبرمجة، وصيانة يفهمها كهربائي دون خبرة في الأتمتة.",
+          "بمجرد أن يصبح المنطق أكثر تعقيداً (توقيتات متعددة، عدّادات، تسلسلات شرطية، عدة أوضاع تشغيل)، تصبح وحدة PLC أكثر موثوقية وأسهل صيانة بكثير من شبكة معقدة من المرحلات، إضافة إلى تشخيص أسرع بكثير للأعطال عبر برنامجها.",
+          "قابلية التطور حجة حاسمة لصالح PLC: إضافة وظيفة أو تعديل تسلسل يتم بتعديل البرنامج فقط دون إعادة توصيل سلكي، مما يقلل بشكل كبير وقت وتكلفة أي تعديل مستقبلي للآلة.",
+          "PLC يسمح أيضاً بمراقبة وتتبع غير ممكنين بمنطق سلكي بحت: سجل الأعطال، عدّ الإنتاج، الاتصال بمحطة إشراف أو نظام إدارة إنتاج (MES)، وهي حاجة متزايدة حتى في منشآت متوسطة الحجم.",
+          "باختصار، تحتفظ المرحلات بمكانتها للوظائف الأمنية البسيطة والمخصصة أو الأتمتة الأساسية جداً والثابتة، بينما يفرض PLC نفسه بمجرد وجود منطق إنتاج حقيقي يجب التحكم فيه أو احتمال تطور أو حاجة للتتبع."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/pieces-industrielles/plc-hmi",
+            "label": "PLC / HMI"
+          },
+          {
+            "href": "/pieces-industrielles/automatisme",
+            "label": "الأتمتة"
+          },
+          {
+            "href": "/services/automatisation-industrielle",
+            "label": "الأتمتة الصناعية"
+          }
+        ],
+        "faq": [
+          {
+            "q": "هل يمكن الجمع بين المرحلات وPLC في نفس التركيب؟",
+            "a": "نعم، أمر شائع: وظائف الأمان الحرجة تبقى أحياناً بمنطق سلكي مخصص، بينما يمر منطق الإنتاج عبر PLC."
+          },
+          {
+            "q": "هل PLC مربح لتركيب صغير؟",
+            "a": "بمجرد وجود عدة أوضاع تشغيل أو احتمال تطور، نعم: الكسب في وقت التعديل يعوّض بسرعة التكلفة الأولية الإضافية."
+          }
+        ]
+      },
+      "en": {
+        "title": "PLC or Relays: What Should Drive Your Industrial Automation?",
+        "excerpt": "Logic complexity, scalability, maintenance cost: when wired relay logic is still enough and when a PLC becomes essential.",
+        "category": "Automation",
+        "content": [
+          "For simple automation with a limited number of inputs/outputs and fixed logic that won't change, a relay-based, hard-wired solution can still make sense: low upfront cost, no programming needed, and maintenance any electrician can understand without automation skills.",
+          "Once the logic gets more complex (multiple timers, counters, conditional sequences, several operating modes), a PLC becomes far more reliable and easier to maintain than a tangle of relays, on top of offering much faster fault diagnosis through its programming software.",
+          "Scalability is a decisive argument for the PLC: adding a function or changing a sequence just means editing the program, with no physical rewiring, which drastically cuts the time and cost of any future machine modification.",
+          "A PLC also enables monitoring and traceability that pure wired logic can't offer: fault history, production counting, communication with a supervisory station or a production management system (MES) — an increasingly common need even for modest-sized setups.",
+          "In short, relays still have a place for simple, dedicated safety functions or very basic, fixed automation, while a PLC becomes necessary as soon as there's real production logic to control, a prospect of future change, or a need for traceability."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/pieces-industrielles/plc-hmi",
+            "label": "PLC / HMI"
+          },
+          {
+            "href": "/pieces-industrielles/automatisme",
+            "label": "Automation parts"
+          },
+          {
+            "href": "/services/automatisation-industrielle",
+            "label": "Industrial automation"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can relays and a PLC be mixed on the same installation?",
+            "a": "Yes, it's common: critical safety functions sometimes stay on dedicated wired logic while production logic runs through the PLC."
+          },
+          {
+            "q": "Is a PLC worthwhile for a small installation?",
+            "a": "As soon as there are several operating modes or a prospect of change, yes: the time saved on modifications quickly offsets the extra upfront cost."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "a16",
+    "slug": "diagnostic-panne-industrielle-methode",
+    "readTimeMinutes": 6,
+    "publishedAt": "2026-04-13",
+    "translations": {
+      "fr": {
+        "title": "Diagnostic de panne industrielle : méthode et bons réflexes",
+        "excerpt": "Une démarche structurée pour diagnostiquer une panne machine rapidement, sans remplacer un composant au hasard.",
+        "category": "Maintenance",
+        "content": [
+          "Face à une panne, le premier réflexe doit être d'observer et de documenter les symptômes précis avant toute intervention : quel défaut s'affiche, à quel moment du cycle survient-il, est-il systématique ou intermittent, et qu'est-ce qui a changé juste avant son apparition (matière, réglage, maintenance récente).",
+          "La méthode la plus efficace consiste à aller du général au particulier : vérifier d'abord les éléments simples et rapides à contrôler (alimentation électrique, niveau d'huile, arrêts d'urgence, capteurs de sécurité) avant de suspecter un composant complexe comme une carte électronique ou un servo-variateur.",
+          "Un diagnostic rigoureux distingue toujours la cause et le symptôme : un défaut de pression hydraulique peut être le symptôme d'une pompe usée, mais aussi d'un filtre colmaté ou d'une fuite en amont. Remplacer directement le composant le plus visible sans identifier la cause racine entraîne souvent une panne récurrente.",
+          "L'historique de maintenance et les codes défaut enregistrés dans le PLC sont des sources d'information précieuses trop souvent négligées : la plupart des automates modernes conservent un historique d'alarmes qui permet de repérer un défaut intermittent difficile à reproduire manuellement.",
+          "Enfin, en cas de doute, isoler le sous-système suspect (hydraulique, électrique, mécanique) par un test ciblé plutôt que de multiplier les remplacements de pièces à l'aveugle permet d'économiser un temps et un budget souvent considérables, en particulier sur les pannes complexes."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/services/maintenance-depannage",
+            "label": "Maintenance et dépannage"
+          },
+          {
+            "href": "/pieces-industrielles/electronique",
+            "label": "Pièces électroniques"
+          },
+          {
+            "href": "/contact",
+            "label": "Contacter un technicien"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Faut-il toujours commencer par remplacer le composant le plus suspect ?",
+            "a": "Non, c'est une erreur fréquente : mieux vaut isoler la cause réelle par un test ciblé, sous peine de remplacer une pièce saine et de voir la panne réapparaître."
+          },
+          {
+            "q": "Le PLC garde-t-il un historique utile en cas de panne intermittente ?",
+            "a": "Oui, la plupart des automates modernes conservent un historique d'alarmes qui aide à identifier un défaut difficile à reproduire manuellement."
+          }
+        ]
+      },
+      "ar": {
+        "title": "تشخيص الأعطال الصناعية: المنهجية والانعكاسات الصحيحة",
+        "excerpt": "منهج منظم لتشخيص عطل آلة بسرعة، دون استبدال مكوّن عشوائياً.",
+        "category": "الصيانة",
+        "content": [
+          "عند مواجهة عطل، يجب أن يكون الانعكاس الأول هو ملاحظة وتوثيق الأعراض بدقة قبل أي تدخل: ما هو الخطأ المعروض، في أي لحظة من الدورة يحدث، هل هو منتظم أم متقطع، وماذا تغيّر قبل ظهوره مباشرة (المادة، الضبط، صيانة حديثة).",
+          "أنجع طريقة هي الانتقال من العام إلى الخاص: فحص العناصر البسيطة والسريعة أولاً (التغذية الكهربائية، مستوى الزيت، أزرار التوقف الطارئ، حساسات الأمان) قبل الشك في مكوّن معقد مثل بطاقة إلكترونية أو محول سيرفو.",
+          "التشخيص الدقيق يميّز دائماً بين السبب والعرض: خلل في الضغط الهيدروليكي قد يكون عرضاً لمضخة متآكلة، لكن أيضاً لفلتر مسدود أو تسرب في المجرى العلوي. استبدال المكوّن الأكثر وضوحاً مباشرة دون تحديد السبب الجذري يؤدي غالباً لتكرار العطل.",
+          "سجل الصيانة وأكواد الأعطال المسجلة في PLC مصادر معلومات قيّمة كثيراً ما تُهمل: معظم وحدات التحكم الحديثة تحتفظ بسجل إنذارات يسمح باكتشاف عطل متقطع يصعب إعادة إنتاجه يدوياً.",
+          "أخيراً، في حالة الشك، عزل النظام الفرعي المشتبه به (هيدروليكي، كهربائي، ميكانيكي) باختبار موجّه بدلاً من مضاعفة استبدال القطع عشوائياً يوفر وقتاً وميزانية كبيرين غالباً، خاصة في الأعطال المعقدة."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/services/maintenance-depannage",
+            "label": "الصيانة والإصلاح"
+          },
+          {
+            "href": "/pieces-industrielles/electronique",
+            "label": "قطع إلكترونية"
+          },
+          {
+            "href": "/contact",
+            "label": "التواصل مع فني"
+          }
+        ],
+        "faq": [
+          {
+            "q": "هل يجب البدء دائماً باستبدال المكوّن الأكثر اشتباهاً؟",
+            "a": "لا، هذا خطأ شائع: الأفضل عزل السبب الحقيقي باختبار موجّه، وإلا خطر استبدال قطعة سليمة وعودة العطل لاحقاً."
+          },
+          {
+            "q": "هل يحتفظ PLC بسجل مفيد في حالة عطل متقطع؟",
+            "a": "نعم، معظم وحدات التحكم الحديثة تحتفظ بسجل إنذارات يساعد على تحديد عطل يصعب إعادة إنتاجه يدوياً."
+          }
+        ]
+      },
+      "en": {
+        "title": "Industrial Fault Diagnosis: Method and Good Habits",
+        "excerpt": "A structured approach to diagnosing a machine fault quickly, without swapping parts at random.",
+        "category": "Maintenance",
+        "content": [
+          "When a fault occurs, the first instinct should be to observe and document the exact symptoms before touching anything: what error is displayed, at what point in the cycle it happens, whether it's consistent or intermittent, and what changed right before it appeared (material, settings, recent maintenance).",
+          "The most effective method is to go from general to specific: check the simple, quick things first (power supply, oil level, e-stops, safety sensors) before suspecting a complex component like an electronic board or a servo drive.",
+          "A rigorous diagnosis always separates cause from symptom: a hydraulic pressure fault can be a symptom of a worn pump, but also of a clogged filter or an upstream leak. Replacing the most visible component right away without identifying the root cause often leads to a repeat failure.",
+          "Maintenance history and fault codes logged in the PLC are valuable, too-often-overlooked information sources: most modern controllers keep an alarm history that helps spot an intermittent fault that's hard to reproduce manually.",
+          "Finally, when in doubt, isolating the suspected subsystem (hydraulic, electrical, mechanical) with a targeted test rather than blindly swapping parts one after another saves considerable time and budget, especially on complex failures."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/services/maintenance-depannage",
+            "label": "Maintenance & repair"
+          },
+          {
+            "href": "/pieces-industrielles/electronique",
+            "label": "Electronic parts"
+          },
+          {
+            "href": "/contact",
+            "label": "Contact a technician"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Should you always start by replacing the most suspect component?",
+            "a": "No, that's a common mistake: it's better to isolate the real cause with a targeted test, or risk replacing a healthy part while the fault returns."
+          },
+          {
+            "q": "Does the PLC keep a useful log for an intermittent fault?",
+            "a": "Yes, most modern controllers keep an alarm history that helps identify a fault that's hard to reproduce manually."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "a17",
+    "slug": "comment-choisir-moule-injection-plastique",
+    "readTimeMinutes": 6,
+    "publishedAt": "2026-04-18",
+    "translations": {
+      "fr": {
+        "title": "Comment choisir un moule d'injection plastique adapté",
+        "excerpt": "Nombre d'empreintes, type d'acier, système de refroidissement : les critères techniques pour bien choisir ou faire fabriquer son moule.",
+        "category": "Moules",
+        "content": [
+          "Le premier choix structurant est le nombre d'empreintes du moule, déterminé par le volume de production attendu : un moule mono-empreinte convient à une petite série ou un prototype, tandis qu'un moule multi-empreintes réduit le coût unitaire de production mais augmente l'investissement initial et le tonnage machine nécessaire.",
+          "Le type d'acier utilisé pour le moule doit être choisi selon la durée de vie de production visée et la matière plastique transformée : un acier trempé est indispensable pour une matière abrasive (chargée fibre de verre) ou une production de très grande série, tandis qu'un acier plus standard convient à des séries limitées.",
+          "Le système de refroidissement du moule influence directement la cadence de production et la qualité dimensionnelle des pièces : un refroidissement mal conçu ou insuffisant allonge le temps de cycle et peut provoquer des déformations ou des retassures sur la pièce finie.",
+          "Le système d'éjection (éjecteurs, plaque dévêtisseuse, éjection par air) doit être adapté à la géométrie de la pièce pour éviter tout marquage ou déformation lors du démoulage, en particulier sur des pièces techniques à parois fines ou avec des contre-dépouilles.",
+          "Enfin, pour un moule d'occasion ou destiné à être remis en service, vérifiez l'état des colonnes de guidage, des empreintes (usure, traces de corrosion) et la compatibilité de son système d'alimentation (carotte, entrée directe) avec la machine sur laquelle il sera monté avant de valider l'achat."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/pieces-industrielles/moules",
+            "label": "Moules industriels"
+          },
+          {
+            "href": "/machines",
+            "label": "Voir les machines disponibles"
+          },
+          {
+            "href": "/acheter",
+            "label": "Demander un équipement"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Peut-on adapter un moule existant à une nouvelle machine ?",
+            "a": "Cela dépend de la compatibilité du système d'alimentation et de la course d'ouverture — une vérification technique préalable est nécessaire."
+          },
+          {
+            "q": "Un moule mono-empreinte suffit-il pour démarrer une production ?",
+            "a": "Oui, c'est souvent le choix le plus économique pour tester une nouvelle pièce ou une petite série avant d'investir dans un moule multi-empreintes."
+          }
+        ]
+      },
+      "ar": {
+        "title": "كيف تختار قالب حقن بلاستيك مناسب لمشروعك",
+        "excerpt": "عدد التجاويف، نوع الفولاذ، نظام التبريد: المعايير التقنية لاختيار أو تصنيع قالبك بشكل صحيح.",
+        "category": "القوالب",
+        "content": [
+          "الاختيار الأول والأساسي هو عدد تجاويف القالب، ويُحدَّد حسب حجم الإنتاج المتوقع: قالب بتجويف واحد مناسب لسلسلة صغيرة أو نموذج أولي، بينما قالب متعدد التجاويف يقلل تكلفة الوحدة الإنتاجية لكنه يرفع الاستثمار الأولي والقوة المطلوبة للآلة.",
+          "نوع الفولاذ المستخدم في القالب يجب اختياره حسب عمر الإنتاج المستهدف والمادة البلاستيكية المُعالجة: فولاذ مقسّى ضروري لمادة كاشطة (مقواة بألياف الزجاج) أو إنتاج بسلسلة كبيرة جداً، بينما يكفي فولاذ قياسي لسلاسل محدودة.",
+          "نظام تبريد القالب يؤثر مباشرة على سرعة الإنتاج وجودة أبعاد القطع: تبريد سيء التصميم أو غير كافٍ يطيل زمن الدورة وقد يسبب تشوهات أو تجاويف انكماش في القطعة النهائية.",
+          "نظام الإخراج (الدافعات، لوحة النزع، الإخراج بالهواء) يجب أن يتناسب مع شكل القطعة لتجنب أي أثر أو تشوه عند إخراجها من القالب، خاصة في القطع التقنية ذات الجدران الرقيقة أو ذات الزوايا السلبية.",
+          "أخيراً، بالنسبة لقالب مستعمل أو مُراد إعادة تشغيله، تحقق من حالة أعمدة التوجيه والتجاويف (تآكل، آثار صدأ) وتوافق نظام التغذية (المدخل المباشر أو غير المباشر) مع الآلة التي سيُركّب عليها قبل تأكيد الشراء."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/pieces-industrielles/moules",
+            "label": "القوالب الصناعية"
+          },
+          {
+            "href": "/machines",
+            "label": "عرض الآلات المتوفرة"
+          },
+          {
+            "href": "/acheter",
+            "label": "طلب معدة"
+          }
+        ],
+        "faq": [
+          {
+            "q": "هل يمكن تكييف قالب موجود مع آلة جديدة؟",
+            "a": "يعتمد ذلك على توافق نظام التغذية ومشوار الفتح — يلزم فحص تقني مسبق قبل إعادة التشغيل على آلة أخرى."
+          },
+          {
+            "q": "هل يكفي قالب بتجويف واحد لبدء الإنتاج؟",
+            "a": "نعم، غالباً ما يكون الخيار الأكثر اقتصاداً لاختبار قطعة جديدة أو سلسلة صغيرة قبل الاستثمار في قالب متعدد التجاويف."
+          }
+        ]
+      },
+      "en": {
+        "title": "How to Choose the Right Plastic Injection Mold",
+        "excerpt": "Cavity count, steel type, cooling system: the technical criteria for choosing or having the right mold made.",
+        "category": "Molds",
+        "content": [
+          "The first structural choice is the number of mold cavities, driven by expected production volume: a single-cavity mold suits a small run or a prototype, while a multi-cavity mold lowers unit production cost but raises the upfront investment and the required machine tonnage.",
+          "The steel grade used for the mold should be chosen based on the targeted production lifespan and the plastic material processed: hardened steel is essential for an abrasive material (glass-fiber reinforced) or very high-volume production, while a more standard steel is fine for limited runs.",
+          "The mold's cooling system directly affects production rate and the dimensional quality of parts: poorly designed or insufficient cooling lengthens cycle time and can cause warping or sink marks on the finished part.",
+          "The ejection system (ejector pins, stripper plate, air ejection) needs to match the part's geometry to avoid marking or deformation during demolding, especially on technical parts with thin walls or undercuts.",
+          "Finally, for a used mold or one being brought back into service, check the guide pillars, the cavities (wear, corrosion marks), and the compatibility of its feed system (direct or indirect gating) with the machine it will be mounted on before finalizing the purchase."
+        ],
+        "relatedLinks": [
+          {
+            "href": "/pieces-industrielles/moules",
+            "label": "Industrial molds"
+          },
+          {
+            "href": "/machines",
+            "label": "Browse available machines"
+          },
+          {
+            "href": "/acheter",
+            "label": "Request equipment"
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can an existing mold be adapted to a new machine?",
+            "a": "It depends on the compatibility of the feed system and opening stroke — a prior technical check is necessary."
+          },
+          {
+            "q": "Is a single-cavity mold enough to start production?",
+            "a": "Yes, it's often the most economical choice to test a new part or a small run before investing in a multi-cavity mold."
+          }
+        ]
+      }
+    }
   }
 ]

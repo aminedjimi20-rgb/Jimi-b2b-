@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
-import { getLeads, updateLeadStatus, deleteLead, type Lead } from "@/lib/leads";
+import { getLeads, updateLeadStatus, deleteLead, LEAD_STATUSES, type Lead } from "@/lib/leads";
 
 export async function GET() {
   if (!(await isAdminAuthenticated())) {
@@ -15,7 +15,7 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const body = (await request.json().catch(() => null)) as { id?: string; status?: Lead["status"] } | null;
-  if (!body?.id || !body.status) {
+  if (!body?.id || !body.status || !LEAD_STATUSES.includes(body.status)) {
     return NextResponse.json({ error: "invalid_body" }, { status: 400 });
   }
   await updateLeadStatus(body.id, body.status);

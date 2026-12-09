@@ -1,14 +1,19 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Lead, LeadType } from "@/lib/leads";
-import { Trash2, RefreshCw, MessageCircle, Phone, Mail } from "lucide-react";
+import type { Lead, LeadStatus, LeadType } from "@/lib/leads";
+import { LEAD_STATUSES } from "@/lib/leadStatus";
+import type { PartCategory } from "@/lib/types";
+import type { WantedCategory } from "@/lib/wantedListingsStore";
+import { Archive, RefreshCw, MessageCircle, Phone, Mail, Check, CheckCircle2 } from "lucide-react";
+import { useDeepLinkHighlight } from "./useDeepLinkHighlight";
 
 const TYPE_LABELS: Record<LeadType, string> = {
   buy: "Recherche machine",
-  sell: "Vente machine",
+  sell: "Vente équipement",
   service: "Demande de service",
   contact: "Contact",
+  offer: "J'ai ça (réponse à une recherche)",
 };
 
 const TYPE_TONE: Record<LeadType, string> = {
@@ -16,23 +21,137 @@ const TYPE_TONE: Record<LeadType, string> = {
   sell: "bg-teal-50 text-teal-700",
   service: "bg-amber-50 text-amber-700",
   contact: "bg-slate-100 text-slate-700",
+  offer: "bg-purple-50 text-purple-700",
 };
 
-const STATUS_LABELS: Record<Lead["status"], string> = {
-  new: "Nouveau",
-  contacted: "Contacté",
-  closed: "Clôturé",
+const STATUS_LABELS: Record<LeadStatus, string> = {
+  new: "Nouvelle",
+  accepted: "Acceptée",
+  in_progress: "En cours",
+  closed: "Clôturée",
+  refused_archived: "Refusée / archivée",
 };
 
-export function LeadsTab({ initialLeads }: { initialLeads: Lead[] }) {
+// "Toutes" masque par défaut les demandes refusées/archivées pour ne pas
+// polluer la vue active — elles restent consultables via le filtre dédié,
+// jamais supprimées (cf. contrainte "ne jamais supprimer l'historique").
+const STATUS_FILTER_LABELS: Record<LeadStatus | "all", string> = {
+  all: "Toutes (actives)",
+  new: "Non traitées",
+  accepted: "Acceptées",
+  in_progress: "En cours",
+  closed: "Clôturées",
+  refused_archived: "Archivées",
+};
+const STATUS_FILTER_OPTIONS: (LeadStatus | "all")[] = ["all", ...LEAD_STATUSES];
+
+/** Une demande "Vente équipement" pour une pièce/moule ne collecte pas de
+ *  catégorie précise (equipmentType n'en a que 4 : machine/piece/moule/autre).
+ *  "autre" sert de catégorie de repli pour "piece" — l'admin la recatégorise
+ *  ensuite depuis l'onglet Pièces si besoin, plutôt que de bloquer sur un
+ *  choix au moment d'accepter la demande. */
+const EQUIPMENT_TYPE_TO_CATEGORY: Record<string, PartCategory> = {
+  moule: "moules",
+  autre: "autre",
+  piece: "autre",
+};
+
+/** The "Vendre un équipement" form (pièce/moule) stores its photos as a JSON
+ *  array string in lead.data.photos — parse it back for a thumbnail preview
+ *  instead of dumping raw JSON in the generic key/value list below. */
+function parsePhotos(raw: string | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((p): p is string => typeof p === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Une demande de vente pièce/moule/autre (pas les machines, qui passent déjà
+ *  par le flux "Annonces à valider" via /api/listings) peut être acceptée
+ *  directement en fiche Pièce (brouillon), à compléter depuis l'onglet Pièces. */
+function isAcceptableSellLead(lead: Lead): boolean {
+  return lead.type === "sell" && lead.data.equipmentType !== "machine";
+}
+
+/** Une demande "Recherche machine" (achat) peut être acceptée pour
+ *  enregistrer l'acheteur dans l'onglet Acheteurs, plutôt que de laisser
+ *  son contact perdu dans le texte brut de la demande. */
+function isAcceptableBuyLead(lead: Lead): boolean {
+  return lead.type === "buy";
+}
+
+/** Une réponse "J'ai ça" à une annonce "Recherché" publique peut être
+ *  acceptée pour enregistrer le fournisseur dans l'onglet Vendeurs. */
+function isAcceptableOfferLead(lead: Lead): boolean {
+  return lead.type === "offer";
+}
+
+function isAcceptableLead(lead: Lead): boolean {
+  return isAcceptableSellLead(lead) || isAcceptableBuyLead(lead) || isAcceptableOfferLead(lead);
+}
+
+/** Reconstruit une annonce "Recherché" publique à partir d'une demande
+ *  "Recherche machine" (achat) — les deux formulaires qui créent ce type de
+ *  lead ne renseignent equipmentType que pour pièce/moule/équipement ; son
+ *  absence signale une recherche de machine (BuyerRequestForm). */
+function buildWantedListingFromBuyLead(lead: Lead) {
+  const d = lead.data;
+  const category: WantedCategory =
+    d.equipmentType === "piece" ? "piece" : d.equipmentType === "moule" ? "moule" : d.equipmentType === "equipement" ? "autre" : "machine";
+
+  const title =
+    category === "machine"
+      ? d.brand
+        ? `Machine ${d.brand} recherchée`
+        : "Machine recherchée"
+      : d.reference?.trim() || "Pièce recherchée";
+
+  const details: string[] = [];
+  if (d.description) details.push(d.description);
+  if (category === "machine") {
+    if (d.tonnageMin || d.tonnageMax) details.push(`Tonnage : ${d.tonnageMin || "?"}–${d.tonnageMax || "?"} T`);
+    if (d.yearMin) details.push(`Année ≥ ${d.yearMin}`);
+    if (d.budgetMin || d.budgetMax) details.push(`Budget : ${d.budgetMin || "?"}–${d.budgetMax || "?"} DA`);
+  } else if (d.budget) {
+    details.push(`Budget : ${d.budget} DA`);
+  }
+
+  return {
+    title,
+    category,
+    description: details.join(" · ") || "Détails à préciser — contactez-nous.",
+    wilaya: d.wilaya || undefined,
+    status: "published" as const,
+  };
+}
+
+export function LeadsTab({
+  initialLeads,
+  focusId = null,
+}: {
+  initialLeads: Lead[];
+  focusId?: string | null;
+}) {
   const [leads, setLeads] = useState(initialLeads);
   const [filterType, setFilterType] = useState<LeadType | "all">("all");
+  const [statusFilter, setStatusFilter] = useState<LeadStatus | "all">("all");
   const [loading, setLoading] = useState(false);
+  const [acceptingId, setAcceptingId] = useState<string | null>(null);
+  const [acceptedIds, setAcceptedIds] = useState<Set<string>>(new Set());
 
-  const filtered = useMemo(
-    () => (filterType === "all" ? leads : leads.filter((l) => l.type === filterType)),
-    [leads, filterType]
-  );
+  const filtered = useMemo(() => {
+    let list = filterType === "all" ? leads : leads.filter((l) => l.type === filterType);
+    list =
+      statusFilter === "all"
+        ? list.filter((l) => l.status !== "refused_archived")
+        : list.filter((l) => l.status === statusFilter);
+    return list;
+  }, [leads, filterType, statusFilter]);
+
+  useDeepLinkHighlight(focusId ? `lead-${focusId}` : null, filtered.length);
 
   async function refresh() {
     setLoading(true);
@@ -54,17 +173,115 @@ export function LeadsTab({ initialLeads }: { initialLeads: Lead[] }) {
     });
   }
 
-  async function remove(id: string) {
-    if (!confirm("Supprimer définitivement cette demande ?")) return;
-    setLeads((prev) => prev.filter((l) => l.id !== id));
-    await fetch(`/api/admin/leads?id=${id}`, { method: "DELETE" });
+  // Archivage doux : la demande n'est jamais supprimée, seulement masquée
+  // de la vue active ("Toutes") — elle reste consultable via le filtre
+  // "Archivées" et peut être restaurée à tout moment via le sélecteur de
+  // statut, informations client toujours conservées.
+  async function archive(id: string) {
+    await setStatus(id, "refused_archived");
+  }
+
+/** Enregistre le contact de la demande (nom/téléphone obligatoires) dans
+   *  Vendeurs ou Acheteurs selon le type, pour qu'il ne reste pas perdu dans
+   *  le texte brut de la demande, et renvoie son id pour qu'il soit lié à la
+   *  fiche créée ensuite (sellerId/buyerId) — sans ce lien, la pièce ou la
+   *  recherche n'apparaîtrait jamais dans l'historique du contact (onglets
+   *  Vendeurs/Acheteurs). findOrCreateSeller/Buyer dédoublonne par téléphone
+   *  côté serveur, donc accepter la même personne deux fois ne crée pas deux
+   *  fiches. */
+  async function registerContact(lead: Lead, endpoint: "sellers" | "buyers"): Promise<{ ok: boolean; id: string | null }> {
+    if (!lead.data.name || !lead.data.phone) return { ok: true, id: null }; // rien à enregistrer, pas bloquant
+    const res = await fetch(`/api/admin/${endpoint}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: lead.data.name,
+        phone: lead.data.phone,
+        whatsapp: lead.data.whatsapp || undefined,
+        wilaya: lead.data.wilaya || undefined,
+      }),
+    });
+    if (!res.ok) return { ok: false, id: null };
+    const json = await res.json().catch(() => null);
+    const contact = endpoint === "sellers" ? json?.seller : json?.buyer;
+    return { ok: true, id: typeof contact?.id === "string" ? contact.id : null };
+  }
+
+  async function accept(lead: Lead) {
+    setAcceptingId(lead.id);
+    try {
+      if (isAcceptableSellLead(lead)) {
+        const priceWanted = Number(lead.data.priceWanted);
+        const nameOrRef = lead.data.reference?.trim() || lead.data.description?.trim() || "Pièce à identifier";
+        const condition = ["neuf", "occasion", "renove"].includes(lead.data.condition ?? "")
+          ? lead.data.condition
+          : "occasion";
+        const description = lead.data.negotiable === "oui"
+          ? `${lead.data.description ?? ""} (prix négociable)`.trim()
+          : lead.data.description ?? "";
+        // Le vendeur doit exister AVANT la pièce pour pouvoir lui lier son id
+        // (sellerId) — sans quoi la pièce n'apparaîtrait jamais dans
+        // l'historique de ce vendeur.
+        const { ok: sellerOk, id: sellerId } = await registerContact(lead, "sellers");
+        const partRes = await fetch("/api/admin/parts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            category: EQUIPMENT_TYPE_TO_CATEGORY[lead.data.equipmentType ?? ""] ?? "autre",
+            name: nameOrRef,
+            reference: nameOrRef,
+            condition,
+            wilaya: lead.data.wilaya || undefined,
+            description,
+            price: priceWanted > 0 ? priceWanted : null,
+            priceOnRequest: !(priceWanted > 0),
+            photos: parsePhotos(lead.data.photos),
+            status: "draft",
+            sellerId,
+          }),
+        });
+        if (!partRes.ok) {
+          alert("Erreur lors de la création de la fiche.");
+          return;
+        }
+        if (!sellerOk) {
+          alert("Fiche créée, mais l'enregistrement du vendeur a échoué — à ajouter manuellement dans Vendeurs.");
+        }
+      } else if (isAcceptableBuyLead(lead)) {
+        // Même logique : l'acheteur doit exister avant la recherche pour lui
+        // être lié (buyerId).
+        const { ok: buyerOk, id: buyerId } = await registerContact(lead, "buyers");
+        const listingRes = await fetch("/api/admin/wanted-listings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...buildWantedListingFromBuyLead(lead), buyerId }),
+        });
+        if (!buyerOk) {
+          alert("Erreur lors de l'enregistrement de l'acheteur.");
+          return;
+        }
+        if (!listingRes.ok) {
+          alert("Acheteur enregistré, mais la publication sur la page Recherches a échoué — à créer manuellement.");
+        }
+      } else if (isAcceptableOfferLead(lead)) {
+        const { ok: sellerOk } = await registerContact(lead, "sellers");
+        if (!sellerOk) {
+          alert("Erreur lors de l'enregistrement du fournisseur.");
+          return;
+        }
+      }
+      setAcceptedIds((prev) => new Set(prev).add(lead.id));
+      await setStatus(lead.id, "accepted");
+    } finally {
+      setAcceptingId(null);
+    }
   }
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
-          {(["all", "buy", "sell", "service", "contact"] as const).map((type) => (
+          {(["all", "buy", "sell", "service", "contact", "offer"] as const).map((type) => (
             <button
               key={type}
               onClick={() => setFilterType(type)}
@@ -87,6 +304,22 @@ export function LeadsTab({ initialLeads }: { initialLeads: Lead[] }) {
         </button>
       </div>
 
+      <div className="mb-5 flex flex-wrap gap-2">
+        {STATUS_FILTER_OPTIONS.map((status) => (
+          <button
+            key={status}
+            onClick={() => setStatusFilter(status)}
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+              statusFilter === status
+                ? "bg-[var(--color-accent)] text-white"
+                : "bg-white text-[var(--color-text-muted)] ring-1 ring-[var(--color-border)]"
+            }`}
+          >
+            {STATUS_FILTER_LABELS[status]}
+          </button>
+        ))}
+      </div>
+
       {filtered.length === 0 ? (
         <p className="rounded-xl border border-dashed border-[var(--color-border)] bg-white p-10 text-center text-sm text-[var(--color-text-muted)]">
           Aucune demande pour le moment.
@@ -96,7 +329,10 @@ export function LeadsTab({ initialLeads }: { initialLeads: Lead[] }) {
           {filtered.map((lead) => (
             <div
               key={lead.id}
-              className="rounded-xl border border-[var(--color-border)] bg-white p-4 md:p-5"
+              id={`lead-${lead.id}`}
+              className={`rounded-xl border bg-white p-4 md:p-5 ${
+                lead.id === focusId ? "border-[var(--color-accent)] ring-2 ring-[var(--color-accent)]" : "border-[var(--color-border)]"
+              }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
@@ -108,6 +344,20 @@ export function LeadsTab({ initialLeads }: { initialLeads: Lead[] }) {
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
+                  {isAcceptableLead(lead) &&
+                    lead.status !== "accepted" &&
+                    lead.status !== "closed" &&
+                    lead.status !== "refused_archived" &&
+                    !acceptedIds.has(lead.id) && (
+                    <button
+                      onClick={() => accept(lead)}
+                      disabled={acceptingId === lead.id}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-ink)] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                    >
+                      <Check size={14} />
+                      {acceptingId === lead.id ? "..." : "Accepter"}
+                    </button>
+                  )}
                   <select
                     value={lead.status}
                     onChange={(e) => setStatus(lead.id, e.target.value as Lead["status"])}
@@ -119,24 +369,44 @@ export function LeadsTab({ initialLeads }: { initialLeads: Lead[] }) {
                       </option>
                     ))}
                   </select>
-                  <button
-                    onClick={() => remove(lead.id)}
-                    className="rounded-md p-1.5 text-red-500 hover:bg-red-50"
-                    aria-label="Supprimer"
-                  >
-                    <Trash2 size={15} />
-                  </button>
+                  {lead.status !== "refused_archived" && (
+                    <button
+                      onClick={() => archive(lead.id)}
+                      className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100"
+                      aria-label="Archiver"
+                      title="Archiver (jamais supprimé, restaurable via le statut)"
+                    >
+                      <Archive size={15} />
+                    </button>
+                  )}
                 </div>
               </div>
 
               <div className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
-                {Object.entries(lead.data).map(([key, value]) => (
-                  <div key={key} className="flex gap-1.5">
-                    <span className="shrink-0 font-medium text-[var(--color-text-muted)]">{key}:</span>
-                    <span className="text-[var(--color-text)]">{value}</span>
-                  </div>
-                ))}
+                {Object.entries(lead.data)
+                  .filter(([key]) => key !== "photos")
+                  .map(([key, value]) => (
+                    <div key={key} className="flex gap-1.5">
+                      <span className="shrink-0 font-medium text-[var(--color-text-muted)]">{key}:</span>
+                      <span className="text-[var(--color-text)]">{value}</span>
+                    </div>
+                  ))}
               </div>
+
+              {parsePhotos(lead.data.photos).length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {parsePhotos(lead.data.photos).map((url, i) => (
+                    <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- photos live on a user-configured Cloudinary domain, unknown at build time */}
+                      <img
+                        src={url}
+                        alt={`Photo ${i + 1}`}
+                        className="h-16 w-16 rounded-md border border-[var(--color-border)] object-cover"
+                      />
+                    </a>
+                  ))}
+                </div>
+              )}
 
               {(lead.data.phone || lead.data.email) && (
                 <div className="mt-3 flex flex-wrap gap-3 border-t border-[var(--color-border)] pt-3">
@@ -166,6 +436,19 @@ export function LeadsTab({ initialLeads }: { initialLeads: Lead[] }) {
                       <Mail size={13} /> Email
                     </a>
                   )}
+                </div>
+              )}
+
+              {acceptedIds.has(lead.id) && (
+                <div className="mt-3 border-t border-[var(--color-border)] pt-3">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                    <CheckCircle2 size={14} />
+                    {isAcceptableSellLead(lead)
+                      ? "Fiche créée en brouillon (à publier depuis l'onglet Pièces) et vendeur enregistré dans Vendeurs"
+                      : isAcceptableOfferLead(lead)
+                        ? "Fournisseur enregistré dans l'onglet Vendeurs"
+                        : "Acheteur enregistré dans Acheteurs et recherche publiée sur la page Recherches"}
+                  </span>
                 </div>
               )}
             </div>

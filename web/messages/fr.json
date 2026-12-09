@@ -1,26 +1,53 @@
 {
   "meta": {
-    "defaultTitle": "Jimi Renovation & Installation | Machines d'injection plastique & Automatisation industrielle",
-    "defaultDescription": "Spécialiste de la rénovation, du retrofit et de la maintenance des machines d'injection plastique en Algérie. Automatisation industrielle, PLC/HMI, vente et achat de machines d'occasion."
+    "defaultTitle": "JIMI Industrie | Machines, pièces et équipements industriels en Algérie",
+    "defaultDescription": "JIMI Industrie accompagne l'achat, la vente, la maintenance et l'automatisation de machines industrielles et de pièces détachées en Algérie : machines d'injection plastique, moules, pièces électriques, hydrauliques et mécaniques, PLC/HMI et variateurs."
   },
   "nav": {
     "home": "Accueil",
     "machines": "Machines",
+    "machinesShort": "Machines",
     "buy": "Acheter une machine",
     "buyShort": "Acheter",
     "sell": "Vendre une machine",
     "sellShort": "Vendre",
     "services": "Services",
+    "pieces": "Pièces industrielles",
+    "piecesShort": "Pièces",
+    "moulesShort": "Moules",
+    "acheter": "Acheter",
+    "vendre": "Vendre",
     "realisations": "Réalisations",
+    "recherches": "Recherches",
     "blog": "Conseils & Actualités",
     "blogShort": "Conseils",
     "contact": "Contact",
+    "search": "Rechercher",
+    "searchPlaceholder": "Rechercher une machine, une pièce, une référence...",
+    "machinesMenu": {
+      "available": "Machines disponibles",
+      "sell": "Vente de machines",
+      "buy": "Achat de machines"
+    },
+    "piecesMenu": {
+      "electrique": "Pièces électriques",
+      "electronique": "Pièces électroniques",
+      "hydraulique": "Pièces hydrauliques",
+      "mecanique": "Pièces mécaniques",
+      "automatisme": "Automatisme",
+      "plc-hmi": "PLC / HMI",
+      "variateurs": "Variateurs",
+      "servo-moteurs": "Servo moteurs",
+      "autre": "Autres pièces",
+      "sell": "Vendre une pièce"
+    },
     "servicesMenu": {
       "renovation": "Rénovation de machines d'injection",
       "automation": "Automatisation industrielle",
       "maintenance": "Maintenance & dépannage"
     },
-    "getQuote": "Demander un devis"
+    "getQuote": "Demander un devis",
+    "realEstateShort": "Immobilier"
   },
   "cta": {
     "viewMachines": "Voir les machines",
@@ -29,22 +56,29 @@
     "whatsapp": "Discuter sur WhatsApp",
     "getQuote": "Demander un devis",
     "viewDetails": "Voir la machine",
-    "contactWhatsapp": "Contacter par WhatsApp",
+    "imInterested": "Je suis intéressé",
     "requestInfo": "Demander plus d'informations",
     "scheduleInspection": "Prendre rendez-vous pour inspection",
     "proposeMachine": "Proposer ma machine",
+    "sellEquipment": "Vendre un équipement",
+    "searchPart": "Chercher une pièce",
+    "acheter": "Acheter",
+    "vendre": "Vendre",
+    "requestEquipment": "Demander un équipement",
+    "seeWanted": "Voir les recherches en cours",
     "sendMyRequest": "Envoyer ma demande",
     "viewAll": "Voir tout",
     "readMore": "Lire l'article",
     "learnMore": "En savoir plus",
     "backToMachines": "Retour aux machines",
     "backToBlog": "Retour aux articles",
+    "backToRealisations": "Retour aux réalisations",
     "callNow": "Appeler maintenant"
   },
   "hero": {
-    "badge": "Automaticien industriel — Injection plastique",
-    "title": "Machines d'injection plastique & Solutions d'automatisation industrielle",
-    "subtitle": "Rénovation, modernisation, dépannage et mise en relation pour l'achat et la vente de machines d'injection en Algérie.",
+    "badge": "Plateforme industrielle — Machines, pièces & automatisation",
+    "title": "Machines, pièces et équipements industriels en Algérie",
+    "subtitle": "Vente, achat, maintenance, rénovation et automatisation de machines et équipements industriels.",
     "stat1Value": "PLC / HMI",
     "stat1Label": "Retrofit & mise en service",
     "stat2Value": "100%",
@@ -70,27 +104,93 @@
       "action": "Demander un devis"
     }
   },
+  "explainerVideo": {
+    "title": "Comment fonctionne JIMI Industrie ?",
+    "subtitle": "Une courte vidéo pour comprendre comment acheter, vendre ou demander un service sur le site."
+  },
   "home": {
+    "categories": {
+      "eyebrow": "Nos domaines",
+      "title": "Machines, pièces et services industriels",
+      "subtitle": "JIMI Industrie vend, achète et met en relation autour du matériel industriel — et propose des services techniques associés.",
+      "viewMore": "Voir plus",
+      "machines": {
+        "label": "Machines industrielles"
+      },
+      "pieces": {
+        "label": "Pièces industrielles"
+      },
+      "moules": {
+        "label": "Moules"
+      },
+      "electrique": {
+        "label": "Électricité & électronique"
+      },
+      "hydraulique": {
+        "label": "Hydraulique"
+      },
+      "automatisation": {
+        "label": "Automatisation"
+      },
+      "maintenance": {
+        "label": "Maintenance"
+      },
+      "retrofit": {
+        "label": "Retrofit"
+      }
+    },
     "featuredMachines": {
       "title": "Machines à la une",
-      "subtitle": "Une sélection de machines d'injection actuellement suivies par Jimi Renovation & Installation.",
-      "demoNotice": "Données de démonstration — les machines réellement disponibles seront publiées ici.",
-      "viewAll": "Voir toutes les machines"
+      "subtitle": "Une sélection de machines d'injection actuellement suivies par JIMI Industrie.",
+      "viewAll": "Voir toutes les machines",
+      "emptyTitle": "Aucune machine en ligne pour le moment",
+      "emptySubtitle": "Notre sélection est en cours de constitution. Décrivez-nous votre besoin : nous recherchons activement dans notre réseau."
+    },
+    "newArrivals": {
+      "eyebrow": "Nouveautés",
+      "title": "Derniers ajouts",
+      "subtitle": "Les dernières machines et pièces ajoutées à notre catalogue.",
+      "machinesLabel": "Machines",
+      "partsLabel": "Pièces industrielles"
     },
     "services": {
       "title": "Nos domaines d'expertise",
       "subtitle": "Une expertise technique complète autour de la machine d'injection plastique, de sa rénovation à sa remise en production."
     },
     "whyUs": {
-      "title": "Pourquoi choisir Jimi ?",
+      "title": "Pourquoi choisir JIMI Industrie ?",
       "subtitle": "Un interlocuteur technique unique, qui connaît réellement la machine — pas seulement le marché.",
       "items": [
-        { "icon": "wrench", "title": "Expertise technique", "desc": "Intervention directe sur PLC, HMI, variateurs, servo et circuits de commande." },
-        { "icon": "factory", "title": "Spécialiste machines d'injection", "desc": "Connaissance approfondie des machines hydrauliques, servo et hybrides." },
-        { "icon": "cpu", "title": "Automatisation industrielle", "desc": "Programmation, retrofit et intégration de systèmes de contrôle modernes." },
-        { "icon": "search", "title": "Diagnostic technique", "desc": "Analyse rigoureuse avant toute intervention ou recommandation d'achat." },
-        { "icon": "handshake", "title": "Accompagnement achat/vente", "desc": "Un regard technique sur chaque transaction, pas seulement commercial." },
-        { "icon": "map", "title": "Intervention en Algérie", "desc": "Déplacement possible partout en Algérie selon les projets." }
+        {
+          "icon": "wrench",
+          "title": "Expertise technique",
+          "desc": "Intervention directe sur PLC, HMI, variateurs, servo et circuits de commande."
+        },
+        {
+          "icon": "factory",
+          "title": "Spécialiste machines d'injection",
+          "desc": "Connaissance approfondie des machines hydrauliques, servo et hybrides."
+        },
+        {
+          "icon": "cpu",
+          "title": "Automatisation industrielle",
+          "desc": "Programmation, retrofit et intégration de systèmes de contrôle modernes."
+        },
+        {
+          "icon": "search",
+          "title": "Diagnostic technique",
+          "desc": "Analyse rigoureuse avant toute intervention ou recommandation d'achat."
+        },
+        {
+          "icon": "handshake",
+          "title": "Accompagnement achat/vente",
+          "desc": "Un regard technique sur chaque transaction, pas seulement commercial."
+        },
+        {
+          "icon": "map",
+          "title": "Intervention en Algérie",
+          "desc": "Déplacement possible partout en Algérie (Alger, Oran, Sétif, Blida, Constantine, Annaba...) selon la nature et la localisation du projet."
+        }
       ]
     },
     "intermediation": {
@@ -123,38 +223,74 @@
           "Inspection technique si nécessaire"
         ]
       },
-      "disclaimer": "Jimi Renovation & Installation agit en tant qu'intermédiaire technique. Chaque transaction reste sous la responsabilité directe de l'acheteur et du vendeur."
+      "disclaimer": "JIMI Industrie agit en tant qu'intermédiaire technique. Chaque transaction reste sous la responsabilité directe de l'acheteur et du vendeur."
     },
     "beforeAfter": {
       "title": "Avant / Après",
       "subtitle": "Des interventions concrètes qui remettent une machine en état de production.",
       "items": [
-        { "before": "Ancienne armoire électrique", "after": "Nouvelle armoire automatisée" },
-        { "before": "Ancien système de commande", "after": "PLC + HMI moderne" },
-        { "before": "Machine à l'arrêt", "after": "Machine remise en service" }
+        {
+          "before": "Ancienne armoire électrique",
+          "after": "Nouvelle armoire automatisée"
+        },
+        {
+          "before": "Ancien système de commande",
+          "after": "PLC + HMI moderne"
+        },
+        {
+          "before": "Machine à l'arrêt",
+          "after": "Machine remise en service"
+        }
       ]
     },
     "realisations": {
       "title": "Nos réalisations",
-      "subtitle": "Un aperçu de projets de rénovation et de mise en service accompagnés par Jimi.",
-      "viewAll": "Voir toutes les réalisations"
+      "subtitle": "Un aperçu de projets de rénovation et de mise en service accompagnés par JIMI.",
+      "viewAll": "Voir toutes les réalisations",
+      "emptyTitle": "Nos réalisations arrivent bientôt",
+      "emptySubtitle": "Cet espace présentera nos projets de rénovation, dépannage et mise en service au fur et à mesure. Pour un aperçu concret de notre travail, contactez-nous directement."
     },
     "process": {
       "title": "Notre processus",
       "subtitle": "Une méthode claire, du premier contact à la remise en production.",
       "steps": [
-        { "number": "01", "title": "Analyse", "desc": "Nous identifions la machine, le besoin ou le problème rencontré." },
-        { "number": "02", "title": "Diagnostic", "desc": "Un examen technique rigoureux détermine l'origine exacte du problème." },
-        { "number": "03", "title": "Proposition", "desc": "Nous présentons une solution claire et une estimation du coût." },
-        { "number": "04", "title": "Intervention", "desc": "Rénovation, dépannage ou mise en service, selon le besoin identifié." },
-        { "number": "05", "title": "Tests", "desc": "Vérification complète du cycle et de toutes les fonctions de la machine." },
-        { "number": "06", "title": "Livraison", "desc": "La machine est remise en état de marche, prête pour la production." }
+        {
+          "number": "01",
+          "title": "Analyse",
+          "desc": "Nous identifions la machine, le besoin ou le problème rencontré."
+        },
+        {
+          "number": "02",
+          "title": "Diagnostic",
+          "desc": "Un examen technique rigoureux détermine l'origine exacte du problème."
+        },
+        {
+          "number": "03",
+          "title": "Proposition",
+          "desc": "Nous présentons une solution claire et une estimation du coût."
+        },
+        {
+          "number": "04",
+          "title": "Intervention",
+          "desc": "Rénovation, dépannage ou mise en service, selon le besoin identifié."
+        },
+        {
+          "number": "05",
+          "title": "Tests",
+          "desc": "Vérification complète du cycle et de toutes les fonctions de la machine."
+        },
+        {
+          "number": "06",
+          "title": "Livraison",
+          "desc": "La machine est remise en état de marche, prête pour la production."
+        }
       ]
     },
     "testimonials": {
       "title": "Témoignages clients",
-      "subtitle": "Cet espace accueillera prochainement les retours de nos clients.",
-      "emptyState": "Les témoignages clients seront publiés ici au fur et à mesure des projets réalisés."
+      "subtitle": "Ce que nos clients disent de notre travail.",
+      "emptyState": "Les témoignages clients seront publiés ici au fur et à mesure des projets réalisés.",
+      "cta": "Laisser un avis"
     },
     "faq": {
       "title": "Questions fréquentes",
@@ -169,16 +305,25 @@
   },
   "machines": {
     "pageTitle": "Machines d'injection disponibles",
-    "pageSubtitle": "Machines suivies par Jimi Renovation & Installation, avec vérification technique de premier niveau.",
-    "demoBanner": "Les fiches ci-dessous sont des exemples de démonstration destinés à illustrer le fonctionnement du site. Elles ne correspondent pas à des machines réellement en vente.",
+    "pageSubtitle": "Machines suivies par JIMI Industrie, avec vérification technique de premier niveau.",
+    "seoTitle": "Vente de machines industrielles Algérie | JIMI Industrie",
+    "seoDescription": "Vente de machines d'injection plastique industrielles en Algérie : catalogue vérifié, prix ou prix sur demande, intermédiation sécurisée par JIMI Industrie.",
+    "emptyCatalog": {
+      "title": "Aucune machine disponible actuellement",
+      "subtitle": "Notre catalogue est en cours de constitution. Décrivez-nous votre besoin et nous vous recontactons avec des propositions correspondantes."
+    },
     "filters": {
       "title": "Filtrer les machines",
+      "search": "Recherche",
+      "searchPlaceholder": "Marque, modèle, référence...",
       "brand": "Marque",
       "allBrands": "Toutes les marques",
       "type": "Type",
       "allTypes": "Tous les types",
       "status": "Disponibilité",
       "allStatus": "Toutes",
+      "activity": "Vente / Location",
+      "allActivities": "Toutes",
       "tonnageMin": "Tonnage min.",
       "tonnageMax": "Tonnage max.",
       "reset": "Réinitialiser",
@@ -188,30 +333,376 @@
     "noResults": "Aucune machine ne correspond à vos critères. Essayez d'élargir votre recherche ou envoyez-nous votre demande directement.",
     "noResultsCta": "Envoyer ma demande",
     "priceOnRequest": "Prix sur demande",
+    "videoBadge": "Vidéo disponible",
     "notFoundBanner": {
       "title": "Vous ne trouvez pas la machine qu'il vous faut ?",
       "subtitle": "Décrivez-nous votre besoin exact : tonnage, marque, budget. Nous cherchons pour vous.",
       "cta": "Je cherche une machine"
     }
   },
+  "pieces": {
+    "eyebrow": "Pièces industrielles",
+    "pageTitle": "Pièces industrielles",
+    "pageSubtitle": "Un large catalogue de pièces détachées pour machines industrielles : électriques, électroniques, hydrauliques, mécaniques, automatisme, PLC/HMI, variateurs, servo moteurs et moules — neuves, d'occasion ou rénovées.",
+    "seoTitle": "Pièces industrielles Algérie | Électrique, électronique, hydraulique, mécanique",
+    "seoDescription": "Catalogue de pièces industrielles en Algérie : pièces électriques, électroniques, hydrauliques, mécaniques, automatisme, PLC/HMI, variateurs et servo moteurs. Neuves, d'occasion ou rénovées.",
+    "viewCategory": "Voir la catégorie",
+    "viewGrid": "Grille",
+    "viewList": "Liste",
+    "reference": "Réf.",
+    "requestPrice": "Demander le prix",
+    "whatsappRequest": "Bonjour JIMI, je souhaite avoir le prix de la pièce \"{name}\" (réf. {reference}).",
+    "condition": {
+      "neuf": "Neuve",
+      "occasion": "Occasion",
+      "renove": "Rénovée"
+    },
+    "emptyCategory": {
+      "title": "Aucune pièce disponible actuellement dans cette catégorie",
+      "subtitle": "Notre catalogue de pièces est en cours de constitution. Décrivez-nous la référence recherchée et nous vous recontactons rapidement."
+    },
+    "applicationsTitle": "Applications courantes",
+    "faqTitle": "Questions fréquentes",
+    "relatedTitle": "Autres catégories",
+    "notFoundBanner": {
+      "title": "Vous ne trouvez pas la référence exacte ?",
+      "subtitle": "Décrivez-nous la pièce recherchée : nous la cherchons dans notre réseau.",
+      "cta": "Demander cet équipement"
+    },
+    "categories": {
+      "electrique": {
+        "title": "Pièces électriques",
+        "description": "Contacteurs, relais, disjoncteurs, sectionneurs, câblage industriel, alimentations et protections électriques pour machines et installations industrielles.",
+        "seoTitle": "Pièces électriques industrielles Algérie",
+        "seoDescription": "Contacteurs, relais, disjoncteurs, sectionneurs, câblage et alimentations électriques pour machines industrielles en Algérie.",
+        "examples": [
+          "Contacteurs",
+          "Relais électriques",
+          "Disjoncteurs",
+          "Sectionneurs",
+          "Câblage industriel",
+          "Alimentations",
+          "Protections électriques"
+        ],
+        "applications": [
+          "Armoires électriques industrielles",
+          "Tableaux de distribution",
+          "Circuits de puissance des machines d'injection",
+          "Protection moteur",
+          "Installations de production"
+        ],
+        "servicesNote": "Ces pièces sont souvent remplacées lors d'une rénovation ou d'un dépannage électrique. Notre équipe intervient sur le diagnostic et le remplacement dans le cadre de nos services de maintenance et de rénovation.",
+        "faq": [
+          {
+            "q": "Comment savoir si un contacteur ou un relais est défectueux ?",
+            "a": "Les signes courants sont un moteur qui ne démarre plus, un bruit de claquement anormal, ou une machine qui se met en défaut électrique de façon répétée. Un diagnostic sur site permet de confirmer la panne avant remplacement."
+          },
+          {
+            "q": "Proposez-vous le remplacement de ces pièces sur site ?",
+            "a": "Oui, via notre service de maintenance et dépannage, avec un diagnostic préalable pour identifier la cause réelle de la panne."
+          }
+        ]
+      },
+      "electronique": {
+        "title": "Pièces électroniques",
+        "description": "Cartes électroniques, capteurs, cartes de commande, modules et composants électroniques pour machines industrielles.",
+        "seoTitle": "Pièces électroniques industrielles Algérie",
+        "seoDescription": "Cartes électroniques, capteurs, cartes de commande et composants électroniques pour machines industrielles en Algérie.",
+        "examples": [
+          "Cartes électroniques",
+          "Capteurs",
+          "Cartes de commande",
+          "Modules électroniques",
+          "Composants électroniques"
+        ],
+        "applications": [
+          "Cartes de commande de machines d'injection",
+          "Systèmes d'acquisition de capteurs",
+          "Régulation de température",
+          "Modules d'interface PLC"
+        ],
+        "servicesNote": "Une carte électronique défaillante est une cause fréquente d'arrêt de production. Nous diagnostiquons la panne avant de proposer un remplacement, dans le cadre de nos interventions de maintenance.",
+        "faq": [
+          {
+            "q": "Une carte électronique en panne peut-elle être réparée ?",
+            "a": "Cela dépend du composant en cause. Un diagnostic précis permet de déterminer si une réparation ciblée est possible ou si un remplacement est nécessaire."
+          },
+          {
+            "q": "Comment identifier la référence exacte de ma carte ?",
+            "a": "Envoyez-nous une photo de la carte (référence, marque) par WhatsApp : nous vous aidons à identifier la pièce correspondante."
+          }
+        ]
+      },
+      "hydraulique": {
+        "title": "Pièces hydrauliques",
+        "description": "Pompes hydrauliques, vérins, distributeurs, électrovannes, flexibles, raccords et composants hydrauliques.",
+        "seoTitle": "Pièces hydrauliques industrielles Algérie",
+        "seoDescription": "Pompes hydrauliques, vérins, distributeurs, électrovannes, flexibles, raccords et composants hydrauliques pour machines industrielles en Algérie.",
+        "examples": [
+          "Pompes hydrauliques",
+          "Vérins",
+          "Distributeurs",
+          "Électrovannes",
+          "Flexibles",
+          "Raccords",
+          "Composants hydrauliques"
+        ],
+        "applications": [
+          "Circuits de serrage et d'injection des presses",
+          "Systèmes de levage",
+          "Vérins de fermeture moule",
+          "Groupes hydrauliques industriels"
+        ],
+        "servicesNote": "Une fuite ou une perte de pression hydraulique impacte directement le cycle de production. Nous intervenons pour le diagnostic, la réparation et le remplacement des composants hydrauliques.",
+        "faq": [
+          {
+            "q": "Quels sont les signes d'une pompe hydraulique en fin de vie ?",
+            "a": "Une baisse de pression, un bruit anormal, une surchauffe de l'huile ou un cycle ralenti sont des signes fréquents à faire vérifier rapidement."
+          },
+          {
+            "q": "Faut-il vidanger l'huile hydraulique lors d'un remplacement de pièce ?",
+            "a": "Cela dépend de l'état de l'huile et de la pièce remplacée. Un contrôle est recommandé, notamment après une panne de pompe."
+          }
+        ]
+      },
+      "mecanique": {
+        "title": "Pièces mécaniques",
+        "description": "Roulements, courroies, engrenages, pignons, arbres, accouplements et pièces mécaniques industrielles.",
+        "seoTitle": "Pièces mécaniques industrielles Algérie",
+        "seoDescription": "Roulements, courroies, engrenages, pignons, arbres, accouplements et pièces mécaniques industrielles disponibles en Algérie.",
+        "examples": [
+          "Roulements",
+          "Courroies",
+          "Engrenages",
+          "Pignons",
+          "Arbres",
+          "Accouplements",
+          "Pièces mécaniques industrielles"
+        ],
+        "applications": [
+          "Systèmes de transmission des machines industrielles",
+          "Convoyeurs",
+          "Mécanismes d'ouverture/fermeture des presses",
+          "Équipements de production"
+        ],
+        "servicesNote": "L'usure mécanique est progressive : un roulement ou une courroie négligés peuvent provoquer une panne plus lourde. Un contrôle préventif limite les arrêts imprévus.",
+        "faq": [
+          {
+            "q": "À quelle fréquence remplacer les roulements d'une machine industrielle ?",
+            "a": "Cela dépend de l'usage et des conditions de travail. Un contrôle régulier (bruit, vibration, jeu) permet d'anticiper le remplacement avant la panne."
+          },
+          {
+            "q": "Proposez-vous un contrôle mécanique préventif ?",
+            "a": "Oui, dans le cadre de nos services de maintenance, avec un diagnostic sur site."
+          }
+        ]
+      },
+      "automatisme": {
+        "title": "Automatisme industriel",
+        "description": "Capteurs de position, détecteurs, actionneurs, boutons et éléments de commande pour lignes de production automatisées.",
+        "seoTitle": "Pièces d'automatisme industriel Algérie",
+        "seoDescription": "Capteurs de position, détecteurs, actionneurs et composants d'automatisme industriel pour machines et lignes de production en Algérie.",
+        "examples": [
+          "Capteurs de position",
+          "Détecteurs",
+          "Actionneurs",
+          "Boutons de commande",
+          "Éléments d'automatisme"
+        ],
+        "applications": [
+          "Détection de position sur lignes de production",
+          "Sécurité machine",
+          "Comptage et tri automatisé",
+          "Boutons et pupitres de commande"
+        ],
+        "servicesNote": "Ces composants sont au cœur de l'automatisation de vos lignes. Nous intervenons sur l'installation, le remplacement et l'intégration de capteurs et d'éléments de commande.",
+        "faq": [
+          {
+            "q": "Un capteur de position défectueux peut-il bloquer toute une ligne ?",
+            "a": "Oui, notamment sur les lignes automatisées où un défaut de détection déclenche un arrêt de sécurité. Un diagnostic rapide permet d'identifier le capteur en cause."
+          },
+          {
+            "q": "Intervenez-vous sur l'intégration de nouveaux capteurs ?",
+            "a": "Oui, dans le cadre de nos services d'automatisation industrielle."
+          }
+        ]
+      },
+      "plc-hmi": {
+        "title": "PLC / HMI",
+        "description": "Automates programmables (PLC), écrans et pupitres de commande (HMI) pour le pilotage et la supervision de machines industrielles.",
+        "seoTitle": "PLC HMI Algérie — automates et pupitres industriels",
+        "seoDescription": "Automates programmables (PLC) et écrans de commande (HMI) pour machines industrielles, neufs ou d'occasion, disponibles en Algérie.",
+        "examples": [
+          "Automates programmables",
+          "Écrans HMI",
+          "Pupitres de commande",
+          "Modules d'entrées/sorties"
+        ],
+        "applications": [
+          "Pilotage de presses à injection",
+          "Supervision de lignes de production",
+          "Interfaces opérateur (HMI)",
+          "Automates de commande"
+        ],
+        "servicesNote": "Le remplacement d'un PLC ou d'un écran HMI nécessite souvent une reprogrammation ou une adaptation du programme existant. Nous accompagnons cette étape dans le cadre de nos services d'automatisation.",
+        "faq": [
+          {
+            "q": "Peut-on remplacer un ancien PLC par un modèle plus récent ?",
+            "a": "Oui, c'est une opération courante de retrofit. Elle nécessite généralement une reprise du programme existant, adaptée au nouveau matériel."
+          },
+          {
+            "q": "Que faire si l'écran HMI ne répond plus ?",
+            "a": "Un diagnostic permet de déterminer si le problème vient de l'écran, du câblage ou du programme. Contactez-nous pour une évaluation."
+          }
+        ]
+      },
+      "variateurs": {
+        "title": "Variateurs",
+        "description": "Variateurs de fréquence et de vitesse pour moteurs électriques industriels, adaptés à la rénovation et à la maintenance de machines.",
+        "seoTitle": "Variateur industriel Algérie",
+        "seoDescription": "Variateurs de fréquence et de vitesse pour moteurs industriels, neufs ou d'occasion, disponibles en Algérie.",
+        "examples": [
+          "Variateurs de fréquence",
+          "Variateurs de vitesse",
+          "Accessoires de variateurs"
+        ],
+        "applications": [
+          "Régulation de vitesse des moteurs de presses",
+          "Pompes hydrauliques à débit variable",
+          "Convoyeurs et systèmes d'entraînement",
+          "Ventilation industrielle"
+        ],
+        "servicesNote": "Un variateur mal réglé ou en défaut peut provoquer une surconsommation ou un arrêt machine. Nous intervenons sur le diagnostic, le paramétrage et le remplacement.",
+        "faq": [
+          {
+            "q": "Comment savoir si un variateur de fréquence est en cause dans une panne moteur ?",
+            "a": "Un code défaut affiché sur le variateur, une surchauffe ou un moteur qui ne répond plus aux consignes sont des indices à vérifier en priorité."
+          },
+          {
+            "q": "Le remplacement d'un variateur nécessite-t-il un reparamétrage ?",
+            "a": "Oui, les paramètres doivent être adaptés au moteur et à l'application. Nous nous en chargeons lors du remplacement."
+          }
+        ]
+      },
+      "servo-moteurs": {
+        "title": "Servo moteurs",
+        "description": "Servomoteurs, drivers et encodeurs pour machines industrielles nécessitant un positionnement précis et une automatisation avancée.",
+        "seoTitle": "Servo moteur industriel Algérie",
+        "seoDescription": "Servomoteurs, drivers et encodeurs pour machines industrielles en Algérie, neufs ou d'occasion.",
+        "examples": [
+          "Servomoteurs",
+          "Drivers servo",
+          "Encodeurs"
+        ],
+        "applications": [
+          "Axes de précision des presses à injection",
+          "Robots de prélèvement (pick and place)",
+          "Systèmes de dosage",
+          "Machines nécessitant un positionnement précis"
+        ],
+        "servicesNote": "Un servomoteur ou son driver en défaut affecte directement la précision de production. Nous intervenons sur le diagnostic et le remplacement, avec reprise des paramètres si nécessaire.",
+        "faq": [
+          {
+            "q": "Quels signes indiquent un problème de servomoteur ?",
+            "a": "Une perte de précision, un bruit anormal, une erreur de position ou un code défaut sur le driver sont les signes les plus fréquents."
+          },
+          {
+            "q": "Un servomoteur remplacé doit-il être reconfiguré ?",
+            "a": "Oui, les paramètres du driver doivent être adaptés au nouveau moteur pour garantir la précision de fonctionnement."
+          }
+        ]
+      },
+      "moules": {
+        "title": "Moules",
+        "description": "Moules d'injection plastique, moules industriels, pièces et accessoires de moules.",
+        "seoTitle": "Moules injection plastique Algérie",
+        "seoDescription": "Moules d'injection plastique, moules industriels et pièces/accessoires de moules disponibles en Algérie.",
+        "examples": [
+          "Moules d'injection plastique",
+          "Moules industriels",
+          "Pièces et accessoires de moules"
+        ],
+        "applications": [
+          "Production de pièces plastiques en série",
+          "Moules multi-empreintes",
+          "Outillages spécifiques (automobile, emballage, électroménager...)",
+          "Moules de prototypage"
+        ],
+        "servicesNote": "Un moule mal entretenu perd en précision et en durée de vie. Nous accompagnons son diagnostic, sa réparation et sa remise en état lorsque c'est possible.",
+        "faq": [
+          {
+            "q": "Un moule endommagé peut-il être réparé plutôt que remplacé ?",
+            "a": "Dans de nombreux cas oui, selon la nature du dommage (usure, fissure, empreinte abîmée). Un diagnostic technique permet d'évaluer la faisabilité."
+          },
+          {
+            "q": "Comment estimer la valeur d'un moule d'occasion ?",
+            "a": "L'état général, le nombre d'empreintes, la matière usinée et l'historique d'utilisation sont les critères principaux pris en compte."
+          }
+        ]
+      },
+      "autre": {
+        "title": "Autres pièces industrielles",
+        "description": "Pièces et composants industriels divers ne correspondant à aucune catégorie ci-dessus — décrivez-nous votre besoin, nous vérifions notre stock et notre réseau de fournisseurs.",
+        "seoTitle": "Autres pièces industrielles Algérie",
+        "seoDescription": "Pièces et composants industriels divers pour machines et équipements, en dehors des catégories électrique, hydraulique, mécanique, automatisme et moules — Algérie.",
+        "examples": [
+          "Visserie industrielle",
+          "Joints et étanchéité",
+          "Roulements",
+          "Courroies et poulies",
+          "Capteurs",
+          "Accessoires divers"
+        ],
+        "applications": [
+          "Maintenance générale des machines",
+          "Réparations ponctuelles",
+          "Pièces d'usure courantes",
+          "Accessoires de production"
+        ],
+        "servicesNote": "Si la pièce que vous cherchez ne correspond à aucune catégorie précise, décrivez-la nous : nous vérifions notre stock et notre réseau de fournisseurs avant de vous proposer une solution.",
+        "faq": [
+          {
+            "q": "Je ne trouve pas la pièce que je cherche, que faire ?",
+            "a": "Contactez-nous en décrivant la pièce (photo, référence si disponible, machine concernée) : nous recherchons dans notre stock et notre réseau de fournisseurs pour vous proposer une solution rapidement."
+          },
+          {
+            "q": "Proposez-vous des pièces sur mesure ou spécifiques à une marque ?",
+            "a": "Nous pouvons rechercher des pièces spécifiques selon la marque et le modèle de votre machine. Contactez-nous avec les détails techniques pour une recherche ciblée."
+          }
+        ]
+      }
+    },
+    "allCategories": "Toutes les pièces",
+    "searchPlaceholder": "Rechercher par nom, référence, marque...",
+    "noSearchResults": "Aucune pièce ne correspond à votre recherche. Essayez un autre terme ou contactez-nous directement."
+  },
   "badges": {
-    "disponible": "Disponible",
-    "vendue": "Vendue",
-    "reservee": "Réservée",
-    "nouveau": "Nouveau"
+    "published": "Disponible",
+    "sold": "Vendue",
+    "reserved": "Réservée",
+    "promo": "Promo"
+  },
+  "activity": {
+    "vente": "À vendre",
+    "location": "À louer"
   },
   "machineDetail": {
     "galleryTitle": "Galerie photos",
+    "videoSectionTitle": "Voir la machine en fonctionnement",
     "specsTitle": "Fiche technique",
     "descriptionTitle": "Description technique",
     "worksTitle": "Travaux effectués",
     "defectsTitle": "Points d'attention / défauts éventuels",
     "accessoriesTitle": "Accessoires inclus",
     "interestedTitle": "Intéressé par cette machine ?",
-    "interestedSubtitle": "Contactez-nous pour obtenir plus d'informations ou organiser une inspection technique.",
+    "interestedSubtitle": "Laissez-nous vos coordonnées : JIMI vous met en relation avec le vendeur en toute confidentialité.",
+    "interestDefaultMessage": "Bonjour, je suis intéressé(e) par la machine {machine}. Je souhaite avoir plus d'informations.",
+    "interestSuccessTitle": "Votre demande a bien été reçue",
+    "interestSuccessMessage": "Merci. Votre demande a bien été reçue. Notre équipe vous contactera prochainement.",
     "specs": {
       "brand": "Marque",
       "model": "Modèle",
+      "reference": "Référence",
       "year": "Année",
       "tonnage": "Tonnage",
       "clampingForce": "Force de fermeture",
@@ -233,6 +724,8 @@
   "buyPage": {
     "title": "Je cherche une machine",
     "subtitle": "Décrivez précisément votre besoin : nous recherchons activement la machine correspondante dans notre réseau.",
+    "seoTitle": "Achat de machines industrielles Algérie | JIMI Industrie",
+    "seoDescription": "Achat de machines d'injection plastique industrielles en Algérie : décrivez votre besoin, JIMI Industrie recherche la machine correspondante dans son réseau.",
     "successTitle": "Votre demande a bien été envoyée",
     "successMessage": "Merci, votre recherche a été enregistrée. Nous revenons vers vous rapidement avec des propositions correspondant à votre besoin.",
     "sections": {
@@ -242,33 +735,212 @@
   },
   "sellPage": {
     "title": "Vous souhaitez vendre votre machine ?",
-    "intro": "Si vous possédez une machine d'injection et souhaitez la vendre, transmettez-nous ses informations : nous vous aidons à trouver un acheteur sérieux.",
+    "intro": "JIMI analyse votre machine et vous accompagne dans sa mise en relation avec des acheteurs potentiels. Vos coordonnées ne sont jamais affichées publiquement : c'est JIMI qui fait l'intermédiaire avec les acheteurs intéressés.",
+    "privacyNote": "Vos coordonnées restent privées et ne sont visibles que par notre équipe — elles n'apparaissent jamais sur l'annonce publique.",
     "successTitle": "Votre machine a bien été soumise",
-    "successMessage": "Merci, votre annonce a été transmise à notre équipe. Nous vous recontactons pour valider les détails et la mettre en visibilité.",
+    "successMessage": "Merci, votre annonce a été transmise à notre équipe pour vérification. Une fois validée, elle sera publiée sur le site — nous vous recontactons si besoin de précisions.",
     "sections": {
       "machine": "Informations sur la machine",
       "contact": "Vos coordonnées",
       "media": "Photos et vidéo"
     }
   },
+  "sellEquipment": {
+    "eyebrow": "Vendre un équipement",
+    "pageTitle": "Vendre un équipement",
+    "pageSubtitle": "Machine industrielle, pièce détachée ou moule : dites-nous ce que vous souhaitez vendre, nous vous recontactons rapidement.",
+    "seoTitle": "Vendre un équipement industriel Algérie | JIMI Industrie",
+    "seoDescription": "Vendez une machine industrielle, une pièce détachée ou un moule en Algérie : décrivez votre équipement, JIMI Industrie vous recontacte rapidement.",
+    "typePrompt": "Que souhaitez-vous vendre ?",
+    "changeType": "Changer le type d'équipement",
+    "successTitle": "Votre proposition a bien été envoyée",
+    "successMessage": "Merci, nous avons bien reçu les informations sur votre équipement. Notre équipe vous recontacte rapidement.",
+    "sections": {
+      "equipment": "Informations sur l'équipement",
+      "contact": "Vos coordonnées",
+      "media": "Photos"
+    },
+    "types": {
+      "machine": {
+        "label": "Machine industrielle",
+        "description": "Presse à injection, ligne de production, équipement complet"
+      },
+      "piece": {
+        "label": "Pièce détachée",
+        "description": "Électronique, hydraulique, mécanique..."
+      },
+      "moule": {
+        "label": "Moule",
+        "description": "Moule d'injection plastique ou moule industriel"
+      },
+      "autre": {
+        "label": "Autre",
+        "description": "Un autre type d'équipement industriel"
+      }
+    }
+  },
+  "catalogueHub": {
+    "eyebrow": "Acheter",
+    "pageTitle": "Que recherchez-vous ?",
+    "pageSubtitle": "Parcourez notre catalogue par catégorie : machines industrielles, pièces détachées ou moules d'injection.",
+    "seoTitle": "Acheter une machine, une pièce ou un moule en Algérie | JIMI Industrie",
+    "seoDescription": "Parcourez le catalogue JIMI Industrie en Algérie : machines d'injection plastique, pièces industrielles et moules d'injection, neufs, d'occasion ou reconditionnés.",
+    "cards": {
+      "machines": {
+        "title": "Machines industrielles",
+        "description": "Machines d'injection plastique neuves, d'occasion ou reconditionnées, prêtes à l'achat.",
+        "cta": "Voir les machines"
+      },
+      "pieces": {
+        "title": "Pièces industrielles",
+        "description": "Pièces électriques, électroniques, hydrauliques, mécaniques, automatisme, PLC/HMI, variateurs et servo moteurs.",
+        "cta": "Voir les pièces"
+      },
+      "moules": {
+        "title": "Moules d'injection",
+        "description": "Moules d'injection plastique pour vos lignes de production, neufs ou d'occasion.",
+        "cta": "Voir les moules"
+      }
+    },
+    "notFound": "Vous cherchez un équipement précis que vous ne trouvez pas dans le catalogue ?",
+    "notFoundCta": "Décrivez votre besoin, nous le recherchons pour vous"
+  },
+  "wanted": {
+    "eyebrow": "Recherches",
+    "pageTitle": "Ce que nos clients recherchent",
+    "pageSubtitle": "Vous avez l'un de ces équipements ? Cliquez sur « J'ai ça » pour laisser vos coordonnées — nous vous mettons en relation.",
+    "seoTitle": "Machines et pièces recherchées en Algérie | JIMI Industrie",
+    "seoDescription": "Équipements recherchés par nos clients en Algérie : si vous avez l'un de ces machines, pièces ou moules, contactez-nous.",
+    "emptyTitle": "Aucune recherche en cours",
+    "emptySubtitle": "Revenez plus tard, ou décrivez-nous ce que vous cherchez vous-même.",
+    "offerCta": "J'ai ça",
+    "offerMessagePlaceholder": "Précisez l'état, le prix, votre localisation...",
+    "offerSubmit": "Envoyer mes coordonnées",
+    "offerSuccessTitle": "Merci, votre message a bien été envoyé",
+    "offerSuccessMessage": "Nous vérifions votre proposition et vous recontactons rapidement."
+  },
+  "search": {
+    "eyebrow": "Recherche",
+    "pageTitle": "Rechercher",
+    "pageSubtitle": "Trouvez une machine ou une pièce par marque, modèle ou référence.",
+    "seoTitle": "Rechercher une machine ou une pièce | JIMI Industrie",
+    "seoDescription": "Recherchez parmi les machines et pièces industrielles disponibles chez JIMI Industrie en Algérie.",
+    "placeholder": "Marque, modèle, référence...",
+    "resultsTitle": "Résultats pour « {query} »",
+    "resultsCount": "{count} résultat(s)",
+    "noQueryTitle": "Que recherchez-vous ?",
+    "noQuerySubtitle": "Tapez une marque, un modèle ou une référence pour rechercher parmi les machines et pièces disponibles.",
+    "noResultsTitle": "Aucun résultat pour « {query} »",
+    "noResultsSubtitle": "Essayez un autre mot-clé, ou décrivez-nous ce que vous cherchez : nous vérifions notre stock et notre réseau de fournisseurs.",
+    "machinesSectionTitle": "Machines ({count})",
+    "piecesSectionTitle": "Pièces industrielles ({count})"
+  },
+  "acheterHub": {
+    "eyebrow": "Acheter",
+    "pageTitle": "Acheter un équipement industriel",
+    "pageSubtitle": "Machine, pièce, moule ou équipement : dites-nous ce que vous recherchez, nous vous mettons en relation avec l'offre correspondante.",
+    "seoTitle": "Acheter une machine, une pièce ou un moule en Algérie | JIMI Industrie",
+    "seoDescription": "Achetez une machine industrielle, une pièce détachée, un moule ou tout autre équipement en Algérie : décrivez votre besoin, JIMI Industrie recherche pour vous dans son réseau.",
+    "typePrompt": "Que souhaitez-vous acheter ?",
+    "changeType": "Changer le type d'équipement",
+    "successTitle": "Votre demande a bien été envoyée",
+    "successMessage": "Merci, nous avons bien reçu votre demande. Notre équipe vous recontacte rapidement avec les offres correspondantes.",
+    "sections": {
+      "need": "Votre besoin",
+      "contact": "Vos coordonnées"
+    },
+    "types": {
+      "machine": {
+        "label": "Machine industrielle",
+        "description": "Presse à injection, ligne de production, équipement complet"
+      },
+      "piece": {
+        "label": "Pièce détachée",
+        "description": "Électrique, électronique, hydraulique, mécanique..."
+      },
+      "moule": {
+        "label": "Moule",
+        "description": "Moule d'injection plastique ou moule industriel"
+      },
+      "equipement": {
+        "label": "Autre équipement",
+        "description": "Automatisme, PLC/HMI, variateur, servo moteur..."
+      },
+      "service": {
+        "label": "Un service",
+        "description": "Maintenance, rénovation, automatisation — demander un devis"
+      }
+    }
+  },
+  "testimonialForm": {
+    "eyebrow": "Avis client",
+    "pageTitle": "Laisser un avis",
+    "pageSubtitle": "Votre retour nous aide à nous améliorer et aide d'autres clients à nous faire confiance.",
+    "rating": "Votre note",
+    "message": "Votre témoignage",
+    "messagePlaceholder": "Décrivez votre expérience avec JIMI Industrie...",
+    "moderationNote": "Votre témoignage sera publié sur le site après vérification par notre équipe.",
+    "submit": "Envoyer mon avis",
+    "successTitle": "Merci pour votre avis !",
+    "successMessage": "Votre témoignage a bien été reçu. Il sera publié sur le site après vérification."
+  },
+  "mediaUploader": {
+    "addPhotos": "Ajouter des photos",
+    "addVideo": "Ajouter une vidéo",
+    "uploading": "Envoi en cours…",
+    "mainPhotoBadge": "Principale",
+    "setAsMain": "Définir comme principale",
+    "remove": "Supprimer",
+    "replace": "Remplacer",
+    "maxReached": "Nombre maximum de photos atteint",
+    "notConfigured": "Le stockage des fichiers n'est pas encore configuré."
+  },
   "services": {
     "pageTitle": "Nos services",
     "pageSubtitle": "Une expertise technique complète pour la rénovation, l'automatisation et la maintenance de vos machines d'injection.",
+    "seoTitle": "Services machine injection plastique Algérie",
+    "seoDescription": "JIMI Industrie propose la rénovation, l'automatisation et la maintenance de machines d'injection plastique en Algérie, du diagnostic à la remise en production.",
     "categories": {
       "renovation": {
         "title": "Rénovation de machines d'injection",
         "desc": "Remise à niveau complète des machines anciennes, du retrofit électrique à la mise en service.",
-        "items": ["Retrofit électrique", "Remplacement d'armoire", "PLC", "HMI", "Variateurs", "Systèmes servo", "Capteurs", "Câblage", "Sécurité machine", "Mise en service"]
+        "items": [
+          "Retrofit électrique",
+          "Remplacement d'armoire",
+          "PLC",
+          "HMI",
+          "Variateurs",
+          "Systèmes servo",
+          "Capteurs",
+          "Câblage",
+          "Sécurité machine",
+          "Mise en service"
+        ]
       },
       "automation": {
         "title": "Automatisation industrielle",
         "desc": "Intégration de systèmes de contrôle modernes pour améliorer précision, sécurité et productivité.",
-        "items": ["Programmation PLC", "Interfaces HMI", "Variateurs de fréquence (VFD)", "Systèmes servo", "Capteurs industriels", "Communication industrielle"]
+        "items": [
+          "Programmation PLC",
+          "Interfaces HMI",
+          "Variateurs de fréquence (VFD)",
+          "Systèmes servo",
+          "Capteurs industriels",
+          "Communication industrielle"
+        ]
       },
       "maintenance": {
         "title": "Maintenance & dépannage",
         "desc": "Diagnostic rapide et intervention ciblée pour limiter les arrêts de production.",
-        "items": ["Diagnostic de panne", "Pannes électriques", "Régulation hydraulique", "Régulation de température", "Cycle d'injection", "Mode automatique", "Systèmes de sécurité"]
+        "items": [
+          "Diagnostic de panne",
+          "Pannes électriques",
+          "Régulation hydraulique",
+          "Régulation de température",
+          "Cycle d'injection",
+          "Mode automatique",
+          "Systèmes de sécurité"
+        ]
       },
       "modernisation": {
         "title": "Modernisation",
@@ -282,9 +954,14 @@
     }
   },
   "servicePages": {
+    "video": {
+      "title": "Voir en vidéo"
+    },
     "renovation": {
       "title": "Rénovation de machines d'injection plastique",
       "subtitle": "Retrofit électrique, PLC, HMI et remise en service complète de vos machines d'injection.",
+      "seoTitle": "Rénovation machine injection plastique Algérie",
+      "seoDescription": "Rénovation de machines d'injection plastique en Algérie : retrofit électrique, PLC, HMI et remise en service complète, sans remplacer l'hydraulique encore fonctionnel.",
       "intro": "Une machine d'injection ancienne, même en bon état mécanique, devient rapidement un frein à la production lorsque son système de commande est obsolète. La rénovation permet de moderniser l'armoire électrique, le contrôle et la sécurité de la machine, sans remplacer l'ensemble hydraulique et mécanique encore fonctionnel.",
       "whatWeDo": "Ce que comprend une rénovation",
       "items": [
@@ -299,6 +976,8 @@
     "automation": {
       "title": "Automatisation industrielle",
       "subtitle": "Programmation PLC, HMI, variateurs et intégration de systèmes de contrôle modernes.",
+      "seoTitle": "Automatisation industrielle Algérie | PLC, HMI, variateurs",
+      "seoDescription": "Automatisation industrielle en Algérie : programmation PLC, interfaces HMI, variateurs de fréquence et systèmes servo pour machines d'injection et lignes de production.",
       "intro": "L'automatisation industrielle améliore la précision, la répétabilité et la sécurité de vos équipements de production. Elle s'applique aussi bien aux machines d'injection qu'à d'autres équipements industriels nécessitant un contrôle automatisé.",
       "whatWeDo": "Domaines d'intervention",
       "items": [
@@ -313,6 +992,8 @@
     "maintenance": {
       "title": "Maintenance & dépannage de machines d'injection",
       "subtitle": "Diagnostic rapide et intervention ciblée pour limiter les arrêts de production.",
+      "seoTitle": "Maintenance et réparation machine injection plastique",
+      "seoDescription": "Maintenance et réparation de machines d'injection plastique en Algérie : diagnostic de panne, régulation hydraulique, cycle d'injection et intervention rapide sur site.",
       "intro": "Un arrêt de production non planifié a un coût direct sur votre activité. Notre approche du dépannage privilégie un diagnostic précis avant toute intervention, afin d'identifier la cause réelle de la panne plutôt que de remplacer des pièces au hasard.",
       "whatWeDo": "Domaines d'intervention",
       "items": [
@@ -328,7 +1009,10 @@
   "realisations": {
     "pageTitle": "Nos réalisations",
     "pageSubtitle": "Aperçu de projets de rénovation, de dépannage et de mise en service.",
-    "demoBanner": "Les projets ci-dessous illustrent le type d'intervention réalisé. De nouveaux projets réels seront ajoutés au fur et à mesure.",
+    "emptyState": {
+      "title": "Nos réalisations arrivent bientôt",
+      "subtitle": "Cette page présentera nos projets de rénovation, dépannage et mise en service au fur et à mesure. Pour un aperçu concret de notre travail, contactez-nous directement."
+    },
     "labels": {
       "machine": "Machine",
       "brand": "Marque",
@@ -336,13 +1020,28 @@
       "problem": "Problème initial",
       "solution": "Solution apportée",
       "result": "Résultat"
+    },
+    "interventionTypes": {
+      "renovation": "Rénovation",
+      "automatisation": "Automatisation",
+      "reparation": "Réparation",
+      "retrofit": "Retrofit",
+      "installation": "Installation",
+      "mise-en-service": "Mise en service"
     }
   },
   "blog": {
     "pageTitle": "Conseils & Actualités",
     "pageSubtitle": "Nos conseils techniques pour bien choisir, entretenir et faire évoluer vos machines d'injection.",
     "readTime": "min de lecture",
-    "relatedTitle": "À lire aussi"
+    "relatedTitle": "À lire aussi",
+    "cta": {
+      "title": "Une question sur ce sujet ?",
+      "subtitle": "Notre équipe peut vous conseiller sur votre cas précis, gratuitement.",
+      "quote": "Demander un devis",
+      "whatsapp": "Discuter sur WhatsApp"
+    },
+    "faqTitle": "Questions fréquentes"
   },
   "contactPage": {
     "title": "Contactez-nous",
@@ -350,26 +1049,97 @@
     "infoTitle": "Nos coordonnées",
     "formTitle": "Envoyer un message",
     "successTitle": "Message envoyé",
-    "successMessage": "Merci pour votre message. Nous vous répondrons dans les plus brefs délais."
+    "successMessage": "Merci pour votre message. Nous vous répondrons dans les plus brefs délais.",
+    "seoDescription": "Contactez JIMI Industrie pour vos machines, pièces industrielles ou moules : intervention et déplacement possibles dans toute l'Algérie (Alger, Oran, Sétif, Blida, Constantine, Annaba et autres wilayas)."
   },
   "faqItems": [
-    { "q": "Est-ce que vous achetez des machines ?", "a": "Nous n'achetons pas directement les machines. Nous accompagnons la mise en relation entre vendeurs et acheteurs, avec une vérification technique de premier niveau." },
-    { "q": "Est-ce que vous aidez à vendre une machine ?", "a": "Oui. Vous pouvez nous transmettre les informations de votre machine via le formulaire dédié, et nous la mettons en visibilité auprès d'acheteurs intéressés." },
-    { "q": "Est-ce que vous intervenez partout en Algérie ?", "a": "Oui, un déplacement est possible dans toutes les wilayas selon la nature du projet et sa localisation." },
-    { "q": "Est-ce que vous rénovez les anciennes machines ?", "a": "Oui, la rénovation et le retrofit électrique de machines anciennes constituent une part importante de notre activité." },
-    { "q": "Pouvez-vous inspecter une machine avant achat ?", "a": "Oui, une inspection technique peut être organisée avant l'achat, sur demande, afin de vérifier l'état réel de la machine." },
-    { "q": "Comment demander une machine spécifique ?", "a": "Utilisez le formulaire « Je cherche une machine » en précisant tonnage, marque, budget et état souhaité. Nous recherchons ensuite dans notre réseau." },
-    { "q": "Comment obtenir un devis ?", "a": "Contactez-nous via WhatsApp, téléphone ou le formulaire de contact en décrivant votre besoin. Nous revenons vers vous avec une proposition claire." },
-    { "q": "Quels types de machines prenez-vous en charge ?", "a": "Principalement les machines d'injection plastique, hydrauliques, servo ou hybrides, ainsi que les équipements d'automatisation associés." }
+    {
+      "q": "Est-ce que vous achetez des machines ?",
+      "a": "Nous n'achetons pas directement les machines. Nous accompagnons la mise en relation entre vendeurs et acheteurs, avec une vérification technique de premier niveau."
+    },
+    {
+      "q": "Est-ce que vous aidez à vendre une machine ?",
+      "a": "Oui. Vous pouvez nous transmettre les informations de votre machine via le formulaire dédié, et nous la mettons en visibilité auprès d'acheteurs intéressés."
+    },
+    {
+      "q": "Est-ce que vous intervenez partout en Algérie ?",
+      "a": "Oui, un déplacement est possible dans toutes les wilayas selon la nature du projet et sa localisation."
+    },
+    {
+      "q": "Est-ce que vous rénovez les anciennes machines ?",
+      "a": "Oui, la rénovation et le retrofit électrique de machines anciennes constituent une part importante de notre activité."
+    },
+    {
+      "q": "Pouvez-vous inspecter une machine avant achat ?",
+      "a": "Oui, une inspection technique peut être organisée avant l'achat, sur demande, afin de vérifier l'état réel de la machine."
+    },
+    {
+      "q": "Comment demander une machine spécifique ?",
+      "a": "Utilisez le formulaire « Je cherche une machine » en précisant tonnage, marque, budget et état souhaité. Nous recherchons ensuite dans notre réseau."
+    },
+    {
+      "q": "Comment obtenir un devis ?",
+      "a": "Contactez-nous via WhatsApp, téléphone ou le formulaire de contact en décrivant votre besoin. Nous revenons vers vous avec une proposition claire."
+    },
+    {
+      "q": "Quels types de machines prenez-vous en charge ?",
+      "a": "Principalement les machines d'injection plastique, hydrauliques, servo ou hybrides, ainsi que les équipements d'automatisation associés."
+    },
+    {
+      "q": "Proposez-vous aussi des pièces détachées, pas seulement des machines ?",
+      "a": "Oui. Nous proposons des pièces électriques, électroniques, hydrauliques et mécaniques, ainsi que des composants d'automatisme (PLC, HMI, variateurs, servo moteurs) et des moules industriels."
+    },
+    {
+      "q": "Proposez-vous des services d'automatisation industrielle (PLC, variateurs, servo) ?",
+      "a": "Oui, l'automatisation fait partie de nos services : programmation et mise à niveau PLC/HMI, intégration de variateurs de fréquence et de servo moteurs, dans le cadre d'un retrofit ou d'un projet neuf."
+    }
   ],
   "footer": {
-    "description": "Spécialiste de la rénovation, de l'automatisation et de la maintenance des machines d'injection plastique. Achat, vente et mise en relation de machines industrielles en Algérie.",
+    "tagline": "Machines • Pièces • Moules • Automatisation",
+    "description": "Vente, achat et mise en relation de machines, pièces et équipements industriels. Automatisation, maintenance et rénovation de machines d'injection plastique en Algérie.",
     "navTitle": "Navigation",
     "servicesTitle": "Services",
     "contactTitle": "Contact",
     "legalTitle": "Informations",
+    "partnersTitle": "Ils nous font confiance",
     "rights": "Tous droits réservés.",
-    "madeWith": "Site professionnel — Jimi Renovation & Installation"
+    "madeWith": "Site professionnel — JIMI Industrie",
+    "privacyLink": "Politique de confidentialité"
+  },
+  "privacyPage": {
+    "title": "Politique de confidentialité",
+    "subtitle": "Comment JIMI Industrie collecte, utilise et protège vos données personnelles.",
+    "updated": "Dernière mise à jour : septembre 2026",
+    "sections": [
+      {
+        "heading": "Quelles données nous collectons",
+        "body": "Nous collectons les informations que vous nous transmettez volontairement : via les formulaires du site (nom, téléphone, email, entreprise, détails de votre demande), via WhatsApp (votre numéro et le contenu de vos messages, y compris les photos que vous nous envoyez pour identifier une machine, une pièce ou une panne), ou par téléphone/email."
+      },
+      {
+        "heading": "Comment nous utilisons vos données",
+        "body": "Vos données servent uniquement à traiter votre demande : vous recontacter, préparer un devis, organiser une intervention, ou finaliser un achat ou une vente de machine. Nous ne les utilisons jamais à des fins publicitaires non sollicitées et ne les revendons jamais à des tiers."
+      },
+      {
+        "heading": "Assistant WhatsApp et intelligence artificielle",
+        "body": "Notre bouton WhatsApp peut être connecté à un assistant automatisé qui répond en votre nom lorsque nous sommes indisponibles. Cet assistant s'appuie sur l'API Claude d'Anthropic pour comprendre et répondre à vos messages : le contenu de vos échanges est transmis à ce prestataire pour générer une réponse, mais uniquement dans ce but. Un membre de notre équipe peut à tout moment reprendre la conversation, et l'assistant ne fournit jamais de prix, délai ou information qui ne serait pas confirmé par notre équipe."
+      },
+      {
+        "heading": "Partage avec des prestataires techniques",
+        "body": "Pour faire fonctionner le site et nos services, nous faisons appel à des prestataires techniques qui peuvent traiter vos données en notre nom : Meta (WhatsApp Business Platform) pour la messagerie, Google Firebase pour le stockage sécurisé des demandes, Cloudinary pour l'hébergement des photos et vidéos, et Anthropic pour l'assistant IA décrit ci-dessus. Aucun de ces prestataires n'est autorisé à utiliser vos données à d'autres fins que celles pour lesquelles nous les mandatons."
+      },
+      {
+        "heading": "Conservation des données",
+        "body": "Nous conservons vos données aussi longtemps que nécessaire pour traiter votre demande et assurer le suivi commercial (garantie, service après-vente). Vous pouvez demander la suppression de vos données à tout moment en nous contactant."
+      },
+      {
+        "heading": "Vos droits",
+        "body": "Vous pouvez à tout moment demander à consulter, corriger ou supprimer les données que nous détenons à votre sujet, en nous écrivant à l'adresse indiquée ci-dessous."
+      },
+      {
+        "heading": "Contact",
+        "body": "Pour toute question sur cette politique de confidentialité ou vos données personnelles, contactez-nous à aminedjimi20@gmail.com ou via WhatsApp."
+      }
+    ]
   },
   "forms": {
     "fields": {
@@ -381,6 +1151,7 @@
       "wilaya": "Wilaya",
       "message": "Message",
       "brand": "Marque",
+      "reference": "Marque / référence (si disponible)",
       "model": "Modèle",
       "tonnage": "Tonnage",
       "tonnageMin": "Tonnage minimum",
@@ -395,6 +1166,9 @@
       "driveType": "Servo / Hydraulique",
       "specificNeed": "Besoin particulier",
       "priceWanted": "Prix souhaité (DA)",
+      "negotiable": "Prix négociable",
+      "condition": "État",
+      "budget": "Budget (DA)",
       "description": "Description",
       "availability": "Disponibilité",
       "photos": "Photos",
@@ -412,9 +1186,23 @@
       "video": "https://..."
     },
     "options": {
-      "state": { "excellent": "Excellent", "good": "Bon état", "average": "État moyen", "toRenovate": "À rénover" },
-      "driveType": { "hydraulic": "Hydraulique", "servo": "Servo", "hybrid": "Hybride", "indifferent": "Indifférent" },
-      "machineType": { "injection": "Injection plastique", "blowMolding": "Extrusion-soufflage", "other": "Autre" }
+      "state": {
+        "excellent": "Excellent",
+        "good": "Bon état",
+        "average": "État moyen",
+        "toRenovate": "À rénover"
+      },
+      "driveType": {
+        "hydraulic": "Hydraulique",
+        "servo": "Servo",
+        "hybrid": "Hybride",
+        "indifferent": "Indifférent"
+      },
+      "machineType": {
+        "injection": "Injection plastique",
+        "blowMolding": "Extrusion-soufflage",
+        "other": "Autre"
+      }
     },
     "buttons": {
       "send": "Envoyer",
@@ -430,11 +1218,12 @@
     "whatsappAlternative": "Vous pouvez aussi nous écrire directement sur"
   },
   "whatsappMessages": {
-    "machineInterest": "Bonjour Jimi, je suis intéressé(e) par la machine {brand} {model} {tonnage}. Je souhaite avoir plus d'informations.",
-    "serviceQuote": "Bonjour Jimi, je souhaite avoir un devis pour la rénovation de ma machine d'injection.",
-    "generalContact": "Bonjour Jimi, j'aimerais avoir plus d'informations sur vos services.",
-    "buyRequest": "Bonjour Jimi, je recherche une machine d'injection. Je souhaite vous transmettre mes critères.",
-    "sellRequest": "Bonjour Jimi, je souhaite vous proposer une machine d'injection à la vente."
+    "serviceQuote": "Bonjour JIMI, je souhaite avoir un devis pour la rénovation de ma machine d'injection.",
+    "generalContact": "Bonjour JIMI, j'aimerais avoir plus d'informations sur vos services.",
+    "buyRequest": "Bonjour JIMI, je recherche une machine d'injection. Je souhaite vous transmettre mes critères.",
+    "sellRequest": "Bonjour JIMI, je souhaite vous proposer une machine d'injection à la vente.",
+    "sellEquipmentRequest": "Bonjour JIMI, je souhaite vous proposer à la vente un équipement (machine, pièce ou moule).",
+    "aiAssistant": "Bonjour 👋 je souhaite être conseillé par l'assistant JIMI AI."
   },
   "notFound": {
     "title": "Page introuvable",
@@ -444,5 +1233,90 @@
   "langSwitcher": {
     "label": "Langue"
   },
-  "demoDataBadge": "Démo"
+  "demoDataBadge": "Démo",
+  "push": {
+    "manageEnabled": "🔔 Notifications activées",
+    "manageDisabled": "🔕 Activer les notifications",
+    "errorPermissionDenied": "Autorisation refusée — activez les notifications pour ce site dans les réglages de votre navigateur.",
+    "errorGeneric": "Impossible d'activer les notifications sur cet appareil/navigateur."
+  },
+  "partDetail": {
+    "galleryTitle": "Photos",
+    "specsTitle": "Caractéristiques",
+    "descriptionTitle": "Description",
+    "interestedTitle": "Cette pièce vous intéresse ?",
+    "interestedSubtitle": "Envoyez-nous votre demande, nous revenons vers vous rapidement avec la disponibilité et le prix.",
+    "backToCategory": "Retour à la catégorie",
+    "specs": {
+      "brand": "Marque",
+      "model": "Modèle",
+      "reference": "Référence",
+      "condition": "État",
+      "wilaya": "Localisation",
+      "price": "Prix",
+      "compatibility": "Compatibilité"
+    }
+  },
+  "errorBoundary": {
+    "title": "Une erreur est survenue",
+    "subtitle": "Quelque chose s'est mal passé de notre côté. Vous pouvez réessayer ou revenir à l'accueil.",
+    "retry": "Réessayer",
+    "home": "Retour à l'accueil"
+  },
+  "aiWidget": {
+    "openLabel": "Assistant JIMI AI",
+    "closeLabel": "Fermer l'assistant",
+    "title": "JIMI AI",
+    "subtitle": "Assistant commercial JIMI Industrie",
+    "placeholder": "Écrivez votre message…",
+    "send": "Envoyer",
+    "welcome": "Bonjour 👋 Je suis l'assistant JIMI AI. Je peux vous aider à rechercher une machine ou une pièce, publier une annonce, ou demander un devis. Comment puis-je vous aider ?",
+    "thinking": "JIMI AI écrit…",
+    "errorMessage": "Désolé, je rencontre un souci technique. Vous pouvez réessayer, ou nous contacter directement sur WhatsApp.",
+    "whatsappFallback": "Contacter sur WhatsApp",
+    "humanRequired": "Un membre de notre équipe va prendre le relais sur cette conversation.",
+    "closed": "Cette conversation est terminée. Démarrez une nouvelle discussion si besoin.",
+    "attachLabel": "Joindre une photo",
+    "removeImage": "Retirer la photo",
+    "uploadingImage": "Envoi de la photo…",
+    "errorImageUpload": "Impossible d'envoyer cette photo. Réessayez, ou décrivez votre besoin par texte.",
+    "errorImageUnsupported": "Format ou taille d'image non supporté (JPG, PNG ou WEBP, 8 Mo maximum)."
+  },
+  "callModal": {
+    "title": "Qui souhaitez-vous appeler ?",
+    "subtitle": "Choisissez un numéro pour lancer l'appel.",
+    "cancel": "Annuler"
+  },
+  "realEstate": {
+    "eyebrow": "Immobilier industriel",
+    "pageTitle": "Terrains et locaux industriels",
+    "pageSubtitle": "Terrains, usines, hangars, locaux et ateliers disponibles à la vente ou à la location en Algérie.",
+    "seoTitle": "Terrains et locaux industriels en Algérie | JIMI Industrie",
+    "seoDescription": "Terrains industriels, usines, hangars, entrepôts et locaux professionnels à vendre ou à louer en Algérie, proposés par JIMI Industrie.",
+    "emptyTitle": "Aucun bien disponible pour le moment",
+    "emptySubtitle": "Revenez plus tard, ou contactez-nous pour décrire ce que vous recherchez.",
+    "kindLabels": {
+      "terrain": "Terrain industriel",
+      "usine": "Usine / unité de production",
+      "hangar": "Hangar / entrepôt",
+      "local": "Local industriel/commercial",
+      "atelier": "Atelier / espace professionnel",
+      "autre": "Autre bien"
+    },
+    "activityLabels": {
+      "vente": "À vendre",
+      "location": "À louer"
+    },
+    "fields": {
+      "wilaya": "Wilaya",
+      "commune": "Commune",
+      "surface": "Superficie",
+      "price": "Prix",
+      "priceOnRequest": "Prix sur demande",
+      "description": "Description"
+    },
+    "viewDetails": "Voir le bien",
+    "backToList": "Retour aux biens immobiliers",
+    "whatsappRequest": "Bonjour JIMI, je suis intéressé(e) par le bien \"{title}\". Pouvez-vous me donner plus d'informations ?"
+  }
 }

@@ -7,8 +7,11 @@ import { routing } from "@/i18n/routing";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFloatingButton } from "@/components/WhatsAppFloatingButton";
+import { JimiAiWidget } from "@/components/JimiAiWidget";
+import { PushNotificationManager } from "@/components/PushNotificationManager";
 import { HtmlAttributes } from "@/components/HtmlAttributes";
 import { siteConfig } from "@/config/site.config";
+import { buildAlternates, absoluteUrl } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 
 const inter = Inter({
@@ -42,15 +45,7 @@ export async function generateMetadata({
       template: `%s | ${siteConfig.companyName}`,
     },
     description: t("defaultDescription"),
-    alternates: {
-      canonical: locale === routing.defaultLocale ? "/" : `/${locale}`,
-      languages: {
-        fr: "/",
-        ar: "/ar",
-        en: "/en",
-        "x-default": "/",
-      },
-    },
+    alternates: buildAlternates("", locale),
     openGraph: {
       title: t("defaultTitle"),
       description: t("defaultDescription"),
@@ -68,6 +63,13 @@ export async function generateMetadata({
       index: true,
       follow: true,
     },
+    // Rempli uniquement si la variable d'environnement est définie (token
+    // réel fourni via Google Search Console → Paramètres → Propriété →
+    // Vérification par balise HTML). Jamais de valeur inventée : sans la
+    // variable, cette clé est absente et aucune balise n'est générée.
+    ...(process.env.GOOGLE_SITE_VERIFICATION
+      ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
+      : {}),
   };
 }
 
@@ -97,18 +99,38 @@ export default async function LocaleLayout({
         <JsonLd
           data={{
             "@context": "https://schema.org",
-            "@type": "Organization",
+            "@type": ["Organization", "LocalBusiness"],
+            "@id": `${siteConfig.seo.siteUrl}/#organization`,
             name: siteConfig.companyName,
+            alternateName: siteConfig.companyShortName,
             url: siteConfig.seo.siteUrl,
+            image: absoluteUrl("/opengraph-image", locale),
             description:
-              "Rénovation, automatisation industrielle, maintenance et intermédiation pour les machines d'injection plastique en Algérie.",
-            areaServed: "DZ",
+              "Machines, pièces industrielles, moules et automatisation : vente, achat, maintenance et rénovation d'équipements industriels en Algérie.",
+            telephone: siteConfig.contact.phoneDisplay,
+            email: siteConfig.contact.email,
+            address: {
+              "@type": "PostalAddress",
+              addressLocality: siteConfig.contact.baseCity,
+              addressCountry: "DZ",
+            },
+            areaServed: [
+              { "@type": "Country", name: "Algérie" },
+              { "@type": "City", name: "Alger" },
+              { "@type": "City", name: "Oran" },
+              { "@type": "City", name: "Sétif" },
+              { "@type": "City", name: "Blida" },
+              { "@type": "City", name: "Constantine" },
+              { "@type": "City", name: "Annaba" },
+            ],
           }}
         />
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
         <WhatsAppFloatingButton />
+        <JimiAiWidget />
+        <PushNotificationManager />
       </div>
     </NextIntlClientProvider>
   );

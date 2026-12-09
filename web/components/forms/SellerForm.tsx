@@ -1,17 +1,33 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { useLeadForm } from "./useLeadForm";
+import { useListingSubmission } from "./useListingSubmission";
 import { FieldWrapper, TextInput, TextArea, Select } from "./fields";
 import { SuccessMessage, ErrorMessage, HoneypotField } from "./FormStatusMessages";
 import { WhatsAppAlternative } from "./WhatsAppAlternative";
+import { PhotoUploader, VideoUploader } from "./MediaUploader";
 import { Button } from "@/components/ui/Button";
 import { wilayas } from "@/lib/wilayas";
 import { Send } from "lucide-react";
 
 export function SellerForm() {
   const t = useTranslations();
-  const { status, submit } = useLeadForm("sell");
+  const { status, submit } = useListingSubmission();
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [video, setVideo] = useState<string | null>(null);
+
+  const uploaderLabels = {
+    addPhotos: t("mediaUploader.addPhotos"),
+    addVideo: t("mediaUploader.addVideo"),
+    uploading: t("mediaUploader.uploading"),
+    mainPhotoBadge: t("mediaUploader.mainPhotoBadge"),
+    setAsMain: t("mediaUploader.setAsMain"),
+    remove: t("mediaUploader.remove"),
+    replace: t("mediaUploader.replace"),
+    maxReached: t("mediaUploader.maxReached"),
+    notConfigured: t("mediaUploader.notConfigured"),
+  };
 
   if (status === "success") {
     return (
@@ -75,12 +91,13 @@ export function SellerForm() {
         <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-[var(--color-accent)]">
           {t("sellPage.sections.media")}
         </h2>
-        <p className="mb-3 text-xs text-[var(--color-text-muted)]">
-          {t("forms.fields.photos")}: joignez vos photos par WhatsApp ou email après l&apos;envoi de ce
-          formulaire — ou collez un lien (Drive, Photos, etc.) ci-dessous.
-        </p>
+        <FieldWrapper label={t("forms.fields.photos")} className="mb-4">
+          <PhotoUploader value={photos} onChange={setPhotos} labels={uploaderLabels} />
+          <input type="hidden" name="photos" value={JSON.stringify(photos)} />
+        </FieldWrapper>
         <FieldWrapper label={t("forms.fields.video")}>
-          <TextInput name="video" type="url" placeholder={t("forms.placeholders.video")} />
+          <VideoUploader value={video} onChange={setVideo} labels={uploaderLabels} />
+          <input type="hidden" name="video" value={video ?? ""} />
         </FieldWrapper>
       </div>
 
@@ -88,12 +105,22 @@ export function SellerForm() {
         <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-[var(--color-accent)]">
           {t("sellPage.sections.contact")}
         </h2>
+        <p className="mb-4 text-xs text-[var(--color-text-muted)]">{t("sellPage.privacyNote")}</p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <FieldWrapper label={t("forms.fields.name")} required>
             <TextInput name="name" required placeholder={t("forms.placeholders.name")} />
           </FieldWrapper>
+          <FieldWrapper label={t("forms.fields.company")}>
+            <TextInput name="company" placeholder={t("forms.placeholders.company")} />
+          </FieldWrapper>
           <FieldWrapper label={t("forms.fields.phone")} required>
             <TextInput name="phone" type="tel" required placeholder={t("forms.placeholders.phone")} />
+          </FieldWrapper>
+          <FieldWrapper label={t("forms.fields.whatsapp")}>
+            <TextInput name="whatsapp" type="tel" placeholder={t("forms.placeholders.phone")} />
+          </FieldWrapper>
+          <FieldWrapper label={t("forms.fields.email")}>
+            <TextInput name="email" type="email" placeholder={t("forms.placeholders.email")} />
           </FieldWrapper>
         </div>
       </div>

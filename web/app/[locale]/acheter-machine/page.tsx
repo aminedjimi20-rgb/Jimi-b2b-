@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
+import { buildAlternates } from "@/lib/seo";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/PageHeader";
 import { BuyerRequestForm } from "@/components/forms/BuyerRequestForm";
@@ -12,9 +13,9 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "buyPage" });
   return {
-    title: t("title"),
-    description: t("subtitle"),
-    alternates: { canonical: "/acheter-machine" },
+    title: t("seoTitle"),
+    description: t("seoDescription"),
+    alternates: buildAlternates("/acheter-machine", locale),
   };
 }
 

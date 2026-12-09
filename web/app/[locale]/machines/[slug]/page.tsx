@@ -1,26 +1,28 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
+import { buildAlternates } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { MachineArt } from "@/components/MachineArt";
+import { MachineVideoPlayer } from "@/components/MachineVideoPlayer";
+import { MachineInterestForm } from "@/components/MachineInterestForm";
 import { JsonLd } from "@/components/JsonLd";
-import { getMachineBySlug } from "@/lib/data";
-import { buildWhatsAppLink } from "@/config/site.config";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { getPublicMachineBySlug } from "@/lib/data";
+import { getVideoProvider, getAutoVideoThumbnail, getVideoEmbedUrl } from "@/lib/video";
 import { Link } from "@/i18n/navigation";
-import {
-  ArrowLeft,
-  MapPin,
-  Calendar,
-  Gauge,
-  MessageCircle,
-  Mail,
-  CalendarClock,
-  Info,
-} from "lucide-react";
+import { ArrowLeft, MapPin, Calendar, Gauge, Mail, CalendarClock } from "lucide-react";
+import type { MachineCondition } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+
+const ITEM_CONDITION: Record<MachineCondition, string> = {
+  neuf: "NewCondition",
+  occasion: "UsedCondition",
+  renove: "RefurbishedCondition",
+};
 
 export async function generateMetadata({
   params,
@@ -28,26 +30,33 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const machine = await getMachineBySlug(slug);
+  const machine = await getPublicMachineBySlug(slug);
   if (!machine) return {};
   const t = await getTranslations({ locale, namespace: "machineDetail" });
   const title = `${machine.brand} ${machine.model} — ${machine.tonnage}T (${machine.year})`;
   const description = machine.description.slice(0, 155);
+  const hasFileVideo = machine.videoUrl && getVideoProvider(machine.videoUrl) === "file";
 
   return {
     title,
     description,
-    alternates: { canonical: `/machines/${slug}` },
-    openGraph: { title, description },
+    alternates: buildAlternates(`/machines/${slug}`, locale),
+    openGraph: {
+      title,
+      description,
+      ...(machine.photos && machine.photos.length > 0 ? { images: [{ url: machine.photos[0] }] } : {}),
+      ...(hasFileVideo && machine.videoUrl
+        ? { videos: [{ url: machine.videoUrl, type: "video/mp4" }] }
+        : {}),
+    },
     other: { "machine-specs-title": t("specsTitle") },
   };
 }
 
 const statusTone: Record<string, "success" | "danger" | "warning" | "accent"> = {
-  disponible: "success",
-  vendue: "danger",
-  reservee: "warning",
-  nouveau: "accent",
+  published: "success",
+  sold: "danger",
+  reserved: "warning",
 };
 
 export default async function MachineDetailPage({
@@ -57,21 +66,20 @@ export default async function MachineDetailPage({
 }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  const machine = await getMachineBySlug(slug);
+  const machine = await getPublicMachineBySlug(slug);
   if (!machine) notFound();
 
   const t = await getTranslations();
-  const waInterest = buildWhatsAppLink(
-    t("whatsappMessages.machineInterest", {
-      brand: machine.brand,
-      model: machine.model,
-      tonnage: `${machine.tonnage}T`,
-    })
-  );
+  const machineLabel = `${machine.brand} ${machine.model} ${machine.tonnage}T`;
+  const videoThumbnail = machine.videoUrl
+    ? machine.videoThumbnail || getAutoVideoThumbnail(machine.videoUrl)
+    : null;
+  const videoEmbedUrl = machine.videoUrl ? getVideoEmbedUrl(machine.videoUrl) : null;
 
   const specRows: [string, string | undefined][] = [
     [t("machineDetail.specs.brand"), machine.brand],
     [t("machineDetail.specs.model"), machine.model],
+    [t("machineDetail.specs.reference"), machine.reference],
     [t("machineDetail.specs.year"), String(machine.year)],
     [t("machineDetail.specs.tonnage"), `${machine.tonnage} T`],
     [t("machineDetail.specs.clampingForce"), machine.specs.clampingForce],
@@ -83,7 +91,7 @@ export default async function MachineDetailPage({
     [t("machineDetail.specs.plc"), machine.specs.plc],
     [t("machineDetail.specs.hmi"), machine.specs.hmi],
     [t("machineDetail.specs.pumpType"), machine.specs.pumpType],
-    [t("machineDetail.specs.condition"), machine.specs.condition],
+    [t("machineDetail.specs.condition"), t(`pieces.condition.${machine.condition}`)],
     [t("machineDetail.specs.hours"), machine.specs.hours],
     [t("machineDetail.specs.location"), machine.wilaya],
     [
@@ -102,17 +110,45 @@ export default async function MachineDetailPage({
           "@type": "Product",
           name: `${machine.brand} ${machine.model}`,
           brand: machine.brand,
+          model: machine.model,
+          ...(machine.reference ? { sku: machine.reference } : {}),
           description: machine.description,
+          ...(machine.photos && machine.photos.length > 0 ? { image: machine.photos } : {}),
           offers: {
             "@type": "Offer",
             priceCurrency: "DZD",
             price: machine.price ?? undefined,
             availability:
-              machine.status === "disponible" || machine.status === "nouveau"
+              machine.status === "published"
                 ? "https://schema.org/InStock"
                 : "https://schema.org/OutOfStock",
+            itemCondition: `https://schema.org/${ITEM_CONDITION[machine.condition]}`,
           },
         }}
+      />
+
+      {machine.videoUrl && (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "VideoObject",
+            name: machine.videoTitle || `${machine.brand} ${machine.model} — ${t("machineDetail.videoSectionTitle")}`,
+            description: machine.description,
+            thumbnailUrl: videoThumbnail ?? undefined,
+            ...(videoEmbedUrl
+              ? { embedUrl: videoEmbedUrl }
+              : { contentUrl: machine.videoUrl }),
+          }}
+        />
+      )}
+
+      <Breadcrumbs
+        locale={locale}
+        items={[
+          { label: t("nav.home"), href: "/" },
+          { label: t("nav.machinesShort"), href: "/machines" },
+          { label: `${machine.brand} ${machine.model}` },
+        ]}
       />
 
       <section className="border-b border-[var(--color-border)] bg-[var(--color-surface-2)] py-4">
@@ -133,6 +169,7 @@ export default async function MachineDetailPage({
             <div className="lg:col-span-3">
               <div className="mb-4 flex flex-wrap items-center gap-2">
                 <Badge tone={statusTone[machine.status]}>{t(`badges.${machine.status}`)}</Badge>
+                {machine.activity === "location" && <Badge tone="accent">{t("activity.location")}</Badge>}
                 {machine.isDemo && <Badge tone="neutral">{t("demoDataBadge")}</Badge>}
               </div>
 
@@ -154,16 +191,48 @@ export default async function MachineDetailPage({
               <h2 className="mt-8 mb-3 text-sm font-bold uppercase tracking-wide text-[var(--color-ink)]">
                 {t("machineDetail.galleryTitle")}
               </h2>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {Array.from({ length: machine.images }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="aspect-square overflow-hidden rounded-lg bg-[var(--color-ink)]"
-                  >
-                    <MachineArt seed={i} className="h-full w-full object-cover" />
+              {machine.photos && machine.photos.length > 0 ? (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {machine.photos.map((url, i) => (
+                    // eslint-disable-next-line @next/next/no-img-element -- photos live on a user-configured Firebase Storage domain, unknown at build time
+                    <img
+                      key={url}
+                      src={url}
+                      alt={`${machine.brand} ${machine.model} — photo ${i + 1}`}
+                      loading={i === 0 ? "eager" : "lazy"}
+                      className="aspect-square rounded-lg border border-[var(--color-border)] object-cover"
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="aspect-video overflow-hidden rounded-lg bg-[var(--color-ink)]">
+                  <MachineArt seed={0} className="h-full w-full object-cover" />
+                </div>
+              )}
+
+              {machine.videoUrl && (
+                <>
+                  <h2 className="mt-10 mb-3 text-sm font-bold uppercase tracking-wide text-[var(--color-ink)]">
+                    {t("machineDetail.videoSectionTitle")}
+                  </h2>
+                  <MachineVideoPlayer
+                    videoUrl={machine.videoUrl}
+                    videoThumbnail={videoThumbnail}
+                    videoTitle={machine.videoTitle}
+                  />
+                  <div className="mt-4 flex flex-col items-start gap-2 rounded-lg bg-[var(--color-surface-2)] p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-sm font-semibold text-[var(--color-ink)]">
+                      {t("machineDetail.interestedTitle")}
+                    </p>
+                    <a
+                      href="#interest-form"
+                      className="text-sm font-semibold text-[var(--color-accent)] hover:underline"
+                    >
+                      {t("cta.imInterested")} →
+                    </a>
                   </div>
-                ))}
-              </div>
+                </>
+              )}
 
               <h2 className="mt-10 mb-3 text-sm font-bold uppercase tracking-wide text-[var(--color-ink)]">
                 {t("machineDetail.descriptionTitle")}
@@ -239,37 +308,28 @@ export default async function MachineDetailPage({
                   </dl>
                 </div>
 
-                <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-2)] p-6">
+                <div
+                  id="interest-form"
+                  className="scroll-mt-24 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-2)] p-6"
+                >
                   <h2 className="text-base font-bold text-[var(--color-ink)]">
                     {t("machineDetail.interestedTitle")}
                   </h2>
                   <p className="mt-1.5 text-sm text-[var(--color-text-muted)]">
                     {t("machineDetail.interestedSubtitle")}
                   </p>
-                  <div className="mt-5 flex flex-col gap-3">
-                    <Button
-                      href={waInterest}
-                      external
-                      variant="whatsapp"
-                      icon={<MessageCircle size={17} />}
-                    >
-                      {t("cta.contactWhatsapp")}
-                    </Button>
-                    <Button href="/contact" variant="outline" icon={<Mail size={17} />}>
+                  <div className="mt-5">
+                    <MachineInterestForm machineId={machine.id} machineLabel={machineLabel} />
+                  </div>
+                  <div className="mt-3 flex flex-col gap-2 border-t border-[var(--color-border)] pt-3">
+                    <Button href="/contact" variant="outline" size="sm" icon={<Mail size={16} />}>
                       {t("cta.requestInfo")}
                     </Button>
-                    <Button href="/contact" variant="ghost" icon={<CalendarClock size={17} />}>
+                    <Button href="/contact" variant="ghost" size="sm" icon={<CalendarClock size={16} />}>
                       {t("cta.scheduleInspection")}
                     </Button>
                   </div>
                 </div>
-
-                {machine.isDemo && (
-                  <div className="flex items-start gap-2.5 rounded-lg bg-amber-50 px-4 py-3 text-xs text-amber-800">
-                    <Info size={14} className="mt-0.5 shrink-0" />
-                    <p>{t("machines.demoBanner")}</p>
-                  </div>
-                )}
               </div>
             </div>
           </div>
