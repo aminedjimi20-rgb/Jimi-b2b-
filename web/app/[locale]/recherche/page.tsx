@@ -11,6 +11,7 @@ import { getPublicMachines, getPublicParts } from "@/lib/data";
 import { searchMachines, searchParts } from "@/lib/search";
 import { buildWhatsAppLink } from "@/config/site.config";
 import { SearchX } from "lucide-react";
+import { Reveal, stagger } from "@/components/motion/Reveal";
 
 export const dynamic = "force-dynamic";
 
@@ -96,7 +97,9 @@ export default async function SearchPage({
               </h2>
               <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {matchedMachines.map((machine, i) => (
-                  <MachineCard key={machine.id} machine={machine} index={i} />
+                  <Reveal key={machine.id} variant="scale" delay={stagger(i)}>
+                    <MachineCard machine={machine} index={i} />
+                  </Reveal>
                 ))}
               </div>
             </div>
@@ -109,7 +112,9 @@ export default async function SearchPage({
               </h2>
               <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {matchedParts.map((part, i) => (
-                  <PartCard key={part.id} part={part} index={i} />
+                  <Reveal key={part.id} variant="scale" delay={stagger(i)}>
+                    <PartCard part={part} index={i} />
+                  </Reveal>
                 ))}
               </div>
             </div>

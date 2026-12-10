@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Container } from "@/components/ui/Container";
+import { Reveal, stagger } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Wrench, Factory, Cpu, Search, Handshake, Map, LucideIcon } from "lucide-react";
 
@@ -17,7 +18,7 @@ export async function WhyUs() {
   const items = t.raw("items") as { icon: string; title: string; desc: string }[];
 
   return (
-    <section className="py-20 md:py-28">
+    <section className="py-16 md:py-28">
       <Container>
         <SectionHeading eyebrow="JIMI Industrie" title={t("title")} subtitle={t("subtitle")} />
 
@@ -25,18 +26,21 @@ export async function WhyUs() {
           {items.map((item, i) => {
             const Icon = ICONS[item.icon] ?? Wrench;
             return (
-              <div
+              <Reveal
                 key={i}
-                className="rounded-xl border border-[var(--color-border)] bg-white p-6 transition-shadow hover:shadow-md"
+                variant="scale"
+                delay={stagger(i)}
               >
-                <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-[var(--color-accent)]">
+                <div className="card-motion group h-full rounded-xl border border-[var(--color-border)] bg-white p-6">
+                <span className="icon-pop flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-[var(--color-accent)] group-hover:text-white">
                   <Icon size={20} />
                 </span>
                 <h3 className="mt-4 text-base font-bold text-[var(--color-ink)]">{item.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--color-text-muted)]">
                   {item.desc}
                 </p>
-              </div>
+                </div>
+              </Reveal>
             );
           })}
         </div>

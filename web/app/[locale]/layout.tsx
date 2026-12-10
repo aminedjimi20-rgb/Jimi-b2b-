@@ -13,6 +13,7 @@ import { HtmlAttributes } from "@/components/HtmlAttributes";
 import { siteConfig } from "@/config/site.config";
 import { buildAlternates, absoluteUrl } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
+import { RevealObserver } from "@/components/motion/RevealObserver";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -131,6 +132,7 @@ export default async function LocaleLayout({
         <WhatsAppFloatingButton />
         <JimiAiWidget />
         <PushNotificationManager />
+        <RevealObserver />
       </div>
     </NextIntlClientProvider>
   );

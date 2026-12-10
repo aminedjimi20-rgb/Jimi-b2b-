@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/JsonLd";
 
 export async function FaqSection() {
   const t = await getTranslations("home.faq");
+  const te = await getTranslations("eyebrows");
   const tItems = await getTranslations();
   const items = tItems.raw("faqItems") as { q: string; a: string }[];
 
@@ -23,7 +24,7 @@ export async function FaqSection() {
         }}
       />
       <Container>
-        <SectionHeading eyebrow="FAQ" title={t("title")} subtitle={t("subtitle")} />
+        <SectionHeading eyebrow={te("faq")} title={t("title")} subtitle={t("subtitle")} />
         <div className="mx-auto mt-10 max-w-3xl">
           <FaqAccordion items={items} />
         </div>

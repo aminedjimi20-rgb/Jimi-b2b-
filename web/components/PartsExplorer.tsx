@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { PartCard } from "@/components/PartCard";
 import type { ListingActivity, Part, PartCategory } from "@/lib/types";
 import { normalize } from "@/lib/catalogSearch";
+import { Reveal, stagger } from "@/components/motion/Reveal";
 import {
   Zap,
   Cpu,
@@ -111,13 +112,17 @@ export function PartsExplorer({ parts }: { parts: Part[] }) {
     return view === "grid" ? (
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((part, i) => (
-          <PartCard key={part.id} part={part} index={i} />
+          <Reveal key={part.id} variant="scale" delay={stagger(i)}>
+            <PartCard part={part} index={i} />
+          </Reveal>
         ))}
       </div>
     ) : (
       <div className="flex flex-col gap-4">
         {items.map((part, i) => (
-          <PartCard key={part.id} part={part} index={i} layout="list" />
+          <Reveal key={part.id} variant="scale" delay={stagger(i)}>
+            <PartCard part={part} index={i} layout="list" />
+          </Reveal>
         ))}
       </div>
     );

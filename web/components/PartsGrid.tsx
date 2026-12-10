@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { LayoutGrid, List } from "lucide-react";
 import { PartCard } from "@/components/PartCard";
 import type { Part } from "@/lib/types";
+import { Reveal, stagger } from "@/components/motion/Reveal";
 
 export function PartsGrid({ parts }: { parts: Part[] }) {
   const t = useTranslations("pieces");
@@ -40,13 +41,17 @@ export function PartsGrid({ parts }: { parts: Part[] }) {
       {view === "grid" ? (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {parts.map((part, i) => (
-            <PartCard key={part.id} part={part} index={i} />
+            <Reveal key={part.id} variant="scale" delay={stagger(i)}>
+              <PartCard part={part} index={i} />
+            </Reveal>
           ))}
         </div>
       ) : (
         <div className="flex flex-col gap-4">
           {parts.map((part, i) => (
-            <PartCard key={part.id} part={part} index={i} layout="list" />
+            <Reveal key={part.id} variant="scale" delay={stagger(i)}>
+              <PartCard part={part} index={i} layout="list" />
+            </Reveal>
           ))}
         </div>
       )}

@@ -28,10 +28,11 @@ export default async function ContactPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("contactPage");
+  const te = await getTranslations("eyebrows");
 
   return (
     <>
-      <PageHeader eyebrow="Contact" title={t("title")} subtitle={t("subtitle")} />
+      <PageHeader eyebrow={te("contact")} title={t("title")} subtitle={t("subtitle")} />
       <section className="py-12 md:py-16">
         <Container>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-5">

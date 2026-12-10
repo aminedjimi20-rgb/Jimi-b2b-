@@ -69,6 +69,22 @@ body {
   );
 }
 
+/* ============================================================
+   MOTION SYSTEM — JIMI INDUSTRIE
+   Un seul vocabulaire de mouvement pour tout le site :
+   - courbe "industrielle" (départ franc, arrivée amortie) ;
+   - durées courtes (≤ 900 ms) ;
+   - uniquement transform / opacity / clip-path (composités GPU) ;
+   - tout est neutralisé par prefers-reduced-motion (voir fin de bloc).
+   ============================================================ */
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 180ms;
+  --dur-base: 600ms;
+  --dur-slow: 900ms;
+}
+
 @keyframes fade-up {
   from {
     opacity: 0;
@@ -81,7 +97,382 @@ body {
 }
 
 .animate-fade-up {
-  animation: fade-up 0.6s ease-out both;
+  animation: fade-up var(--dur-base) var(--ease-out-expo) both;
+}
+
+/* --- Kinetic typography : chaque mot monte derrière un masque --- */
+@keyframes word-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.65em) rotate(2deg);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+.kinetic-word {
+  display: inline-block;
+  animation: word-rise 0.8s var(--ease-out-expo) both;
+  animation-delay: calc(120ms + var(--i, 0) * 70ms);
+}
+
+/* Mot-clé mis en avant (comme les mots colorés des vidéos de référence) */
+.text-highlight {
+  background: linear-gradient(100deg, #5fb0ff 0%, var(--color-accent-2) 55%, #5fb0ff 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    word-rise 0.8s var(--ease-out-expo) both,
+    text-sheen 6s linear 1.2s infinite;
+  animation-delay: calc(120ms + var(--i, 0) * 70ms), 1.4s;
+}
+
+@keyframes text-sheen {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* --- Hero : décor vivant mais discret --- */
+@keyframes grid-drift {
+  to {
+    background-position: 42px 42px;
+  }
+}
+
+.hero-grid {
+  animation: grid-drift 14s linear infinite;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 40%, transparent 100%);
+}
+
+@keyframes orb-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(30px, -24px, 0) scale(1.08);
+  }
+}
+
+.hero-orb {
+  animation: orb-float 16s var(--ease-in-out) infinite;
+  will-change: transform;
+}
+
+.hero-orb--alt {
+  animation-duration: 20s;
+  animation-direction: reverse;
+}
+
+/* Faisceau lumineux qui balaie le hero (effet "scanner" industriel) */
+@keyframes beam-sweep {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  60%,
+  100% {
+    transform: translateY(100vh);
+    opacity: 0;
+  }
+}
+
+.hero-beam {
+  height: 140px;
+  background: linear-gradient(180deg, transparent, rgba(95, 176, 255, 0.10) 70%, rgba(95, 176, 255, 0.35) 100%);
+  border-bottom: 1px solid rgba(95, 176, 255, 0.45);
+  animation: beam-sweep 9s var(--ease-in-out) 1.6s infinite;
+}
+
+/* Particules (étincelles d'atelier) */
+@keyframes spark-rise {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(var(--dx, 10px), -220px, 0);
+    opacity: 0;
+  }
+}
+
+.hero-spark {
+  position: absolute;
+  bottom: 0;
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: #8fd0ff;
+  box-shadow: 0 0 8px 2px rgba(95, 176, 255, 0.6);
+  animation: spark-rise var(--t, 7s) linear var(--delay, 0s) infinite;
+}
+
+/* Cartes flottantes du hero (comme les captures qui "tombent" dans la vidéo) */
+@keyframes card-drop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -28px, 0) rotate(calc(var(--r, 0deg) * 2.5)) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--r, 0deg));
+  }
+}
+
+@keyframes card-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+.hero-float-card {
+  transform: rotate(var(--r, 0deg));
+  animation:
+    card-drop 0.9s var(--ease-out-expo) both,
+    card-bob 7s var(--ease-in-out) infinite;
+  animation-delay: var(--delay, 0.6s), calc(var(--delay, 0.6s) + 0.9s);
+}
+
+/* --- Reveal au scroll (piloté par components/motion/RevealObserver) ---
+   Masqué uniquement si JS est actif : sans JS (crawlers, lecteurs),
+   tout le contenu reste visible. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal]:not([data-inview]) {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+
+  [data-reveal="scale"]:not([data-inview]) {
+    transform: translate3d(0, 18px, 0) scale(0.96);
+  }
+
+  [data-reveal="fade"]:not([data-inview]) {
+    transform: none;
+  }
+
+  [data-reveal="line"]:not([data-inview]) {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+}
+
+[data-reveal] {
+  transition:
+    opacity var(--dur-base) var(--ease-out-expo),
+    transform var(--dur-slow) var(--ease-out-expo);
+  transition-delay: var(--d, 0ms);
+}
+
+[data-reveal="line"] {
+  transform-origin: left center;
+  transition-duration: 1.4s;
+}
+
+[dir="rtl"] [data-reveal="line"] {
+  transform-origin: right center;
+}
+
+/* --- Micro-interactions --- */
+
+/* Reflet qui traverse un bouton au survol */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.btn-sheen:hover::after {
+  transform: translateX(120%);
+}
+
+/* Carte "premium" : liseré d'accent qui se dessine + élévation */
+.card-motion {
+  position: relative;
+  transition:
+    transform 0.45s var(--ease-out-expo),
+    box-shadow 0.45s var(--ease-out-expo),
+    border-color 0.3s ease;
+}
+
+.card-motion::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 2;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-2));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease-out-expo);
+  pointer-events: none;
+}
+
+[dir="rtl"] .card-motion::before {
+  transform-origin: right;
+}
+
+@media (hover: hover) {
+  .card-motion:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 22px 40px -18px rgba(10, 15, 20, 0.28);
+    border-color: rgba(14, 107, 214, 0.35);
+  }
+
+  .card-motion:hover::before {
+    transform: scaleX(1);
+  }
+}
+
+.card-motion:focus-visible::before {
+  transform: scaleX(1);
+}
+
+/* Image qui zoome lentement dans sa carte */
+.card-media {
+  transition: transform 0.9s var(--ease-out-expo);
+}
+
+@media (hover: hover) {
+  .group:hover .card-media {
+    transform: scale(1.06);
+  }
+}
+
+/* Icône qui "s'active" au survol de sa carte */
+.icon-pop {
+  transition:
+    transform 0.4s var(--ease-out-expo),
+    background-color 0.3s ease;
+}
+
+@media (hover: hover) {
+  .group:hover .icon-pop {
+    transform: translateY(-2px) rotate(-6deg) scale(1.08);
+    background-color: var(--color-accent);
+  }
+}
+
+/* Focus clavier visible partout (accessibilité) */
+:where(a, button, [role="button"], summary):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+/* --- Parallaxe & sortie du hero pilotées par le scroll (CSS natif,
+   zéro JS ; ignoré par les navigateurs qui ne le supportent pas) --- */
+@keyframes parallax-down {
+  to {
+    translate: 0 140px;
+  }
+}
+
+@keyframes parallax-down-slow {
+  to {
+    translate: 0 60px;
+  }
+}
+
+@keyframes hero-exit {
+  to {
+    opacity: 0.15;
+    translate: 0 -48px;
+    scale: 0.97;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .parallax-fast,
+    .parallax-slow,
+    .hero-content {
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+    }
+
+    /* Les orbes gardent leur flottement (transform) ; la parallaxe agit
+       sur la propriété indépendante `translate`. */
+    .parallax-fast.hero-orb {
+      animation-name: orb-float, parallax-down;
+      animation-duration: 16s, auto;
+      animation-iteration-count: infinite, 1;
+      animation-timeline: auto, view();
+      animation-range: normal, exit 0% exit 100%;
+      animation-timing-function: var(--ease-in-out), linear;
+    }
+
+    .parallax-slow.hero-orb {
+      animation-name: orb-float, parallax-down-slow;
+      animation-duration: 20s, auto;
+      animation-iteration-count: infinite, 1;
+      animation-direction: reverse, normal;
+      animation-timeline: auto, view();
+      animation-range: normal, exit 0% exit 100%;
+      animation-timing-function: var(--ease-in-out), linear;
+    }
+
+    .hero-content {
+      animation-name: hero-exit;
+    }
+  }
+}
+
+/* --- Accessibilité : aucun mouvement si l'utilisateur le demande --- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .hero-beam,
+  .hero-spark {
+    display: none;
+  }
+
+  .kinetic-word,
+  .text-highlight {
+    filter: none;
+  }
 }
 
 .scrollbar-thin::-webkit-scrollbar {

@@ -9,6 +9,7 @@ import type { ListingActivity, MachineDrive, MachineStatus } from "@/lib/types";
 import type { PublicMachine } from "@/lib/data";
 import { normalize } from "@/lib/catalogSearch";
 import { RotateCcw, SearchX, LayoutGrid, List } from "lucide-react";
+import { Reveal, stagger } from "@/components/motion/Reveal";
 
 interface Filters {
   search: string;
@@ -206,13 +207,17 @@ export function MachinesExplorer({ machines, brands }: { machines: PublicMachine
         view === "grid" ? (
           <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((machine, i) => (
-              <MachineCard key={machine.id} machine={machine} index={i} />
+              <Reveal key={machine.id} variant="scale" delay={stagger(i)}>
+                <MachineCard machine={machine} index={i} />
+              </Reveal>
             ))}
           </div>
         ) : (
           <div className="mt-4 flex flex-col gap-4">
             {filtered.map((machine, i) => (
-              <MachineCard key={machine.id} machine={machine} index={i} layout="list" />
+              <Reveal key={machine.id} variant="scale" delay={stagger(i)}>
+                <MachineCard machine={machine} index={i} layout="list" />
+              </Reveal>
             ))}
           </div>
         )

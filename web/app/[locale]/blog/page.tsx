@@ -33,11 +33,12 @@ export default async function BlogPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("blog");
+  const te = await getTranslations("eyebrows");
   const articles = await getArticles(locale);
 
   return (
     <>
-      <PageHeader eyebrow="Blog" title={t("pageTitle")} subtitle={t("pageSubtitle")} />
+      <PageHeader eyebrow={te("blog")} title={t("pageTitle")} subtitle={t("pageSubtitle")} />
       <section className="py-12 md:py-16">
         <Container>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">

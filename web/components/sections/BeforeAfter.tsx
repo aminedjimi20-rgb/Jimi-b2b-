@@ -5,12 +5,13 @@ import { ArrowRight, AlertTriangle, CheckCircle2 } from "lucide-react";
 
 export async function BeforeAfter() {
   const t = await getTranslations("home.beforeAfter");
+  const te = await getTranslations("eyebrows");
   const items = t.raw("items") as { before: string; after: string }[];
 
   return (
     <section className="py-20 md:py-28">
       <Container>
-        <SectionHeading eyebrow="Résultats" title={t("title")} subtitle={t("subtitle")} />
+        <SectionHeading eyebrow={te("results")} title={t("title")} subtitle={t("subtitle")} />
 
         <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
           {items.map((item, i) => (

@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { getPublicProjects } from "@/lib/data";
 import { buildWhatsAppLink } from "@/config/site.config";
 import { ClipboardList } from "lucide-react";
+import { Reveal, stagger } from "@/components/motion/Reveal";
 
 export async function generateMetadata({
   params,
@@ -33,11 +34,12 @@ export default async function RealisationsPage({
   const t = await getTranslations("realisations");
   const tw = await getTranslations("whatsappMessages");
   const tc = await getTranslations("cta");
+  const te = await getTranslations("eyebrows");
   const projects = await getPublicProjects();
 
   return (
     <>
-      <PageHeader eyebrow="Portfolio" title={t("pageTitle")} subtitle={t("pageSubtitle")} />
+      <PageHeader eyebrow={te("portfolio")} title={t("pageTitle")} subtitle={t("pageSubtitle")} />
       <section className="py-12 md:py-16">
         <Container>
           {projects.length === 0 ? (
@@ -51,7 +53,9 @@ export default async function RealisationsPage({
           ) : (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {projects.map((project, i) => (
-                <ProjectCard key={project.id} project={project} index={i} />
+                <Reveal key={project.id} variant="scale" delay={stagger(i)}>
+                  <ProjectCard project={project} index={i} />
+                </Reveal>
               ))}
             </div>
           )}

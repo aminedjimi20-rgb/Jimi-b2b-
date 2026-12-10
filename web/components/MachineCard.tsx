@@ -5,7 +5,7 @@ import { MachineArt } from "@/components/MachineArt";
 import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import type { MachineStatus } from "@/lib/types";
 import type { PublicMachine } from "@/lib/data";
-import { MapPin, Gauge, Calendar, Video } from "lucide-react";
+import { MapPin, Gauge, Calendar, Video, ArrowRight } from "lucide-react";
 
 /** Cartes affichées en grille (jusqu'à 4 colonnes) — une largeur de livraison
  *  Cloudinary de 600px couvre confortablement la vignette la plus grande
@@ -44,10 +44,10 @@ export function MachineCard({
         src={optimizeCloudinaryUrl(machine.photos[0], CARD_IMAGE_WIDTH)}
         alt={`${machine.brand} ${machine.model}`}
         loading={index < EAGER_CARD_COUNT ? "eager" : "lazy"}
-        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        className="card-media h-full w-full object-cover"
       />
     ) : (
-      <MachineArt seed={index} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+      <MachineArt seed={index} className="card-media h-full w-full object-cover" />
     );
 
   const badges = (
@@ -85,7 +85,7 @@ export function MachineCard({
     return (
       <Link
         href={`/machines/${machine.slug}`}
-        className="group flex flex-row overflow-hidden rounded-xl border border-[var(--color-border)] bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
+        className="card-motion group flex h-full flex-row overflow-hidden rounded-xl border border-[var(--color-border)] bg-white shadow-sm"
       >
         <div className="relative w-28 shrink-0 overflow-hidden bg-[var(--color-ink)] sm:w-56">
           {photo}
@@ -117,10 +117,11 @@ export function MachineCard({
   return (
     <Link
       href={`/machines/${machine.slug}`}
-      className="group flex flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
+      className="card-motion group flex h-full flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-white shadow-sm"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-[var(--color-ink)]">
         {photo}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/35 to-transparent" />
         <div className="absolute inset-x-3 top-3 flex flex-wrap items-center gap-2">{badges}</div>
         {machine.videoUrl && (
           <div className="absolute inset-x-3 bottom-3 flex">
@@ -144,8 +145,9 @@ export function MachineCard({
 
         <div className="mt-auto flex items-center justify-between border-t border-[var(--color-border)] pt-3">
           <span className="font-bold text-[var(--color-ink)]">{price}</span>
-          <span className="text-sm font-semibold text-[var(--color-accent)] group-hover:underline">
+          <span className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--color-accent)]">
             {t("cta.viewDetails")}
+            <ArrowRight size={14} className="transition-transform duration-300 rtl:rotate-180 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
           </span>
         </div>
       </div>
