@@ -84,8 +84,7 @@
     "stat2Value": "100%",
     "stat2Label": "خبرة تقنية ميدانية",
     "stat3Value": "58 ولاية",
-    "stat3Label": "تدخل ممكن في كامل التراب الوطني",
-    "titleHighlightWords": "1"
+    "stat3Label": "تدخل ممكن في كامل التراب الوطني"
   },
   "quickCta": {
     "title": "ماذا تريد أن تفعل؟",
@@ -138,9 +137,6 @@
       },
       "retrofit": {
         "label": "تحديث"
-      },
-      "terrains": {
-        "label": "أراضٍ ومحلات صناعية"
       }
     },
     "featuredMachines": {
@@ -1322,17 +1318,5 @@
     "viewDetails": "عرض العقار",
     "backToList": "العودة إلى العقارات",
     "whatsappRequest": "مرحبًا JIMI، أنا مهتم بالعقار \"{title}\". هل يمكنكم إعطائي مزيدًا من المعلومات؟"
-  },
-  "eyebrows": {
-    "machines": "الآلات",
-    "results": "النتائج",
-    "contact": "اتصل بنا",
-    "clients": "العملاء",
-    "faq": "الأسئلة الشائعة",
-    "portfolio": "إنجازاتنا",
-    "method": "منهجيتنا",
-    "brokerage": "الوساطة",
-    "services": "الخدمات",
-    "blog": "المدونة"
   }
 }

@@ -9,7 +9,6 @@ import { RealEstateCard } from "@/components/RealEstateCard";
 import { getPublicRealEstateListings } from "@/lib/realEstateStore";
 import { buildWhatsAppLink } from "@/config/site.config";
 import { Warehouse } from "lucide-react";
-import { Reveal, stagger } from "@/components/motion/Reveal";
 
 export const dynamic = "force-dynamic";
 
@@ -56,10 +55,8 @@ export default async function RealEstateListPage({
             />
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {listings.map((listing, i) => (
-                <Reveal key={listing.id} variant="scale" delay={stagger(i)}>
-                  <RealEstateCard listing={listing} />
-                </Reveal>
+              {listings.map((listing) => (
+                <RealEstateCard key={listing.id} listing={listing} />
               ))}
             </div>
           )}

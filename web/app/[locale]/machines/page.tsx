@@ -35,13 +35,12 @@ export default async function MachinesPage({
   const t = await getTranslations("machines");
   const tw = await getTranslations("whatsappMessages");
   const tc = await getTranslations("cta");
-  const te = await getTranslations("eyebrows");
   const machines = await getPublicMachines();
   const brands = await getMachineBrands();
 
   return (
     <>
-      <PageHeader eyebrow={te("machines")} title={t("pageTitle")} subtitle={t("pageSubtitle")} />
+      <PageHeader eyebrow="Machines" title={t("pageTitle")} subtitle={t("pageSubtitle")} />
       <section className="py-12 md:py-16">
         <Container>
           {machines.length === 0 ? (

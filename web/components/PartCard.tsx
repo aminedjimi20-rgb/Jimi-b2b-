@@ -64,11 +64,11 @@ export function PartCard({
         src={optimizeCloudinaryUrl(part.photos[0], CARD_IMAGE_WIDTH)}
         alt={part.name}
         loading={index < EAGER_CARD_COUNT ? "eager" : "lazy"}
-        className="card-media h-full w-full object-cover"
+        className="h-full w-full object-cover"
       />
     ) : (
       <div className="flex h-full w-full items-center justify-center text-[var(--color-text-muted)]">
-        <Cog size={40} strokeWidth={1.25} className="card-media" />
+        <Cog size={40} strokeWidth={1.25} />
       </div>
     );
 
@@ -93,7 +93,7 @@ export function PartCard({
   if (layout === "list") {
     return (
       <>
-      <div className="card-motion group flex h-full flex-row overflow-hidden rounded-xl border border-[var(--color-border)] bg-white shadow-sm">
+      <div className="flex flex-row overflow-hidden rounded-xl border border-[var(--color-border)] bg-white shadow-sm transition-shadow hover:shadow-lg">
         <Link href={detailHref} className="relative w-28 shrink-0 overflow-hidden bg-[var(--color-surface-2)] sm:w-56">
           {image}
           <div className="absolute inset-x-1.5 top-1.5 flex flex-wrap gap-1 sm:inset-x-3 sm:top-3 sm:gap-2 [&_span]:px-1.5 [&_span]:py-0.5 [&_span]:text-[10px] sm:[&_span]:px-2.5 sm:[&_span]:py-1 sm:[&_span]:text-xs">
@@ -146,7 +146,7 @@ export function PartCard({
 
   return (
     <>
-    <div className="card-motion group flex h-full flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-white shadow-sm">
+    <div className="flex flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-white shadow-sm transition-shadow hover:shadow-lg">
       <Link href={detailHref} className="relative aspect-[4/3] overflow-hidden bg-[var(--color-surface-2)]">
         {image}
         {badges}

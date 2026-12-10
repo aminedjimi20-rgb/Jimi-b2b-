@@ -47,20 +47,11 @@ interface ClickButtonProps extends BaseProps {
 type ButtonProps = LinkButtonProps | ClickButtonProps;
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-lg font-semibold whitespace-nowrap transition-[color,background-color,border-color,box-shadow,translate,scale] duration-200 ease-out active:scale-[0.97] [&_svg]:shrink-0";
-
-/** Variantes pleines : reflet lumineux au survol (micro-interaction). */
-const sheenVariants: ReadonlySet<Variant> = new Set(["primary", "secondary", "whatsapp"]);
+  "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors duration-150 whitespace-nowrap";
 
 export function Button(props: ButtonProps) {
   const { variant = "primary", size = "md", className, children, icon } = props;
-  const classes = clsx(
-    base,
-    sheenVariants.has(variant) && "btn-sheen hover:shadow-lg hover:-translate-y-px",
-    variantClasses[variant],
-    sizeClasses[size],
-    className
-  );
+  const classes = clsx(base, variantClasses[variant], sizeClasses[size], className);
 
   if ("href" in props && props.href) {
     if (props.external) {

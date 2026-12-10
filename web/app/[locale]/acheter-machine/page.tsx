@@ -27,11 +27,10 @@ export default async function BuyMachinePage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("buyPage");
-  const te = await getTranslations("eyebrows");
 
   return (
     <>
-      <PageHeader eyebrow={te("machines")} title={t("title")} subtitle={t("subtitle")} />
+      <PageHeader eyebrow="Machines" title={t("title")} subtitle={t("subtitle")} />
       <section className="py-12 md:py-16">
         <Container>
           <div className="mx-auto max-w-3xl rounded-xl border border-[var(--color-border)] bg-white p-6 shadow-sm md:p-9">

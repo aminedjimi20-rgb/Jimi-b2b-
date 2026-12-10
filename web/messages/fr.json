@@ -84,8 +84,7 @@
     "stat2Value": "100%",
     "stat2Label": "Expertise technique terrain",
     "stat3Value": "58 wilayas",
-    "stat3Label": "Intervention possible",
-    "titleHighlightWords": "1"
+    "stat3Label": "Intervention possible"
   },
   "quickCta": {
     "title": "Que souhaitez-vous faire ?",
@@ -138,9 +137,6 @@
       },
       "retrofit": {
         "label": "Retrofit"
-      },
-      "terrains": {
-        "label": "Terrains & locaux industriels"
       }
     },
     "featuredMachines": {
@@ -1322,17 +1318,5 @@
     "viewDetails": "Voir le bien",
     "backToList": "Retour aux biens immobiliers",
     "whatsappRequest": "Bonjour JIMI, je suis intéressé(e) par le bien \"{title}\". Pouvez-vous me donner plus d'informations ?"
-  },
-  "eyebrows": {
-    "machines": "Machines",
-    "results": "Résultats",
-    "contact": "Contact",
-    "clients": "Clients",
-    "faq": "FAQ",
-    "portfolio": "Réalisations",
-    "method": "Méthode",
-    "brokerage": "Intermédiation",
-    "services": "Services",
-    "blog": "Blog"
   }
 }

@@ -4,7 +4,6 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { MachineCard } from "@/components/MachineCard";
 import { PartCard } from "@/components/PartCard";
 import { getLatestMachines, getLatestParts } from "@/lib/data";
-import { Reveal, stagger } from "@/components/motion/Reveal";
 
 export async function NewArrivals() {
   const t = await getTranslations("home.newArrivals");
@@ -24,9 +23,7 @@ export async function NewArrivals() {
             </h3>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {machines.map((machine, i) => (
-                <Reveal key={machine.id} variant="scale" delay={stagger(i, 4)}>
-                  <MachineCard machine={machine} index={i} />
-                </Reveal>
+                <MachineCard key={machine.id} machine={machine} index={i} />
               ))}
             </div>
           </div>
@@ -39,9 +36,7 @@ export async function NewArrivals() {
             </h3>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {parts.map((part, i) => (
-                <Reveal key={part.id} variant="scale" delay={stagger(i, 4)}>
-                  <PartCard part={part} index={i} />
-                </Reveal>
+                <PartCard key={part.id} part={part} index={i} />
               ))}
             </div>
           </div>

@@ -29,7 +29,6 @@ export default async function MaintenanceServicePage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("servicePages.maintenance");
-  const te = await getTranslations("eyebrows");
   const tn = await getTranslations("nav");
 
   return (
@@ -52,7 +51,7 @@ export default async function MaintenanceServicePage({
           { label: t("title") },
         ]}
       />
-      <PageHeader eyebrow={te("services")} title={t("title")} subtitle={t("subtitle")} />
+      <PageHeader eyebrow="Services" title={t("title")} subtitle={t("subtitle")} />
       <ServiceDetailContent serviceKey="maintenance" />
     </>
   );

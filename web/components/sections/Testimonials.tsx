@@ -9,7 +9,6 @@ import { Quote, Star } from "lucide-react";
 
 export async function Testimonials() {
   const t = await getTranslations("home.testimonials");
-  const te = await getTranslations("eyebrows");
   const testimonials = await getPublicTestimonials();
   // Uniquement des avis réellement soumis et publiés (voir /avis) — jamais
   // de note ou d'avis inventé. Le schema n'apparaît donc qu'une fois qu'au
@@ -50,7 +49,7 @@ export async function Testimonials() {
         />
       )}
       <Container>
-        <SectionHeading eyebrow={te("clients")} title={t("title")} subtitle={t("subtitle")} />
+        <SectionHeading eyebrow="Clients" title={t("title")} subtitle={t("subtitle")} />
 
         {testimonials.length === 0 ? (
           <div className="mx-auto mt-10 max-w-xl rounded-xl border border-dashed border-[var(--color-border)] bg-white p-10 text-center">
