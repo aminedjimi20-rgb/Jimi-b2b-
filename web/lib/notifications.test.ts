@@ -4,9 +4,14 @@ import type { BuyerProfile } from "@/lib/buyers";
 import type { SellerProfile } from "@/lib/sellers";
 
 const { sendWhatsAppTextMessage } = vi.hoisted(() => ({
-  sendWhatsAppTextMessage: vi.fn<(to: string, body: string) => Promise<void>>(),
+  sendWhatsAppTextMessage: vi.fn<(to: string, body: string) => Promise<string>>(),
 }));
 vi.mock("@/lib/whatsapp", () => ({ sendWhatsAppTextMessage }));
+
+const { recordAdminAlertAttempt } = vi.hoisted(() => ({
+  recordAdminAlertAttempt: vi.fn(async () => {}),
+}));
+vi.mock("@/lib/adminAlertLog", () => ({ recordAdminAlertAttempt }));
 
 const {
   notifyAdminNewListing,
@@ -18,7 +23,8 @@ const {
 const ORIGINAL_ADMIN_PHONE = process.env.ADMIN_ALERT_PHONE;
 
 beforeEach(() => {
-  sendWhatsAppTextMessage.mockClear();
+  sendWhatsAppTextMessage.mockReset().mockResolvedValue("wamid.DEFAULT");
+  recordAdminAlertAttempt.mockClear();
   process.env.ADMIN_ALERT_PHONE = "213654486224";
 });
 
@@ -102,5 +108,25 @@ describe("notifyAdminNewRegistration", () => {
   it("une erreur d'envoi WhatsApp ne fait jamais échouer l'appelant", async () => {
     sendWhatsAppTextMessage.mockRejectedValueOnce(new Error("timeout"));
     await expect(notifyAdminNewListing(machine)).resolves.toBeUndefined();
+  });
+
+  it("journalise l'échec avec le détail de l'erreur (jamais seulement console.error)", async () => {
+    sendWhatsAppTextMessage.mockRejectedValueOnce(new Error("(#131030) Recipient phone number not in allowed list"));
+    await notifyAdminNewListing(machine);
+    expect(recordAdminAlertAttempt).toHaveBeenCalledWith(
+      expect.objectContaining({
+        reason: "Nouvelle annonce à valider",
+        success: false,
+        errorMessage: expect.stringContaining("not in allowed list"),
+      })
+    );
+  });
+
+  it("journalise le succès avec le wamid Meta réel", async () => {
+    sendWhatsAppTextMessage.mockResolvedValueOnce("wamid.REAL456");
+    await notifyAdminNewListing(machine);
+    expect(recordAdminAlertAttempt).toHaveBeenCalledWith(
+      expect.objectContaining({ success: true, metaMessageId: "wamid.REAL456" })
+    );
   });
 });

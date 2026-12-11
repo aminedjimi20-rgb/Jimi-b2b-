@@ -2,9 +2,14 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { Conversation, QualificationData } from "@/lib/types";
 
 const { sendWhatsAppTextMessage } = vi.hoisted(() => ({
-  sendWhatsAppTextMessage: vi.fn<(to: string, body: string) => Promise<void>>(),
+  sendWhatsAppTextMessage: vi.fn<(to: string, body: string) => Promise<string>>(),
 }));
 vi.mock("@/lib/whatsapp", () => ({ sendWhatsAppTextMessage }));
+
+const { recordAdminAlertAttempt } = vi.hoisted(() => ({
+  recordAdminAlertAttempt: vi.fn(async () => {}),
+}));
+vi.mock("@/lib/adminAlertLog", () => ({ recordAdminAlertAttempt }));
 
 const { notifyAdminIfNeeded, buildAdminDeepLink } = await import("@/lib/adminAlerts");
 
@@ -33,7 +38,8 @@ const EMPTY_QUALIFICATION: QualificationData = {};
 const ORIGINAL_ADMIN_PHONE = process.env.ADMIN_ALERT_PHONE;
 
 beforeEach(() => {
-  sendWhatsAppTextMessage.mockClear();
+  sendWhatsAppTextMessage.mockReset().mockResolvedValue("wamid.DEFAULT");
+  recordAdminAlertAttempt.mockClear();
   process.env.ADMIN_ALERT_PHONE = "213654486224";
 });
 
@@ -163,5 +169,49 @@ describe("notifyAdminIfNeeded", () => {
         previousScore: "COLD",
       })
     ).resolves.toBeUndefined();
+  });
+
+  // Exigence explicite de l'investigation : un échec d'envoi (ex. numéro
+  // admin non autorisé côté Meta pour un numéro de test) ne doit plus
+  // jamais finir seulement en console.error invisible — il doit être
+  // journalisé avec le détail de l'erreur Meta (lib/adminAlertLog.ts),
+  // visible ensuite dans le dashboard admin.
+  it("journalise l'échec avec le détail de l'erreur Meta (jamais seulement console.error)", async () => {
+    sendWhatsAppTextMessage.mockRejectedValueOnce(
+      new Error("Échec de l'envoi WhatsApp (400) : (#131030) Recipient phone number not in allowed list")
+    );
+    const conversation = makeConversation();
+
+    await notifyAdminIfNeeded({
+      conversation,
+      isNewConversation: true,
+      previousStatus: "AI_ACTIVE",
+      previousScore: "COLD",
+    });
+
+    expect(recordAdminAlertAttempt).toHaveBeenCalledTimes(1);
+    expect(recordAdminAlertAttempt).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: "213654486224",
+        success: false,
+        errorMessage: expect.stringContaining("not in allowed list"),
+      })
+    );
+  });
+
+  it("journalise le succès avec le wamid Meta réel (jamais une réussite supposée)", async () => {
+    sendWhatsAppTextMessage.mockResolvedValueOnce("wamid.REAL123");
+    const conversation = makeConversation();
+
+    await notifyAdminIfNeeded({
+      conversation,
+      isNewConversation: true,
+      previousStatus: "AI_ACTIVE",
+      previousScore: "COLD",
+    });
+
+    expect(recordAdminAlertAttempt).toHaveBeenCalledWith(
+      expect.objectContaining({ to: "213654486224", success: true, metaMessageId: "wamid.REAL123" })
+    );
   });
 });

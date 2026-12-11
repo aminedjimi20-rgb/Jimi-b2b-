@@ -1,4 +1,5 @@
 import { sendWhatsAppTextMessage } from "@/lib/whatsapp";
+import { recordAdminAlertAttempt } from "@/lib/adminAlertLog";
 import { siteConfig } from "@/config/site.config";
 import type { Conversation, ConversationStatus, LeadScoreLevel, QualificationData } from "@/lib/types";
 
@@ -68,8 +69,15 @@ export async function notifyAdminIfNeeded(params: {
   )}`;
 
   try {
-    await sendWhatsAppTextMessage(adminPhone, text);
+    const metaMessageId = await sendWhatsAppTextMessage(adminPhone, text);
+    await recordAdminAlertAttempt({ reason, to: adminPhone, success: true, metaMessageId });
   } catch (error) {
     console.error("Échec de l'alerte admin WhatsApp :", error);
+    await recordAdminAlertAttempt({
+      reason,
+      to: adminPhone,
+      success: false,
+      errorMessage: error instanceof Error ? error.message : String(error),
+    });
   }
 }

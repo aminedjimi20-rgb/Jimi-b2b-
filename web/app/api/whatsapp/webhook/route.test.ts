@@ -10,7 +10,7 @@ const { isWhatsAppWebhookConfigured, getWhatsAppVerifyToken, getWhatsAppAppSecre
     isWhatsAppWebhookConfigured: vi.fn(() => true),
     getWhatsAppVerifyToken: vi.fn(() => "verify-token"),
     getWhatsAppAppSecret: vi.fn(() => "test-app-secret"),
-    sendWhatsAppTextMessage: vi.fn<(to: string, body: string) => Promise<void>>(),
+    sendWhatsAppTextMessage: vi.fn<(to: string, body: string) => Promise<string>>().mockResolvedValue("wamid.TEST"),
     downloadWhatsAppMedia: vi
       .fn<(id: string) => Promise<{ buffer: Buffer; mimeType: string }>>()
       .mockResolvedValue({ buffer: Buffer.from("x"), mimeType: "image/jpeg" }),
@@ -43,7 +43,9 @@ const { runAgentTurn, shouldAiRespond } = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/ai/agent", () => ({ runAgentTurn, shouldAiRespond }));
 
-const { notifyAdminIfNeeded } = vi.hoisted(() => ({ notifyAdminIfNeeded: vi.fn(async () => {}) }));
+const { notifyAdminIfNeeded } = vi.hoisted(() => ({
+  notifyAdminIfNeeded: vi.fn<(params: { isNewConversation: boolean }) => Promise<void>>(async () => {}),
+}));
 vi.mock("@/lib/adminAlerts", () => ({ notifyAdminIfNeeded }));
 
 const { consumeHandoffToken } = vi.hoisted(() => ({
@@ -155,6 +157,40 @@ describe("POST /api/whatsapp/webhook — idempotence (anti-doublon)", () => {
     expect(runAgentTurn).not.toHaveBeenCalled();
     expect(markProcessed).toHaveBeenCalledWith("wamid.HUMAN");
     expect(notifyAdminIfNeeded).toHaveBeenCalledTimes(1);
+  });
+
+  // Régression rapportée : un contact ("Ak atelier") dont le numéro avait déjà
+  // une conversation enregistrée (messages.length > 0) réécrit à l'admin — la
+  // conversation apparaît bien dans le dashboard, mais aucune alerte "Nouvelle
+  // conversation" n'arrive. Vérifié ici : c'est le comportement voulu
+  // (isNewConversation calculé AVANT l'ajout du nouveau message, donc false
+  // pour un contact déjà connu), pas un bug — la détection doit rester
+  // correcte pour ne pas re-notifier à chaque message d'un contact existant.
+  it("calcule isNewConversation=false pour un contact déjà connu (conversation existante, pas forcément un bug)", async () => {
+    const existing = makeConversation({
+      customerName: "Ak atelier",
+      messages: [{ id: "m0", role: "user", content: "Premier message d'il y a longtemps", createdAt: "2026-01-01T00:00:00.000Z" }],
+    });
+    getOrCreateConversationByPhone.mockResolvedValue(existing);
+    runAgentTurn.mockResolvedValue({ reply: "...", conversation: existing });
+
+    await POST(signedRequest(textMessagePayload("Un nouveau message de test", { id: "wamid.RETURNING" })));
+
+    expect(notifyAdminIfNeeded).toHaveBeenCalledTimes(1);
+    const callArg = notifyAdminIfNeeded.mock.calls[0][0];
+    expect(callArg.isNewConversation).toBe(false);
+  });
+
+  it("calcule isNewConversation=true pour un contact réellement nouveau (aucun message existant)", async () => {
+    const fresh = makeConversation({ customerName: "Ak atelier", messages: [] });
+    getOrCreateConversationByPhone.mockResolvedValue(fresh);
+    runAgentTurn.mockResolvedValue({ reply: "...", conversation: fresh });
+
+    await POST(signedRequest(textMessagePayload("Bonjour", { id: "wamid.FRESH" })));
+
+    expect(notifyAdminIfNeeded).toHaveBeenCalledTimes(1);
+    const callArg = notifyAdminIfNeeded.mock.calls[0][0];
+    expect(callArg.isNewConversation).toBe(true);
   });
 });
 

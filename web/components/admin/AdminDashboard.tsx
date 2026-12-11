@@ -18,6 +18,7 @@ import { AiTesterTab } from "./AiTesterTab";
 import { ConversationsTab } from "./ConversationsTab";
 import { FinanceTab } from "./FinanceTab";
 import { RealEstateTab } from "./RealEstateTab";
+import { AdminAlertStatusBanner } from "./AdminAlertStatusBanner";
 import type { Lead } from "@/lib/leads";
 import type { Machine, Part, Project, Testimonial } from "@/lib/types";
 import type { RawArticle } from "@/lib/data";
@@ -216,6 +217,7 @@ export function AdminDashboard({
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-8">
+      <AdminAlertStatusBanner />
       <div className="mb-6 flex gap-2 overflow-x-auto">
         {tabs.map(({ key, label, icon: Icon, count }) => (
           <button

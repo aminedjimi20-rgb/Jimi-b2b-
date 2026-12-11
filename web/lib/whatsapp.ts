@@ -38,9 +38,20 @@ export function getWhatsAppAppSecret(): string {
   return getConfig().appSecret;
 }
 
-/** Envoie un message texte via la Cloud API. À utiliser uniquement dans le
- *  webhook (réponse de l'IA) — jamais côté client. */
-export async function sendWhatsAppTextMessage(to: string, body: string): Promise<void> {
+/** Réponse Graph API sur un envoi réussi : `messages[0].id` est le wamid
+ *  Meta — la seule preuve qu'un message a réellement été accepté (jamais un
+ *  simple code 200, qui peut accompagner un corps inattendu). */
+interface WhatsAppSendResponse {
+  messages?: { id?: string }[];
+}
+
+/** Envoie un message texte via la Cloud API et renvoie le wamid Meta du
+ *  message envoyé — jamais une simple confirmation "ça a marché" déduite du
+ *  seul code HTTP 200 : si Meta répond 200 sans id de message exploitable
+ *  (forme de réponse inattendue), c'est traité comme un échec explicite,
+ *  pas un succès supposé. À utiliser uniquement dans le webhook (réponse de
+ *  l'IA, alertes admin) — jamais côté client. */
+export async function sendWhatsAppTextMessage(to: string, body: string): Promise<string> {
   const { phoneNumberId, accessToken } = getConfig();
   if (!phoneNumberId || !accessToken) {
     throw new Error(
@@ -62,10 +73,24 @@ export async function sendWhatsAppTextMessage(to: string, body: string): Promise
     }),
   });
 
+  const rawBody = await res.text().catch(() => "");
+
   if (!res.ok) {
-    const errorBody = await res.text().catch(() => "");
-    throw new Error(`Échec de l'envoi WhatsApp (${res.status}) : ${errorBody}`);
+    throw new Error(`Échec de l'envoi WhatsApp (${res.status}) : ${rawBody}`);
   }
+
+  let parsed: WhatsAppSendResponse | null = null;
+  try {
+    parsed = rawBody ? (JSON.parse(rawBody) as WhatsAppSendResponse) : null;
+  } catch {
+    // Corps non-JSON malgré un 200 : traité ci-dessous comme un échec, pas
+    // une exception de parsing qui masquerait la vraie cause.
+  }
+  const messageId = parsed?.messages?.[0]?.id;
+  if (!messageId) {
+    throw new Error(`Réponse WhatsApp 200 sans id de message exploitable : ${rawBody}`);
+  }
+  return messageId;
 }
 
 // Les images WhatsApp sont déjà plafonnées à 5 Mo par Meta côté envoi — cette
