@@ -98,12 +98,11 @@ describe("notifyAdminIfNeeded", () => {
     expect(sendWhatsAppTextMessage).not.toHaveBeenCalled();
   });
 
-  // Exigence de l'investigation Phase 7 : un événement qui AURAIT dû
-  // alerter mais ne peut pas (config absente) doit être journalisé comme
-  // tel (`skipped: true`), pour répondre à "sendAdminAlert est-il
-  // réellement appelé ?" sans disparaître silencieusement avant même
-  // d'atteindre le journal.
-  it("journalise une tentative 'skipped' quand une alerte était due mais ADMIN_ALERT_PHONE est absent", async () => {
+  // Un événement qui AURAIT dû alerter mais ne peut pas (config absente)
+  // doit être journalisé comme tel (`skipped: true`), pour répondre à
+  // "sendAdminAlert est-il réellement appelé ?" sans disparaître
+  // silencieusement avant même d'atteindre le journal.
+  it("journalise une tentative 'skipped' quand ADMIN_ALERT_PHONE est absent", async () => {
     delete process.env.ADMIN_ALERT_PHONE;
     const conversation = makeConversation();
 
@@ -119,7 +118,13 @@ describe("notifyAdminIfNeeded", () => {
     );
   });
 
-  it("ne journalise rien quand aucune alerte n'était due (pas de skip injustifié)", async () => {
+  // Décision produit du 2026-12-11 : il n'existe plus aucune condition qui
+  // supprime une alerte pour un message par ailleurs anodin (pas une
+  // nouvelle conversation, pas de transition de statut/score/devis) — même
+  // un message "neutre" d'un contact déjà connu doit alerter, l'admin
+  // ayant explicitement confirmé préférer trop de notifications qu'en
+  // manquer une.
+  it("alerte même pour un message neutre d'un contact déjà connu, sans aucune transition", async () => {
     delete process.env.ADMIN_ALERT_PHONE;
     const conversation = makeConversation();
 
@@ -130,7 +135,9 @@ describe("notifyAdminIfNeeded", () => {
       previousScore: "COLD",
     });
 
-    expect(recordAdminAlertAttempt).not.toHaveBeenCalled();
+    expect(recordAdminAlertAttempt).toHaveBeenCalledWith(
+      expect.objectContaining({ to: "", success: false, skipped: true })
+    );
   });
 
   it("alerte sur une nouvelle conversation, avec un lien profond vers cette conversation", async () => {
@@ -151,7 +158,51 @@ describe("notifyAdminIfNeeded", () => {
     expect(text).toContain("id=conv-1");
   });
 
-  it("alerte sur une demande de devis (transition false -> true), sans alerter si déjà connue", async () => {
+  // Scénario de validation explicitement demandé : un ANCIEN numéro (une
+  // conversation qui a déjà des messages, donc isNewConversation=false)
+  // envoie un nouveau message après une période d'inactivité — qu'elle
+  // soit de 2 minutes ou de 2 mois, aucune fenêtre de temps n'est calculée
+  // ni requise : chaque message entrant alerte, point final.
+  it("alerte quand un ancien contact revient avec un nouveau message, sans attendre aucun délai", async () => {
+    const conversation = makeConversation({
+      messages: [
+        { id: "m1", role: "user", content: "Message d'il y a longtemps", createdAt: "2026-01-01T00:00:00.000Z" },
+        { id: "m2", role: "assistant", content: "Réponse IA", createdAt: "2026-01-01T00:00:05.000Z" },
+        { id: "m3", role: "user", content: "Je reviens !", createdAt: "2026-01-01T00:02:05.000Z" },
+      ],
+    });
+
+    await notifyAdminIfNeeded({
+      conversation,
+      isNewConversation: false,
+      previousStatus: "AI_ACTIVE",
+      previousScore: "COLD",
+    });
+
+    expect(sendWhatsAppTextMessage).toHaveBeenCalledTimes(1);
+    expect(sendWhatsAppTextMessage.mock.calls[0][1]).toContain("Nouveau message");
+    expect(sendWhatsAppTextMessage.mock.calls[0][1]).toContain("Je reviens !");
+  });
+
+  // Scénario de validation explicitement demandé : plusieurs messages
+  // successifs du même client doivent chacun déclencher leur propre
+  // alerte — ni cooldown, ni limite "une seule par conversation".
+  it("alerte sur chacun de plusieurs messages successifs du même client, sans cooldown ni limite", async () => {
+    const conversation = makeConversation();
+
+    for (let i = 0; i < 4; i++) {
+      await notifyAdminIfNeeded({
+        conversation,
+        isNewConversation: false,
+        previousStatus: "AI_ACTIVE",
+        previousScore: "COLD",
+      });
+    }
+
+    expect(sendWhatsAppTextMessage).toHaveBeenCalledTimes(4);
+  });
+
+  it("étiquette la demande de devis sur la transition false -> true, et continue d'alerter ensuite (sans ré-étiqueter)", async () => {
     const conversation = makeConversation({ qualification: { quoteRequested: true } });
 
     await notifyAdminIfNeeded({
@@ -167,7 +218,9 @@ describe("notifyAdminIfNeeded", () => {
     sendWhatsAppTextMessage.mockClear();
 
     // Un tour plus tard, quoteRequested est toujours true des deux côtés :
-    // pas une nouvelle transition, donc pas de nouvelle alerte.
+    // pas une nouvelle transition, donc le libellé "Demande de devis" ne
+    // doit plus être réutilisé — mais l'alerte elle-même doit quand même
+    // partir (nouveau message = nouvelle alerte, toujours).
     await notifyAdminIfNeeded({
       conversation,
       isNewConversation: false,
@@ -175,10 +228,12 @@ describe("notifyAdminIfNeeded", () => {
       previousScore: "COLD",
       previousQualification: { ...EMPTY_QUALIFICATION, quoteRequested: true },
     });
-    expect(sendWhatsAppTextMessage).not.toHaveBeenCalled();
+    expect(sendWhatsAppTextMessage).toHaveBeenCalledTimes(1);
+    expect(sendWhatsAppTextMessage.mock.calls[0][1]).not.toContain("Demande de devis");
+    expect(sendWhatsAppTextMessage.mock.calls[0][1]).toContain("Nouveau message");
   });
 
-  it("ignore la détection de devis si previousQualification n'est pas fourni (compatibilité)", async () => {
+  it("alerte quand même si previousQualification n'est pas fourni, avec le libellé générique (compatibilité)", async () => {
     const conversation = makeConversation({ qualification: { quoteRequested: true } });
 
     await notifyAdminIfNeeded({
@@ -188,10 +243,12 @@ describe("notifyAdminIfNeeded", () => {
       previousScore: "COLD",
     });
 
-    expect(sendWhatsAppTextMessage).not.toHaveBeenCalled();
+    expect(sendWhatsAppTextMessage).toHaveBeenCalledTimes(1);
+    expect(sendWhatsAppTextMessage.mock.calls[0][1]).toContain("Nouveau message");
   });
 
-  it("alerte sur un passage en HUMAN_REQUIRED et sur un lead devenant HOT", async () => {
+  // Scénario de validation explicitement demandé : intervention humaine.
+  it("alerte immédiatement sur un passage en HUMAN_REQUIRED et sur un lead devenant HOT", async () => {
     const humanRequired = makeConversation({ status: "HUMAN_REQUIRED" });
     await notifyAdminIfNeeded({
       conversation: humanRequired,

@@ -159,14 +159,16 @@ describe("POST /api/whatsapp/webhook — idempotence (anti-doublon)", () => {
     expect(notifyAdminIfNeeded).toHaveBeenCalledTimes(1);
   });
 
-  // Régression rapportée : un contact ("Ak atelier") dont le numéro avait déjà
-  // une conversation enregistrée (messages.length > 0) réécrit à l'admin — la
-  // conversation apparaît bien dans le dashboard, mais aucune alerte "Nouvelle
-  // conversation" n'arrive. Vérifié ici : c'est le comportement voulu
-  // (isNewConversation calculé AVANT l'ajout du nouveau message, donc false
-  // pour un contact déjà connu), pas un bug — la détection doit rester
-  // correcte pour ne pas re-notifier à chaque message d'un contact existant.
-  it("calcule isNewConversation=false pour un contact déjà connu (conversation existante, pas forcément un bug)", async () => {
+  // Régression rapportée à l'origine : un contact ("Ak atelier") dont le
+  // numéro avait déjà une conversation enregistrée (messages.length > 0)
+  // réécrit à l'admin — la conversation apparaît bien dans le dashboard,
+  // mais aucune alerte "Nouvelle conversation" n'arrivait avec l'ancienne
+  // logique. isNewConversation reste calculé correctement ici (false pour
+  // un contact déjà connu, utilisé pour choisir le libellé de l'alerte) —
+  // mais depuis la décision produit du 2026-12-11, cette valeur ne
+  // conditionne plus l'envoi lui-même : notifyAdminIfNeeded (testé
+  // séparément dans lib/adminAlerts.test.ts) alerte dans tous les cas.
+  it("calcule isNewConversation=false pour un contact déjà connu (conversation existante)", async () => {
     const existing = makeConversation({
       customerName: "Ak atelier",
       messages: [{ id: "m0", role: "user", content: "Premier message d'il y a longtemps", createdAt: "2026-01-01T00:00:00.000Z" }],

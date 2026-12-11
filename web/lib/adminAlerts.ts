@@ -100,21 +100,35 @@ const CHANNEL_LABELS: Record<Conversation["channel"], string> = {
 };
 
 /** Alerte WhatsApp envoyée à l'admin (numéro personnel, distinct du numéro
- *  business) quand une conversation (WhatsApp ou widget IA du site) mérite
- *  son attention alors qu'il n'est pas en train de regarder le dashboard :
- *  nouvelle conversation, demande de devis, lead qui devient HOT, ou
- *  passage en HUMAN_REQUIRED. Best-effort — une alerte manquée ne doit
- *  jamais faire échouer le traitement du message client. */
+ *  business) pour CHAQUE message client entrant (WhatsApp ou widget IA du
+ *  site), avec un libellé qui précise pourquoi : nouvelle conversation,
+ *  demande de devis, lead qui devient HOT, passage en HUMAN_REQUIRED, ou
+ *  simplement un nouveau message d'un contact déjà connu.
+ *
+ *  Décision produit explicite (demande du 2026-12-11, suite à des clients
+ *  manqués) : il n'y a plus de condition qui supprime une alerte — ni
+ *  cooldown global, ni limite "une seule par conversation", ni exception
+ *  pour un numéro déjà connu, ni délai d'attente avant de re-notifier un
+ *  contact qui revient. L'admin a explicitement confirmé préférer recevoir
+ *  trop de notifications plutôt qu'en manquer une. Le seul garde-fou contre
+ *  les doublons est en amont, au niveau du webhook (lib/webhookDedup.ts,
+ *  dédoublonnage par wamid Meta) : un retry technique de Meta pour le même
+ *  message ne ré-appelle jamais cette fonction une seconde fois — mais deux
+ *  messages réels, même du même client à quelques secondes d'intervalle,
+ *  déclenchent chacun leur propre alerte.
+ *
+ *  Best-effort — une alerte manquée (ou son échec d'envoi) ne doit jamais
+ *  faire échouer le traitement du message client. */
 export async function notifyAdminIfNeeded(params: {
   conversation: Conversation;
   isNewConversation: boolean;
   previousStatus: ConversationStatus;
   previousScore: LeadScoreLevel;
   /** Qualification avant ce tour — permet de détecter une transition
-   *  précise (ex. quoteRequested false -> true) sans alerter à nouveau à
-   *  chaque tour suivant une fois la valeur déjà connue. Optionnel pour ne
-   *  pas casser un appelant existant qui ne la fournirait pas encore : dans
-   *  ce cas la détection "demande de devis" est simplement ignorée. */
+   *  précise (ex. quoteRequested false -> true) pour affiner le libellé de
+   *  l'alerte (sans jamais conditionner l'envoi lui-même). Optionnel pour
+   *  ne pas casser un appelant existant qui ne la fournirait pas encore :
+   *  dans ce cas le libellé "demande de devis" est simplement ignoré. */
   previousQualification?: QualificationData;
 }): Promise<void> {
   const { conversation, isNewConversation, previousStatus, previousScore, previousQualification } = params;
@@ -123,8 +137,6 @@ export async function notifyAdminIfNeeded(params: {
   const becameQuoteRequested = Boolean(
     conversation.qualification.quoteRequested && previousQualification && !previousQualification.quoteRequested
   );
-  const shouldAlert = isNewConversation || becameHumanRequired || becameHot || becameQuoteRequested;
-  if (!shouldAlert) return;
 
   const reason = becameHumanRequired
     ? "⚠️ Intervention humaine requise"
@@ -132,14 +144,15 @@ export async function notifyAdminIfNeeded(params: {
       ? "📝 Demande de devis"
       : becameHot
         ? "🔥 Lead HOT"
-        : "💬 Nouvelle conversation";
+        : isNewConversation
+          ? "💬 Nouvelle conversation"
+          : "💬 Nouveau message";
 
-  // Calculé APRÈS shouldAlert (pas avant, comme précédemment) : un
-  // événement qui AURAIT dû alerter mais ne peut pas (ADMIN_ALERT_PHONE
-  // absent) est désormais journalisé comme tel (`skipped: true`), au lieu
-  // de disparaître silencieusement avant même d'atteindre le journal —
-  // seul moyen de répondre à "sendAdminAlert est-il réellement appelé
-  // pour ces conversations ?" depuis le dashboard plutôt que par
+  // Pas de vérification "une alerte était-elle due ?" : on alerte
+  // toujours. Si ADMIN_ALERT_PHONE est absent, la tentative est quand même
+  // journalisée comme `skipped: true` (plutôt que de disparaître avant
+  // d'atteindre le journal) — seul moyen de répondre à "sendAdminAlert
+  // est-il réellement appelé ?" depuis le dashboard plutôt que par
   // hypothèse.
   const adminPhone = getAdminAlertPhone();
   if (!adminPhone) {
