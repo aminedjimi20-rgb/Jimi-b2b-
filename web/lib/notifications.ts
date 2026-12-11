@@ -2,18 +2,37 @@ import type { Machine } from "@/lib/types";
 import type { BuyerProfile } from "@/lib/buyers";
 import type { SellerProfile } from "@/lib/sellers";
 import { sendWhatsAppTextMessage } from "@/lib/whatsapp";
-import { getAdminAlertPhone, buildAdminDeepLink } from "@/lib/adminAlerts";
+import { getAdminAlertPhone, buildAdminDeepLink, recordAlertOutcome } from "@/lib/adminAlerts";
+import { recordAdminAlertAttempt } from "@/lib/adminAlertLog";
 
 /** Alerte WhatsApp best-effort vers le numéro personnel de l'admin
  *  (ADMIN_ALERT_PHONE) — une alerte manquée ne doit jamais faire échouer la
- *  soumission du client. No-op si ADMIN_ALERT_PHONE n'est pas configuré. */
-async function sendAdminAlert(text: string): Promise<void> {
+ *  soumission du client. Si ADMIN_ALERT_PHONE n'est pas configuré,
+ *  l'absence d'envoi est journalisée (`skipped: true`) plutôt que de
+ *  disparaître silencieusement avant même d'atteindre le journal — même
+ *  logique que notifyAdminIfNeeded (lib/adminAlerts.ts). Chaque tentative
+ *  (succès avec wamid Meta réel, ou échec avec le détail structuré de
+ *  l'erreur Meta) est journalisée via recordAlertOutcome
+ *  (lib/adminAlerts.ts) — jamais seulement un console.error invisible pour
+ *  l'admin. `reason` sert de repère court dans ce journal (ex. "Nouvelle
+ *  annonce à valider"). */
+async function sendAdminAlert(text: string, reason: string): Promise<void> {
   const adminPhone = getAdminAlertPhone();
-  if (!adminPhone) return;
+  if (!adminPhone) {
+    await recordAdminAlertAttempt({
+      reason,
+      to: "",
+      success: false,
+      skipped: true,
+      errorMessage: "ADMIN_ALERT_PHONE non configuré — alerte non tentée.",
+    });
+    return;
+  }
   try {
-    await sendWhatsAppTextMessage(adminPhone, text);
+    const metaMessageId = await sendWhatsAppTextMessage(adminPhone, text);
+    await recordAlertOutcome({ reason, to: adminPhone, result: { ok: true, metaMessageId } });
   } catch (error) {
-    console.error("Échec de l'alerte admin WhatsApp :", error);
+    await recordAlertOutcome({ reason, to: adminPhone, result: { ok: false, error } });
   }
 }
 
@@ -27,7 +46,8 @@ export async function notifyAdminNewListing(machine: Machine): Promise<void> {
     `🆕 Nouvelle annonce à valider\n${machine.brand} ${machine.model} (${machine.tonnage} T)\n\n${buildAdminDeepLink(
       "pending",
       machine.id
-    )}`
+    )}`,
+    "Nouvelle annonce à valider"
   );
 }
 
@@ -38,7 +58,8 @@ export async function notifyAdminNewInterest(machine: Machine, leadId: string): 
     `🙋 Nouveau lead acheteur\nIntéressé par : ${machine.brand} ${machine.model}\n\n${buildAdminDeepLink(
       "machineLeads",
       leadId
-    )}`
+    )}`,
+    "Nouveau lead acheteur"
   );
 }
 
@@ -59,7 +80,7 @@ export async function notifyAdminNewLead(type: string, data: Record<string, stri
   const from = data.name || data.phone || "Client";
   const detail = data.equipmentType || data.wantedTitle || data.message || "";
   const detailLine = detail ? `\n${detail}` : "";
-  await sendAdminAlert(`🆕 ${label}\nDe : ${from}${detailLine}\n\n${buildAdminDeepLink("leads", leadId)}`);
+  await sendAdminAlert(`🆕 ${label}\nDe : ${from}${detailLine}\n\n${buildAdminDeepLink("leads", leadId)}`, label);
 }
 
 /** Fires the first time a visitor is registered as buyer or seller
@@ -77,6 +98,7 @@ export async function notifyAdminNewRegistration(
     `${label}\n${profile.name}${profile.company ? ` — ${profile.company}` : ""}\n\n${buildAdminDeepLink(
       kind === "buyer" ? "buyers" : "sellers",
       profile.id
-    )}`
+    )}`,
+    label
   );
 }
