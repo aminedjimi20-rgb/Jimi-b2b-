@@ -3,10 +3,23 @@ import type { Machine } from "@/lib/types";
 import type { BuyerProfile } from "@/lib/buyers";
 import type { SellerProfile } from "@/lib/sellers";
 
-const { sendWhatsAppTextMessage } = vi.hoisted(() => ({
-  sendWhatsAppTextMessage: vi.fn<(to: string, body: string) => Promise<string>>(),
-}));
-vi.mock("@/lib/whatsapp", () => ({ sendWhatsAppTextMessage }));
+const { sendWhatsAppTextMessage, WhatsAppSendError } = vi.hoisted(() => {
+  class WhatsAppSendError extends Error {
+    readonly httpStatus: number;
+    readonly metaErrorCode?: number;
+    constructor(httpStatus: number, metaErrorCode?: number, message = "Échec de l'envoi WhatsApp") {
+      super(message);
+      this.name = "WhatsAppSendError";
+      this.httpStatus = httpStatus;
+      this.metaErrorCode = metaErrorCode;
+    }
+  }
+  return {
+    sendWhatsAppTextMessage: vi.fn<(to: string, body: string) => Promise<string>>(),
+    WhatsAppSendError,
+  };
+});
+vi.mock("@/lib/whatsapp", () => ({ sendWhatsAppTextMessage, WhatsAppSendError }));
 
 const { recordAdminAlertAttempt } = vi.hoisted(() => ({
   recordAdminAlertAttempt: vi.fn(async () => {}),
@@ -94,7 +107,7 @@ describe("notifyAdminNewRegistration", () => {
     expect(text).toContain("id=seller-1");
   });
 
-  it("n'envoie rien si ADMIN_ALERT_PHONE n'est pas configuré", async () => {
+  it("n'envoie rien si ADMIN_ALERT_PHONE n'est pas configuré, et journalise la tentative comme 'skipped'", async () => {
     delete process.env.ADMIN_ALERT_PHONE;
     await notifyAdminNewRegistration("buyer", {
       id: "buyer-2",
@@ -103,6 +116,9 @@ describe("notifyAdminNewRegistration", () => {
       createdAt: "2026-01-01T00:00:00.000Z",
     });
     expect(sendWhatsAppTextMessage).not.toHaveBeenCalled();
+    expect(recordAdminAlertAttempt).toHaveBeenCalledWith(
+      expect.objectContaining({ to: "", success: false, skipped: true })
+    );
   });
 
   it("une erreur d'envoi WhatsApp ne fait jamais échouer l'appelant", async () => {
@@ -127,6 +143,16 @@ describe("notifyAdminNewRegistration", () => {
     await notifyAdminNewListing(machine);
     expect(recordAdminAlertAttempt).toHaveBeenCalledWith(
       expect.objectContaining({ success: true, metaMessageId: "wamid.REAL456" })
+    );
+  });
+
+  it("journalise httpStatus et metaErrorCode pour une erreur WhatsAppSendError structurée", async () => {
+    sendWhatsAppTextMessage.mockRejectedValueOnce(
+      new WhatsAppSendError(400, 131047, "Window closed, template required")
+    );
+    await notifyAdminNewListing(machine);
+    expect(recordAdminAlertAttempt).toHaveBeenCalledWith(
+      expect.objectContaining({ success: false, httpStatus: 400, metaErrorCode: 131047 })
     );
   });
 });

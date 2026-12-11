@@ -2,30 +2,37 @@ import type { Machine } from "@/lib/types";
 import type { BuyerProfile } from "@/lib/buyers";
 import type { SellerProfile } from "@/lib/sellers";
 import { sendWhatsAppTextMessage } from "@/lib/whatsapp";
-import { getAdminAlertPhone, buildAdminDeepLink } from "@/lib/adminAlerts";
+import { getAdminAlertPhone, buildAdminDeepLink, recordAlertOutcome } from "@/lib/adminAlerts";
 import { recordAdminAlertAttempt } from "@/lib/adminAlertLog";
 
 /** Alerte WhatsApp best-effort vers le numéro personnel de l'admin
  *  (ADMIN_ALERT_PHONE) — une alerte manquée ne doit jamais faire échouer la
- *  soumission du client. No-op si ADMIN_ALERT_PHONE n'est pas configuré.
- *  Chaque tentative (succès avec wamid Meta, ou échec avec le détail de
- *  l'erreur) est journalisée (lib/adminAlertLog.ts) — jamais seulement un
- *  console.error invisible pour l'admin. `reason` sert de repère court dans
- *  ce journal (ex. "Nouvelle annonce à valider"). */
+ *  soumission du client. Si ADMIN_ALERT_PHONE n'est pas configuré,
+ *  l'absence d'envoi est journalisée (`skipped: true`) plutôt que de
+ *  disparaître silencieusement avant même d'atteindre le journal — même
+ *  logique que notifyAdminIfNeeded (lib/adminAlerts.ts). Chaque tentative
+ *  (succès avec wamid Meta réel, ou échec avec le détail structuré de
+ *  l'erreur Meta) est journalisée via recordAlertOutcome
+ *  (lib/adminAlerts.ts) — jamais seulement un console.error invisible pour
+ *  l'admin. `reason` sert de repère court dans ce journal (ex. "Nouvelle
+ *  annonce à valider"). */
 async function sendAdminAlert(text: string, reason: string): Promise<void> {
   const adminPhone = getAdminAlertPhone();
-  if (!adminPhone) return;
-  try {
-    const metaMessageId = await sendWhatsAppTextMessage(adminPhone, text);
-    await recordAdminAlertAttempt({ reason, to: adminPhone, success: true, metaMessageId });
-  } catch (error) {
-    console.error("Échec de l'alerte admin WhatsApp :", error);
+  if (!adminPhone) {
     await recordAdminAlertAttempt({
       reason,
-      to: adminPhone,
+      to: "",
       success: false,
-      errorMessage: error instanceof Error ? error.message : String(error),
+      skipped: true,
+      errorMessage: "ADMIN_ALERT_PHONE non configuré — alerte non tentée.",
     });
+    return;
+  }
+  try {
+    const metaMessageId = await sendWhatsAppTextMessage(adminPhone, text);
+    await recordAlertOutcome({ reason, to: adminPhone, result: { ok: true, metaMessageId } });
+  } catch (error) {
+    await recordAlertOutcome({ reason, to: adminPhone, result: { ok: false, error } });
   }
 }
 

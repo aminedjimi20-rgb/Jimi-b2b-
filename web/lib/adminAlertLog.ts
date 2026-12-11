@@ -27,6 +27,13 @@ export interface AdminAlertLogEntry {
   success: boolean;
   metaMessageId?: string;
   errorMessage?: string;
+  /** true si l'envoi n'a même pas été tenté (ex. ADMIN_ALERT_PHONE non
+   *  configuré) — distinct d'un échec réel côté Meta (`success: false` sans
+   *  `skipped`), pour répondre précisément à "l'envoi a-t-il seulement été
+   *  déclenché ?". */
+  skipped?: boolean;
+  httpStatus?: number;
+  metaErrorCode?: number;
 }
 
 const COLLECTION = "adminAlertLog";

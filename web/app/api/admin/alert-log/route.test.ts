@@ -8,11 +8,20 @@ const { getRecentAdminAlertAttempts } = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/adminAlertLog", () => ({ getRecentAdminAlertAttempts }));
 
+const { getAdminAlertConfigStatus } = vi.hoisted(() => ({
+  getAdminAlertConfigStatus: vi.fn<() => { configured: boolean; maskedPhone: string | null }>(() => ({
+    configured: true,
+    maskedPhone: "213*******24",
+  })),
+}));
+vi.mock("@/lib/adminAlerts", () => ({ getAdminAlertConfigStatus }));
+
 const { GET } = await import("@/app/api/admin/alert-log/route");
 
 beforeEach(() => {
   isAdminAuthenticated.mockReset().mockResolvedValue(true);
   getRecentAdminAlertAttempts.mockReset().mockResolvedValue([]);
+  getAdminAlertConfigStatus.mockReset().mockReturnValue({ configured: true, maskedPhone: "213*******24" });
 });
 
 describe("GET /api/admin/alert-log", () => {
@@ -32,5 +41,14 @@ describe("GET /api/admin/alert-log", () => {
 
     expect(res.status).toBe(200);
     expect(json.attempts).toHaveLength(1);
+  });
+
+  it("inclut l'état de configuration masqué (jamais le numéro complet)", async () => {
+    getAdminAlertConfigStatus.mockReturnValue({ configured: true, maskedPhone: "213*******24" });
+
+    const res = await GET();
+    const json = (await res.json()) as { config: { configured: boolean; maskedPhone: string | null } };
+
+    expect(json.config).toEqual({ configured: true, maskedPhone: "213*******24" });
   });
 });

@@ -72,4 +72,69 @@ describe("sendWhatsAppTextMessage", () => {
 
     await expect(sendWhatsAppTextMessage("213777168962", "Test")).rejects.toThrow(/non configurée/);
   });
+
+  // Exigence explicite de l'investigation Phase 7 : capturer le code HTTP
+  // réel et le code d'erreur Meta sous forme structurée (pas seulement un
+  // message texte à re-parser), pour que le dashboard puisse afficher un
+  // diagnostic exploitable (ex. 131030 = numéro non autorisé en test).
+  it("lève un WhatsAppSendError avec httpStatus et metaErrorCode structurés", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(
+        async () =>
+          new Response(
+            JSON.stringify({
+              error: { message: "(#131030) Recipient phone number not in allowed list", code: 131030 },
+            }),
+            { status: 400 }
+          )
+      )
+    );
+    const { sendWhatsAppTextMessage, WhatsAppSendError } = await loadWhatsapp();
+
+    const error = await sendWhatsAppTextMessage("213777168962", "Test").catch((e) => e);
+    expect(error).toBeInstanceOf(WhatsAppSendError);
+    expect(error.httpStatus).toBe(400);
+    expect(error.metaErrorCode).toBe(131030);
+    expect(error.metaErrorMessage).toContain("not in allowed list");
+  });
+
+  it("inclut l'explication connue d'un code d'erreur Meta dans le message (ex. fenêtre 24h fermée)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(
+        async () =>
+          new Response(JSON.stringify({ error: { message: "Message window expired", code: 131047 } }), {
+            status: 400,
+          })
+      )
+    );
+    const { sendWhatsAppTextMessage } = await loadWhatsapp();
+
+    await expect(sendWhatsAppTextMessage("213777168962", "Test")).rejects.toThrow(/fenêtre de conversation de 24h/i);
+  });
+
+  it("ne construit aucun corps JSON invalide en WhatsAppSendError : garde rawBody tel quel", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => new Response("<html>502</html>", { status: 502 })));
+    const { sendWhatsAppTextMessage, WhatsAppSendError } = await loadWhatsapp();
+
+    const error = await sendWhatsAppTextMessage("213777168962", "Test").catch((e) => e);
+    expect(error).toBeInstanceOf(WhatsAppSendError);
+    expect(error.httpStatus).toBe(502);
+    expect(error.metaErrorCode).toBeUndefined();
+    expect(error.rawBody).toBe("<html>502</html>");
+  });
+});
+
+describe("describeMetaErrorCode", () => {
+  it("retourne une explication connue pour un code répertorié", async () => {
+    const { describeMetaErrorCode } = await loadWhatsapp();
+    expect(describeMetaErrorCode(131030)).toMatch(/non autorisé/);
+  });
+
+  it("retourne null pour un code inconnu ou absent", async () => {
+    const { describeMetaErrorCode } = await loadWhatsapp();
+    expect(describeMetaErrorCode(999999)).toBeNull();
+    expect(describeMetaErrorCode(undefined)).toBeNull();
+  });
 });

@@ -45,6 +45,64 @@ interface WhatsAppSendResponse {
   messages?: { id?: string }[];
 }
 
+interface WhatsAppErrorResponse {
+  error?: { message?: string; code?: number; error_subcode?: number; type?: string };
+}
+
+/** Explications courtes des codes d'erreur Graph API les plus pertinents
+ *  pour un échec d'ENVOI (pas exhaustif) — affichées à côté du message brut
+ *  de Meta dans le dashboard admin, jamais à la place : le texte exact de
+ *  Meta reste la source de vérité. */
+const KNOWN_META_ERROR_HINTS: Record<number, string> = {
+  131030:
+    "Numéro destinataire non autorisé — pour un numéro de test Meta Cloud API, le destinataire doit être ajouté explicitement dans Meta for Developers → WhatsApp → Configuration de l'API → destinataires de test.",
+  131047:
+    "Fenêtre de conversation de 24h fermée : Meta n'autorise un message texte libre que si ce numéro a écrit à l'IA (sur ce même numéro Cloud API) dans les 24 dernières heures. Au-delà, un message modèle (template) pré-approuvé est obligatoire.",
+  131026: "Message non livrable — le numéro destinataire n'est probablement pas un compte WhatsApp actif.",
+  190: "Jeton d'accès invalide ou expiré (WHATSAPP_ACCESS_TOKEN) — les jetons de test Meta expirent généralement sous 24h sauf jeton système longue durée.",
+  100: "Paramètre invalide dans la requête envoyée à Meta.",
+};
+
+export function describeMetaErrorCode(code: number | undefined): string | null {
+  if (code === undefined) return null;
+  return KNOWN_META_ERROR_HINTS[code] ?? null;
+}
+
+/** Erreur structurée (pas un message texte à parser) — code HTTP de la
+ *  réponse Graph API, et si Meta a renvoyé un corps JSON d'erreur
+ *  exploitable, son code et son message exacts. Permet aux appelants
+ *  (lib/adminAlerts.ts, lib/notifications.ts) de journaliser le détail réel
+ *  plutôt qu'une chaîne aplatie. */
+export class WhatsAppSendError extends Error {
+  readonly httpStatus: number;
+  readonly metaErrorCode?: number;
+  readonly metaErrorMessage?: string;
+  readonly rawBody: string;
+
+  constructor(httpStatus: number, rawBody: string, context?: string) {
+    let metaErrorCode: number | undefined;
+    let metaErrorMessage: string | undefined;
+    try {
+      const parsed = rawBody ? (JSON.parse(rawBody) as WhatsAppErrorResponse) : null;
+      metaErrorCode = parsed?.error?.code;
+      metaErrorMessage = parsed?.error?.message;
+    } catch {
+      // Corps non-JSON : on garde rawBody tel quel, pas de code/message structurés.
+    }
+    const hint = describeMetaErrorCode(metaErrorCode);
+    super(
+      `${context ? `${context} ` : ""}Échec de l'envoi WhatsApp (${httpStatus})${
+        metaErrorCode ? ` [code Meta ${metaErrorCode}]` : ""
+      } : ${metaErrorMessage ?? rawBody}${hint ? `\n→ ${hint}` : ""}`
+    );
+    this.name = "WhatsAppSendError";
+    this.httpStatus = httpStatus;
+    this.metaErrorCode = metaErrorCode;
+    this.metaErrorMessage = metaErrorMessage;
+    this.rawBody = rawBody;
+  }
+}
+
 /** Envoie un message texte via la Cloud API et renvoie le wamid Meta du
  *  message envoyé — jamais une simple confirmation "ça a marché" déduite du
  *  seul code HTTP 200 : si Meta répond 200 sans id de message exploitable
@@ -76,7 +134,7 @@ export async function sendWhatsAppTextMessage(to: string, body: string): Promise
   const rawBody = await res.text().catch(() => "");
 
   if (!res.ok) {
-    throw new Error(`Échec de l'envoi WhatsApp (${res.status}) : ${rawBody}`);
+    throw new WhatsAppSendError(res.status, rawBody);
   }
 
   let parsed: WhatsAppSendResponse | null = null;
@@ -88,7 +146,11 @@ export async function sendWhatsAppTextMessage(to: string, body: string): Promise
   }
   const messageId = parsed?.messages?.[0]?.id;
   if (!messageId) {
-    throw new Error(`Réponse WhatsApp 200 sans id de message exploitable : ${rawBody}`);
+    throw new WhatsAppSendError(
+      res.status,
+      rawBody || "(corps vide)",
+      "Réponse WhatsApp 200 sans id de message exploitable —"
+    );
   }
   return messageId;
 }
