@@ -2,7 +2,7 @@ import { getTranslations, getLocale } from "next-intl/server";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { buildWhatsAppLink } from "@/config/site.config";
-import { HomeGuideButton } from "@/components/HomeGuideButton";
+import { HomeGuideVideo } from "@/components/HomeGuideVideo";
 import { getHomeGuideVideos, type HomeGuideLocale } from "@/lib/homeGuideVideoStore";
 import { ShoppingCart, MessageCircle, ShieldCheck, Tag, PackageSearch, FileText, Megaphone } from "lucide-react";
 
@@ -110,7 +110,7 @@ export async function Hero() {
             ))}
           </div>
 
-          <HomeGuideButton videoUrl={guideVideoUrl} />
+          <HomeGuideVideo videoUrl={guideVideoUrl} />
         </div>
       </Container>
     </section>
