@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { OfferForm } from "@/components/forms/OfferForm";
 import type { WantedListing, WantedCategory } from "@/lib/wantedListingsStore";
@@ -18,8 +18,123 @@ import {
   LayoutGrid,
   List,
   SearchX,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  PlayCircle,
+  Expand,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+
+type MediaItem = { type: "photo" | "video"; url: string };
+
+function mediaOf(listing: WantedListing): MediaItem[] {
+  const items: MediaItem[] = (listing.photos ?? []).map((url) => ({ type: "photo", url }));
+  if (listing.videoUrl) items.push({ type: "video", url: listing.videoUrl });
+  return items;
+}
+
+/** Visionneuse plein écran pour les photos/vidéo d'une recherche — ouverte
+ *  en cliquant la miniature de la carte. Navigation au clavier (flèches,
+ *  Échap) en plus des boutons, et le défilement de la page est bloqué tant
+ *  qu'elle est ouverte. */
+function MediaLightbox({
+  items,
+  index,
+  title,
+  onIndexChange,
+  onClose,
+}: {
+  items: MediaItem[];
+  index: number;
+  title: string;
+  onIndexChange: (index: number) => void;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowLeft") onIndexChange((index - 1 + items.length) % items.length);
+      if (e.key === "ArrowRight") onIndexChange((index + 1) % items.length);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [index, items.length, onIndexChange, onClose]);
+
+  const current = items[index];
+  if (!current) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex flex-col bg-black/95 p-4"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
+      <div className="flex items-center justify-between text-white">
+        <p className="truncate pe-4 text-sm font-semibold">{title}</p>
+        <button
+          type="button"
+          onClick={onClose}
+          className="shrink-0 rounded-full p-2 hover:bg-white/10"
+          aria-label="Fermer"
+        >
+          <X size={22} />
+        </button>
+      </div>
+
+      <div className="relative flex flex-1 items-center justify-center" onClick={(e) => e.stopPropagation()}>
+        {items.length > 1 && (
+          <button
+            type="button"
+            onClick={() => onIndexChange((index - 1 + items.length) % items.length)}
+            className="absolute start-0 z-10 rounded-full bg-black/40 p-2 text-white hover:bg-black/60"
+            aria-label="Précédent"
+          >
+            <ChevronLeft size={28} />
+          </button>
+        )}
+
+        {current.type === "photo" ? (
+          // eslint-disable-next-line @next/next/no-img-element -- visionneuse plein écran, image Cloudinary externe
+          <img src={current.url} alt={title} className="max-h-[85vh] max-w-full object-contain" />
+        ) : (
+          <video src={current.url} controls autoPlay className="max-h-[85vh] max-w-full" />
+        )}
+
+        {items.length > 1 && (
+          <button
+            type="button"
+            onClick={() => onIndexChange((index + 1) % items.length)}
+            className="absolute end-0 z-10 rounded-full bg-black/40 p-2 text-white hover:bg-black/60"
+            aria-label="Suivant"
+          >
+            <ChevronRight size={28} />
+          </button>
+        )}
+      </div>
+
+      {items.length > 1 && (
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-3" onClick={(e) => e.stopPropagation()}>
+          {items.map((item, i) => (
+            <button
+              key={`${item.type}-${item.url}`}
+              type="button"
+              onClick={() => onIndexChange(i)}
+              className={`h-2.5 w-2.5 rounded-full transition-colors ${i === index ? "bg-white" : "bg-white/30"}`}
+              aria-label={`Média ${i + 1}`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 /**
  * Explorateur de la page /recherches, même pattern que PartsExplorer
@@ -42,57 +157,99 @@ function searchHaystack(listing: WantedListing): string {
   return normalize([listing.title, listing.description, listing.wilaya ?? ""].join(" "));
 }
 
-function ListingCard({ listing, activityLabel }: { listing: WantedListing; activityLabel: string }) {
+function ListingCard({
+  listing,
+  activityLabel,
+  onOpenMedia,
+}: {
+  listing: WantedListing;
+  activityLabel: string;
+  onOpenMedia: (startIndex: number) => void;
+}) {
   const Icon = CATEGORY_ICONS[listing.category];
+  const media = mediaOf(listing);
+  const hasVideo = Boolean(listing.videoUrl);
+  const coverPhoto = listing.photos?.[0];
+
   return (
-    <div className="rounded-xl border border-[var(--color-border)] bg-white p-5">
-      <div className="flex items-start gap-3">
-        {listing.photos?.[0] ? (
-          // eslint-disable-next-line @next/next/no-img-element -- photo Cloudinary illustrant une recherche, affichée telle quelle
-          <img
-            src={listing.photos[0]}
-            alt={listing.title}
-            className="h-10 w-10 shrink-0 rounded-lg border border-[var(--color-border)] object-cover"
-          />
-        ) : (
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--color-ink)] text-white">
-            <Icon size={18} />
+    <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-white">
+      {media.length > 0 ? (
+        <button
+          type="button"
+          onClick={() => onOpenMedia(0)}
+          className="group relative block h-48 w-full"
+          aria-label={`Agrandir les photos${hasVideo ? " et la vidéo" : ""} de ${listing.title}`}
+        >
+          {coverPhoto ? (
+            // eslint-disable-next-line @next/next/no-img-element -- photo Cloudinary illustrant une recherche, affichée telle quelle
+            <img src={coverPhoto} alt={listing.title} className="h-full w-full object-cover" />
+          ) : (
+            <span className="flex h-full w-full items-center justify-center bg-[var(--color-ink)] text-white">
+              <PlayCircle size={36} />
+            </span>
+          )}
+          <span className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/30">
+            <Expand
+              size={28}
+              className="text-white opacity-0 drop-shadow transition-opacity group-hover:opacity-100"
+            />
           </span>
+          {hasVideo && (
+            <span className="absolute bottom-2 end-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[11px] font-bold text-white">
+              <PlayCircle size={13} /> Vidéo
+            </span>
+          )}
+          {media.length > 1 && (
+            <span className="absolute bottom-2 start-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-bold text-white">
+              1/{media.length}
+            </span>
+          )}
+        </button>
+      ) : (
+        <button
+          type="button"
+          disabled
+          className="flex h-48 w-full items-center justify-center bg-[var(--color-surface-2)] text-slate-300"
+        >
+          <Icon size={36} />
+        </button>
+      )}
+
+      <div className="p-5">
+        <h3 className="flex flex-wrap items-center gap-2 text-base font-bold text-[var(--color-ink)]">
+          {listing.title}
+          {listing.activity === "location" && (
+            <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700">
+              {activityLabel}
+            </span>
+          )}
+        </h3>
+        {listing.wilaya && (
+          <p className="mt-0.5 flex items-center gap-1 text-xs text-[var(--color-text-muted)]">
+            <MapPin size={11} /> {listing.wilaya}
+          </p>
         )}
-        <div className="min-w-0 flex-1">
-          <h3 className="flex flex-wrap items-center gap-2 text-base font-bold text-[var(--color-ink)]">
-            {listing.title}
-            {listing.activity === "location" && (
-              <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700">
-                {activityLabel}
-              </span>
-            )}
-          </h3>
-          {listing.wilaya && (
-            <p className="mt-0.5 flex items-center gap-1 text-xs text-[var(--color-text-muted)]">
-              <MapPin size={11} /> {listing.wilaya}
-            </p>
-          )}
-          {listing.description && (
-            <p className="mt-2 whitespace-pre-wrap text-sm text-[var(--color-text)]">{listing.description}</p>
-          )}
-          {listing.photos && listing.photos.length > 1 && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {listing.photos.slice(1).map((url, i) => (
-                // eslint-disable-next-line @next/next/no-img-element -- photo Cloudinary illustrant une recherche
+        {listing.description && (
+          <p className="mt-2 whitespace-pre-wrap text-sm text-[var(--color-text)]">{listing.description}</p>
+        )}
+        {listing.photos && listing.photos.length > 1 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {listing.photos.slice(1).map((url, i) => (
+              <button key={url} type="button" onClick={() => onOpenMedia(i + 1)} className="shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element -- photo Cloudinary illustrant une recherche */}
                 <img
-                  key={url}
                   src={url}
                   alt={`${listing.title} ${i + 2}`}
-                  className="h-10 w-10 rounded-md border border-[var(--color-border)] object-cover"
+                  className="h-12 w-12 rounded-md border border-[var(--color-border)] object-cover"
                 />
-              ))}
-            </div>
-          )}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-4 border-t border-[var(--color-border)] pt-4">
+          <OfferForm wantedListingId={listing.id} wantedTitle={listing.title} />
         </div>
-      </div>
-      <div className="mt-4 border-t border-[var(--color-border)] pt-4">
-        <OfferForm wantedListingId={listing.id} wantedTitle={listing.title} />
       </div>
     </div>
   );
@@ -105,6 +262,7 @@ export function WantedListingsExplorer({ listings }: { listings: WantedListing[]
   const [search, setSearch] = useState("");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [collapsed, setCollapsed] = useState<Set<WantedCategory>>(new Set());
+  const [lightbox, setLightbox] = useState<{ listing: WantedListing; index: number } | null>(null);
 
   const countByCategory = useMemo(() => {
     const counts = new Map<WantedCategory, number>();
@@ -138,7 +296,12 @@ export function WantedListingsExplorer({ listings }: { listings: WantedListing[]
     return (
       <div className={view === "grid" ? "grid grid-cols-1 gap-5 sm:grid-cols-2" : "flex flex-col gap-4"}>
         {items.map((listing) => (
-          <ListingCard key={listing.id} listing={listing} activityLabel={activityLabel} />
+          <ListingCard
+            key={listing.id}
+            listing={listing}
+            activityLabel={activityLabel}
+            onOpenMedia={(index) => setLightbox({ listing, index })}
+          />
         ))}
       </div>
     );
@@ -259,6 +422,16 @@ export function WantedListingsExplorer({ listings }: { listings: WantedListing[]
           </div>
         )}
       </div>
+
+      {lightbox && (
+        <MediaLightbox
+          items={mediaOf(lightbox.listing)}
+          index={lightbox.index}
+          title={lightbox.listing.title}
+          onIndexChange={(index) => setLightbox({ listing: lightbox.listing, index })}
+          onClose={() => setLightbox(null)}
+        />
+      )}
     </div>
   );
 }
