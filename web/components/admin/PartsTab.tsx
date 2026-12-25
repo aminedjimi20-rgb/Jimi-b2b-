@@ -52,7 +52,6 @@ export function PartsTab({
   sellers?: SellerProfile[];
 }) {
   const [parts, setParts] = useState(initialParts);
-  const sellerById = useMemo(() => new Map(sellers.map((s) => [s.id, s])), [sellers]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
