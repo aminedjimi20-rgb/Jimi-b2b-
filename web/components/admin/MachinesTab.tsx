@@ -368,6 +368,15 @@ export function MachinesTab({
               />{" "}
               Prix sur demande
             </label>
+            <select name="sellerId" defaultValue={editingMachine?.sellerId ?? ""} className="admin-input">
+              <option value="">Aucun vendeur (ajoutée directement par l&apos;admin)</option>
+              {sellers.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                  {s.company ? ` — ${s.company}` : ""} ({s.phone})
+                </option>
+              ))}
+            </select>
           </div>
 
           <textarea

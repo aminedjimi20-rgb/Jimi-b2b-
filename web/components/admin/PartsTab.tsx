@@ -2,6 +2,7 @@
 
 import { useMemo, useState, FormEvent } from "react";
 import type { Part, PartCategory, PartCondition, PartStatus, ListingActivity } from "@/lib/types";
+import type { SellerProfile } from "@/lib/sellers";
 import { PhotoUploader } from "@/components/forms/MediaUploader";
 import { wilayas } from "@/lib/wilayas";
 import { Plus, Trash2, Lock, RefreshCw, EyeOff, Eye, Tag, Pencil, X, Search } from "lucide-react";
@@ -38,7 +39,18 @@ const ACTIVITY_LABELS: Record<ListingActivity, string> = {
   location: "Location",
 };
 
-export function PartsTab({ initialParts }: { initialParts: Part[] }) {
+export function PartsTab({
+  initialParts,
+  sellers = [],
+}: {
+  initialParts: Part[];
+  /** Pour pouvoir, en ajoutant ou modifiant une pièce directement depuis
+   *  l'admin, la rattacher à un vendeur déjà enregistré — sinon
+   *  l'onglet « Vendeurs » ne peut jamais afficher cette pièce dans la
+   *  fiche de son vendeur (voir SellersTab.tsx). Optionnel pour ne pas
+   *  casser un appelant existant qui ne la fournirait pas. */
+  sellers?: SellerProfile[];
+}) {
   const [parts, setParts] = useState(initialParts);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -276,6 +288,15 @@ export function PartsTab({ initialParts }: { initialParts: Part[] }) {
             placeholder="Quantité disponible (optionnel, ex: 5 unités)"
             className="admin-input"
           />
+          <select name="sellerId" defaultValue={editingPart?.sellerId ?? ""} className="admin-input">
+            <option value="">Aucun vendeur (ajoutée directement par l&apos;admin)</option>
+            {sellers.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+                {s.company ? ` — ${s.company}` : ""} ({s.phone})
+              </option>
+            ))}
+          </select>
           <textarea
             name="description"
             defaultValue={editingPart?.description}
