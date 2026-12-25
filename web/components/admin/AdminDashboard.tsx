@@ -256,7 +256,7 @@ export function AdminDashboard({
           focusId={focusId}
         />
       )}
-      {tab === "machines" && <MachinesTab initialMachines={initialMachines} />}
+      {tab === "machines" && <MachinesTab initialMachines={initialMachines} sellers={initialSellers} />}
       {tab === "parts" && <PartsTab initialParts={initialParts} />}
       {tab === "projects" && <ProjectsTab initialProjects={initialProjects} />}
       {tab === "articles" && <ArticlesTab initialArticles={initialArticles} />}
