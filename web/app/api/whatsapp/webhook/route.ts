@@ -13,6 +13,7 @@ import { runAgentTurn, shouldAiRespond } from "@/lib/ai/agent";
 import { notifyAdminIfNeeded } from "@/lib/adminAlerts";
 import { HANDOFF_REF_PATTERN, consumeHandoffToken } from "@/lib/handoffTokens";
 import { wasAlreadyProcessed, markProcessed } from "@/lib/webhookDedup";
+import { updateAdminAlertDeliveryStatus } from "@/lib/adminAlertLog";
 
 /**
  * Webhook WhatsApp Business Platform (Meta Cloud API).
@@ -63,6 +64,17 @@ interface WhatsAppWebhookPayload {
           text?: { body?: string };
           image?: { id?: string; caption?: string };
         }[];
+        /** Accusés de livraison ASYNCHRONES Meta pour un message précédemment
+         *  envoyé (par wamid) — "sent"/"delivered"/"read" en succession
+         *  normale, ou "failed" avec `errors[]` si Meta a fini par rejeter la
+         *  livraison après avoir pourtant accepté l'envoi (ex. code 131047).
+         *  Totalement distinct de `messages` ci-dessus (messages ENTRANTS) :
+         *  un même webhook ne porte jamais les deux à la fois. */
+        statuses?: {
+          id?: string;
+          status?: "sent" | "delivered" | "read" | "failed";
+          errors?: { code?: number; title?: string; message?: string }[];
+        }[];
       };
     }[];
   }[];
@@ -95,6 +107,21 @@ export async function POST(request: NextRequest) {
     for (const change of entry.changes ?? []) {
       const value = change.value;
       const contactName = value?.contacts?.[0]?.profile?.name ?? null;
+
+      // Accusés de livraison asynchrones (voir le commentaire sur `statuses`
+      // ci-dessus) : jamais un message entrant, donc traités avant la boucle
+      // `messages` et sans aucun impact sur le flux IA client. Ne concerne
+      // que les wamid déjà journalisés dans adminAlertLog (alertes admin) —
+      // un wamid inconnu (ex. réponse IA envoyée à un client, non
+      // journalisée) ne fait simplement rien.
+      for (const status of value?.statuses ?? []) {
+        if (!status.id || !status.status) continue;
+        await updateAdminAlertDeliveryStatus(
+          status.id,
+          status.status,
+          status.status === "failed" ? status.errors?.[0] : undefined
+        );
+      }
 
       for (const message of value?.messages ?? []) {
         const from = message.from;

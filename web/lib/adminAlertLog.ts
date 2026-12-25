@@ -34,6 +34,18 @@ export interface AdminAlertLogEntry {
   skipped?: boolean;
   httpStatus?: number;
   metaErrorCode?: number;
+  /** Statut de livraison réel rapporté par Meta de façon ASYNCHRONE, via le
+   *  callback webhook `value.statuses[]` (app/api/whatsapp/webhook/route.ts)
+   *  — distinct de `success`, qui ne reflète que l'acceptation synchrone de
+   *  l'envoi par le Graph API (un wamid réel peut très bien être renvoyé
+   *  pour un message ensuite rapporté `failed` par ce callback). Absent tant
+   *  qu'aucun callback de statut n'a encore été reçu pour ce wamid. */
+  deliveryStatus?: "sent" | "delivered" | "read" | "failed";
+  /** Détail Meta de l'échec de livraison asynchrone (code + message), rempli
+   *  uniquement quand `deliveryStatus === "failed"`. */
+  deliveryErrorCode?: number;
+  deliveryErrorMessage?: string;
+  deliveryStatusUpdatedAt?: string;
 }
 
 const COLLECTION = "adminAlertLog";
@@ -50,6 +62,20 @@ async function dbGetRecent(limit: number): Promise<AdminAlertLogEntry[]> {
     .limit(limit)
     .get();
   return snap.docs.map((doc) => doc.data() as AdminAlertLogEntry);
+}
+
+async function dbUpdateDeliveryStatus(
+  metaMessageId: string,
+  patch: Pick<AdminAlertLogEntry, "deliveryStatus" | "deliveryErrorCode" | "deliveryErrorMessage" | "deliveryStatusUpdatedAt">
+): Promise<boolean> {
+  const snap = await getFirestoreAdmin()
+    .collection(COLLECTION)
+    .where("metaMessageId", "==", metaMessageId)
+    .limit(1)
+    .get();
+  if (snap.empty) return false;
+  await snap.docs[0].ref.update({ ...patch });
+  return true;
 }
 
 // ---- Ephemeral file-based fallback (local dev only) -----------------------
@@ -86,6 +112,19 @@ async function fileRecord(entry: AdminAlertLogEntry): Promise<void> {
   await fs.writeFile(FILE, JSON.stringify(all.slice(0, MAX_ENTRIES), null, 2), "utf-8");
 }
 
+async function fileUpdateDeliveryStatus(
+  metaMessageId: string,
+  patch: Pick<AdminAlertLogEntry, "deliveryStatus" | "deliveryErrorCode" | "deliveryErrorMessage" | "deliveryStatusUpdatedAt">
+): Promise<boolean> {
+  const all = await fileGetAll();
+  const index = all.findIndex((entry) => entry.metaMessageId === metaMessageId);
+  if (index === -1) return false;
+  all[index] = { ...all[index], ...patch };
+  await ensureStore();
+  await fs.writeFile(FILE, JSON.stringify(all, null, 2), "utf-8");
+  return true;
+}
+
 // ---- Public API -------------------------------------------------------
 
 /** Best-effort : ne doit jamais faire échouer l'appelant (voir le
@@ -103,6 +142,38 @@ export async function recordAdminAlertAttempt(
     else await fileRecord(full);
   } catch (error) {
     console.error("Échec de l'enregistrement du journal d'alertes admin :", error);
+  }
+}
+
+/** Met à jour l'entrée du journal correspondant à ce wamid avec le statut de
+ *  livraison ASYNCHRONE réel rapporté par Meta (webhook `statuses`, voir
+ *  app/api/whatsapp/webhook/route.ts) — c'est la seule façon de savoir si un
+ *  envoi accepté par Meta (wamid réel, `success: true`) a réellement atteint
+ *  le téléphone du destinataire, Meta pouvant accepter un envoi puis
+ *  rapporter son échec plus tard (ex. code 131047, fenêtre fermée). Renvoie
+ *  false si aucune entrée ne correspond à ce wamid (ex. statut d'un message
+ *  envoyé par l'IA à un client, jamais journalisé ici) — pas une erreur,
+ *  simplement rien à mettre à jour.
+ *
+ *  Best-effort comme le reste de ce fichier : un échec de mise à jour ne
+ *  doit jamais faire échouer le traitement du webhook. */
+export async function updateAdminAlertDeliveryStatus(
+  metaMessageId: string,
+  status: "sent" | "delivered" | "read" | "failed",
+  error?: { code?: number; message?: string }
+): Promise<boolean> {
+  const patch = {
+    deliveryStatus: status,
+    deliveryErrorCode: error?.code,
+    deliveryErrorMessage: error?.message,
+    deliveryStatusUpdatedAt: new Date().toISOString(),
+  };
+  try {
+    if (isFirebaseConfigured()) return await dbUpdateDeliveryStatus(metaMessageId, patch);
+    return await fileUpdateDeliveryStatus(metaMessageId, patch);
+  } catch (error) {
+    console.error("Échec de la mise à jour du statut de livraison d'une alerte admin :", error);
+    return false;
   }
 }
 

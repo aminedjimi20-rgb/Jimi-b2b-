@@ -62,6 +62,19 @@ const { wasAlreadyProcessed, markProcessed } = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/webhookDedup", () => ({ wasAlreadyProcessed, markProcessed }));
 
+const { updateAdminAlertDeliveryStatus } = vi.hoisted(() => ({
+  updateAdminAlertDeliveryStatus: vi
+    .fn<
+      (
+        metaMessageId: string,
+        status: "sent" | "delivered" | "read" | "failed",
+        error?: { code?: number; message?: string }
+      ) => Promise<boolean>
+    >()
+    .mockResolvedValue(true),
+}));
+vi.mock("@/lib/adminAlertLog", () => ({ updateAdminAlertDeliveryStatus }));
+
 const { POST } = await import("@/app/api/whatsapp/webhook/route");
 
 function makeConversation(overrides: Partial<Conversation> = {}): Conversation {
@@ -122,7 +135,16 @@ beforeEach(() => {
   wasAlreadyProcessed.mockReset().mockResolvedValue(false);
   markProcessed.mockClear();
   sendWhatsAppTextMessage.mockClear();
+  updateAdminAlertDeliveryStatus.mockClear();
 });
+
+function statusPayload(
+  status: { id: string; status: "sent" | "delivered" | "read" | "failed"; errors?: { code?: number; message?: string }[] }
+) {
+  return {
+    entry: [{ changes: [{ value: { statuses: [status] } }] }],
+  };
+}
 
 describe("POST /api/whatsapp/webhook — idempotence (anti-doublon)", () => {
   it("ignore un message déjà traité (même wamid) sans rappeler l'IA ni notifier à nouveau", async () => {
@@ -235,6 +257,41 @@ describe("POST /api/whatsapp/webhook — handoff token (bouton JIMI AI du site)"
     expect(res.status).toBe(200);
     const callArg = runAgentTurn.mock.calls[0][0] as { referrerContext?: string | null };
     expect(callArg.referrerContext ?? null).toBeNull();
+  });
+});
+
+describe("POST /api/whatsapp/webhook — accusés de livraison asynchrones (statuses)", () => {
+  it("répercute un accusé 'delivered' sur l'entrée de journal correspondante (par wamid)", async () => {
+    const res = await POST(signedRequest(statusPayload({ id: "wamid.ABC", status: "delivered" })));
+
+    expect(res.status).toBe(200);
+    expect(updateAdminAlertDeliveryStatus).toHaveBeenCalledWith("wamid.ABC", "delivered", undefined);
+    // Un accusé de livraison n'est jamais un message entrant : aucun appel
+    // au flux de conversation/IA ne doit en découler.
+    expect(getOrCreateConversationByPhone).not.toHaveBeenCalled();
+    expect(runAgentTurn).not.toHaveBeenCalled();
+  });
+
+  it("transmet le détail d'erreur Meta pour un accusé 'failed'", async () => {
+    await POST(
+      signedRequest(
+        statusPayload({
+          id: "wamid.FAILED",
+          status: "failed",
+          errors: [{ code: 131047, message: "Fenêtre de 24h fermée" }],
+        })
+      )
+    );
+
+    expect(updateAdminAlertDeliveryStatus).toHaveBeenCalledWith("wamid.FAILED", "failed", {
+      code: 131047,
+      message: "Fenêtre de 24h fermée",
+    });
+  });
+
+  it("ignore un accusé de statut sans id exploitable", async () => {
+    await POST(signedRequest(statusPayload({ id: "", status: "sent" })));
+    expect(updateAdminAlertDeliveryStatus).not.toHaveBeenCalled();
   });
 });
 
