@@ -776,6 +776,10 @@
         "label": "Mold",
         "description": "Plastic injection mold or industrial mold"
       },
+      "immobilier": {
+        "label": "Real estate",
+        "description": "Land, factory, warehouse, premises or workshop for sale or rent"
+      },
       "autre": {
         "label": "Other",
         "description": "Another type of industrial equipment"
@@ -876,6 +880,10 @@
       "moule": {
         "label": "Mold",
         "description": "Plastic injection mold or industrial mold"
+      },
+      "immobilier": {
+        "label": "Real estate",
+        "description": "Land, factory, warehouse, premises or workshop for sale or rent"
       },
       "equipement": {
         "label": "Other equipment",
@@ -1329,10 +1337,26 @@
       "surface": "Surface area",
       "price": "Price",
       "priceOnRequest": "Price on request",
-      "description": "Description"
+      "description": "Description",
+      "kind": "Property type",
+      "activity": "Sale or rent",
+      "title": "Listing title"
     },
     "viewDetails": "View property",
     "backToList": "Back to properties",
-    "whatsappRequest": "Hello JIMI, I'm interested in the property \"{title}\". Could you give me more information?"
+    "whatsappRequest": "Hello JIMI, I'm interested in the property \"{title}\". Could you give me more information?",
+    "explorer": {
+      "allKinds": "All properties",
+      "searchPlaceholder": "Title, province, municipality...",
+      "noSearchResults": "No property matches your search.",
+      "titlePlaceholder": "E.g.: 800 sqm warehouse, industrial zone Oran",
+      "ctaSellTitle": "Sell a property",
+      "ctaSellSubtitle": "Land, factory, warehouse, premises...",
+      "ctaRentTitle": "Rent out a property",
+      "ctaRentSubtitle": "List a property for rent",
+      "ctaSearchTitle": "Search for a property",
+      "ctaSearchSubtitle": "Post what you're looking for",
+      "wantedSectionTitle": "What our customers are looking for in real estate"
+    }
   }
 }

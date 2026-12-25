@@ -776,6 +776,10 @@
         "label": "قالب",
         "description": "قالب حقن بلاستيك أو قالب صناعي"
       },
+      "immobilier": {
+        "label": "عقار",
+        "description": "أرض، مصنع، حظيرة، محل أو ورشة للبيع أو الكراء"
+      },
       "autre": {
         "label": "آخر",
         "description": "نوع آخر من المعدات الصناعية"
@@ -876,6 +880,10 @@
       "moule": {
         "label": "قالب",
         "description": "قالب حقن بلاستيك أو قالب صناعي"
+      },
+      "immobilier": {
+        "label": "عقار",
+        "description": "أرض، مصنع، حظيرة، محل أو ورشة للبيع أو الكراء"
       },
       "equipement": {
         "label": "معدة أخرى",
@@ -1329,10 +1337,26 @@
       "surface": "المساحة",
       "price": "السعر",
       "priceOnRequest": "السعر عند الطلب",
-      "description": "الوصف"
+      "description": "الوصف",
+      "kind": "نوع العقار",
+      "activity": "بيع أو كراء",
+      "title": "عنوان الإعلان"
     },
     "viewDetails": "عرض العقار",
     "backToList": "العودة إلى العقارات",
-    "whatsappRequest": "مرحبًا JIMI، أنا مهتم بالعقار \"{title}\". هل يمكنكم إعطائي مزيدًا من المعلومات؟"
+    "whatsappRequest": "مرحبًا JIMI، أنا مهتم بالعقار \"{title}\". هل يمكنكم إعطائي مزيدًا من المعلومات؟",
+    "explorer": {
+      "allKinds": "كل العقارات",
+      "searchPlaceholder": "العنوان، الولاية، البلدية...",
+      "noSearchResults": "لا يوجد عقار مطابق لبحثك.",
+      "titlePlaceholder": "مثال: حظيرة 800 م² منطقة صناعية وهران",
+      "ctaSellTitle": "بيع عقار",
+      "ctaSellSubtitle": "أرض، مصنع، حظيرة، محل...",
+      "ctaRentTitle": "كراء عقار",
+      "ctaRentSubtitle": "اعرض عقارك للكراء",
+      "ctaSearchTitle": "البحث عن عقار",
+      "ctaSearchSubtitle": "انشر ما تبحث عنه",
+      "wantedSectionTitle": "ما يبحث عنه عملاؤنا من عقارات"
+    }
   }
 }

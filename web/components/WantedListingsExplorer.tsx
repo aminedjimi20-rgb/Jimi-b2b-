@@ -271,6 +271,11 @@ export function WantedListingsExplorer({ listings }: { listings: WantedListing[]
   }, [listings]);
 
   const presentCategories = ALL_CATEGORIES.filter((category) => (countByCategory.get(category) ?? 0) > 0);
+  // Quand l'appelant a déjà filtré les annonces à une seule catégorie (ex.
+  // la section "Recherché" de /terrains-locaux-industriels, qui ne passe que
+  // category === "immobilier"), la barre de catégories n'apporte rien —
+  // seule "Toutes" et cette unique catégorie seraient affichées.
+  const showCategoryBar = presentCategories.length > 1;
 
   const searchResults = useMemo(() => {
     const query = normalize(search);
@@ -311,40 +316,42 @@ export function WantedListingsExplorer({ listings }: { listings: WantedListing[]
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => setActiveCategory("all")}
-          className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-            activeCategory === "all"
-              ? "bg-[var(--color-ink)] text-white"
-              : "bg-[var(--color-surface-2)] text-[var(--color-text)] hover:bg-slate-200"
-          }`}
-        >
-          {t("wanted.allCategories")} ({listings.length})
-        </button>
-        {ALL_CATEGORIES.map((category) => {
-          const Icon = CATEGORY_ICONS[category];
-          const count = countByCategory.get(category) ?? 0;
-          return (
-            <button
-              key={category}
-              type="button"
-              onClick={() => setActiveCategory(category)}
-              disabled={count === 0}
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                activeCategory === category
-                  ? "bg-[var(--color-ink)] text-white"
-                  : "bg-[var(--color-surface-2)] text-[var(--color-text)] hover:bg-slate-200"
-              }`}
-            >
-              <Icon size={14} /> {t(`wanted.categories.${category}`)} ({count})
-            </button>
-          );
-        })}
-      </div>
+      {showCategoryBar && (
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveCategory("all")}
+            className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+              activeCategory === "all"
+                ? "bg-[var(--color-ink)] text-white"
+                : "bg-[var(--color-surface-2)] text-[var(--color-text)] hover:bg-slate-200"
+            }`}
+          >
+            {t("wanted.allCategories")} ({listings.length})
+          </button>
+          {ALL_CATEGORIES.map((category) => {
+            const Icon = CATEGORY_ICONS[category];
+            const count = countByCategory.get(category) ?? 0;
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => setActiveCategory(category)}
+                disabled={count === 0}
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                  activeCategory === category
+                    ? "bg-[var(--color-ink)] text-white"
+                    : "bg-[var(--color-surface-2)] text-[var(--color-text)] hover:bg-slate-200"
+                }`}
+              >
+                <Icon size={14} /> {t(`wanted.categories.${category}`)} ({count})
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+      <div className={`${showCategoryBar ? "mt-5" : ""} flex flex-wrap items-center justify-between gap-3`}>
         <div className="relative w-full max-w-lg flex-1">
           <Search size={16} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" />
           <input

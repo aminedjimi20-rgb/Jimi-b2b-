@@ -35,6 +35,9 @@ export interface RealEstateListing {
   priceOnRequest: boolean;
   description: string;
   photos: string[];
+  /** Vidéo illustrant le bien (optionnel), même convention que
+   *  Machine.videoUrl / WantedListing.videoUrl. */
+  videoUrl?: string | null;
   /** Disponibilité déclarée du bien, distincte du statut de modération —
    *  un bien "published" peut être temporairement indisponible sans pour
    *  autant changer de statut. */
@@ -62,6 +65,7 @@ export type RealEstateInput = {
   priceOnRequest: boolean;
   description: string;
   photos?: string[];
+  videoUrl?: string | null;
   available?: boolean;
   status: RealEstateStatus;
   ownerId?: string | null;
@@ -102,6 +106,7 @@ function buildListing(id: string, slug: string, input: RealEstateInput, now: str
     priceOnRequest: input.priceOnRequest,
     description: input.description,
     photos: input.photos ?? [],
+    videoUrl: input.videoUrl ?? null,
     available: input.available ?? true,
     status: input.status,
     isDemo: false,

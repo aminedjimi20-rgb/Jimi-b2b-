@@ -3,7 +3,7 @@
 import { useMemo, useState, FormEvent } from "react";
 import type { RealEstateListing, RealEstateKind, RealEstateActivity, RealEstateStatus } from "@/lib/realEstateStore";
 import type { SellerProfile } from "@/lib/sellers";
-import { PhotoUploader } from "@/components/forms/MediaUploader";
+import { PhotoUploader, VideoUploader } from "@/components/forms/MediaUploader";
 import { wilayas } from "@/lib/wilayas";
 import { Plus, Trash2, Lock, RefreshCw, Pencil, X, Search } from "lucide-react";
 
@@ -57,6 +57,7 @@ export function RealEstateTab({
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [newPhotos, setNewPhotos] = useState<string[]>([]);
+  const [newVideo, setNewVideo] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState<RealEstateStatus | "all">("all");
 
@@ -89,12 +90,14 @@ export function RealEstateTab({
   function startAdd() {
     setEditingId(null);
     setNewPhotos([]);
+    setNewVideo(null);
     setShowForm(true);
   }
 
   function startEdit(l: RealEstateListing) {
     setEditingId(l.id);
     setNewPhotos(l.photos ?? []);
+    setNewVideo(l.videoUrl ?? null);
     setShowForm(true);
   }
 
@@ -102,6 +105,7 @@ export function RealEstateTab({
     setShowForm(false);
     setEditingId(null);
     setNewPhotos([]);
+    setNewVideo(null);
   }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -118,6 +122,7 @@ export function RealEstateTab({
           ...payload,
           priceOnRequest: formData.get("priceOnRequest") === "on",
           photos: newPhotos,
+          videoUrl: newVideo,
         }),
       });
       if (res.ok) {
@@ -253,6 +258,10 @@ export function RealEstateTab({
           <div className="sm:col-span-3">
             <p className="mb-2 mt-1 text-xs font-bold uppercase tracking-wide text-[var(--color-accent)]">Photos</p>
             <PhotoUploader value={newPhotos} onChange={setNewPhotos} />
+          </div>
+          <div className="sm:col-span-3">
+            <p className="mb-2 mt-1 text-xs font-bold uppercase tracking-wide text-[var(--color-accent)]">Vidéo</p>
+            <VideoUploader value={newVideo} onChange={setNewVideo} />
           </div>
 
           <button

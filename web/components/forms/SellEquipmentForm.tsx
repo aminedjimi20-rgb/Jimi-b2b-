@@ -7,19 +7,21 @@ import { useLeadForm } from "./useLeadForm";
 import { FieldWrapper, TextInput, TextArea, Select } from "./fields";
 import { SuccessMessage, ErrorMessage, HoneypotField } from "./FormStatusMessages";
 import { WhatsAppAlternative } from "./WhatsAppAlternative";
-import { PhotoUploader } from "./MediaUploader";
+import { PhotoUploader, VideoUploader } from "./MediaUploader";
+import { RealEstatePropertyForm } from "./RealEstatePropertyForm";
 import { Button } from "@/components/ui/Button";
 import { wilayas } from "@/lib/wilayas";
-import { Factory, Cog, Box, Send, ArrowLeft, MoreHorizontal } from "lucide-react";
+import { Factory, Cog, Box, Send, ArrowLeft, MoreHorizontal, Warehouse } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-type EquipmentType = "machine" | "piece" | "moule" | "autre";
+type EquipmentType = "machine" | "piece" | "moule" | "autre" | "immobilier";
 
 const TYPE_ICONS: Record<EquipmentType, LucideIcon> = {
   machine: Factory,
   piece: Cog,
   moule: Box,
   autre: MoreHorizontal,
+  immobilier: Warehouse,
 };
 
 export function SellEquipmentForm({ initialType = null }: { initialType?: EquipmentType | null }) {
@@ -33,7 +35,7 @@ export function SellEquipmentForm({ initialType = null }: { initialType?: Equipm
           {t("sellEquipment.typePrompt")}
         </h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {(["machine", "piece", "moule", "autre"] as EquipmentType[]).map((type) => {
+          {(["machine", "piece", "moule", "autre", "immobilier"] as EquipmentType[]).map((type) => {
             const Icon = TYPE_ICONS[type];
             return (
               <button
@@ -72,6 +74,8 @@ export function SellEquipmentForm({ initialType = null }: { initialType?: Equipm
 
       {equipmentType === "machine" ? (
         <SellerForm />
+      ) : equipmentType === "immobilier" ? (
+        <RealEstatePropertyForm />
       ) : (
         <PartOrMoldForm equipmentType={equipmentType} />
       )}
@@ -83,6 +87,7 @@ function PartOrMoldForm({ equipmentType }: { equipmentType: "piece" | "moule" | 
   const t = useTranslations();
   const { status, submit } = useLeadForm("sell");
   const [photos, setPhotos] = useState<string[]>([]);
+  const [video, setVideo] = useState<string | null>(null);
 
   const uploaderLabels = {
     addPhotos: t("mediaUploader.addPhotos"),
@@ -152,10 +157,16 @@ function PartOrMoldForm({ equipmentType }: { equipmentType: "piece" | "moule" | 
         <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-[var(--color-accent)]">
           {t("sellEquipment.sections.media")}
         </h2>
-        <FieldWrapper label={t("forms.fields.photos")}>
-          <PhotoUploader value={photos} onChange={setPhotos} labels={uploaderLabels} />
-          <input type="hidden" name="photos" value={JSON.stringify(photos)} />
-        </FieldWrapper>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FieldWrapper label={t("forms.fields.photos")}>
+            <PhotoUploader value={photos} onChange={setPhotos} labels={uploaderLabels} />
+            <input type="hidden" name="photos" value={JSON.stringify(photos)} />
+          </FieldWrapper>
+          <FieldWrapper label={t("forms.fields.videoUpload")}>
+            <VideoUploader value={video} onChange={setVideo} labels={uploaderLabels} />
+            <input type="hidden" name="videoUrl" value={video ?? ""} />
+          </FieldWrapper>
+        </div>
       </div>
 
       <div>

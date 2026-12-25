@@ -126,6 +126,16 @@ export default async function RealEstateDetailPage({
                 </div>
               )}
 
+              {listing.videoUrl && (
+                <div className="mt-8">
+                  <video
+                    src={listing.videoUrl}
+                    controls
+                    className="aspect-video w-full rounded-lg border border-[var(--color-border)] bg-black"
+                  />
+                </div>
+              )}
+
               {listing.description && (
                 <>
                   <h2 className="mt-10 mb-3 text-sm font-bold uppercase tracking-wide text-[var(--color-ink)]">
