@@ -281,7 +281,9 @@ export function AdminDashboard({
         />
       )}
       {tab === "contactNotes" && <ContactNotesTab initialNotes={initialContactNotes} />}
-      {tab === "wantedListings" && <WantedListingsTab initialListings={initialWantedListings} />}
+      {tab === "wantedListings" && (
+        <WantedListingsTab initialListings={initialWantedListings} buyers={initialBuyers} />
+      )}
       {tab === "realEstate" && <RealEstateTab initialListings={initialRealEstate} sellers={initialSellers} />}
       {tab === "conversations" && <ConversationsTab initialSelectedId={focusId} initialPhoneSearch={focusPhone} />}
       {tab === "finance" && (

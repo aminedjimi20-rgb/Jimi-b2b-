@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { updateWantedListing, deleteWantedListing, type WantedCategory, type WantedStatus } from "@/lib/wantedListingsStore";
+import { sanitizeUrl } from "@/lib/sanitize";
 import type { ListingActivity } from "@/lib/types";
 
 const VALID_CATEGORIES: WantedCategory[] = ["machine", "piece", "moule", "immobilier", "autre"];
@@ -25,6 +26,12 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   if (VALID_CATEGORIES.includes(body.category as WantedCategory)) patch.category = body.category;
   if (VALID_STATUSES.includes(body.status as WantedStatus)) patch.status = body.status;
   if (VALID_ACTIVITIES.includes(body.activity as ListingActivity)) patch.activity = body.activity;
+  if (Array.isArray(body.photos)) {
+    patch.photos = (body.photos as unknown[]).map((p) => sanitizeUrl(p)).filter((p): p is string => Boolean(p)).slice(0, 10);
+  }
+  if (typeof body.videoUrl === "string" || body.videoUrl === null) {
+    patch.videoUrl = typeof body.videoUrl === "string" ? sanitizeUrl(body.videoUrl) : null;
+  }
 
   const listing = await updateWantedListing(id, patch);
   if (!listing) {

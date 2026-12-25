@@ -28,6 +28,13 @@ export interface WantedListing {
    *  louer ("location") — jamais mélangé visuellement, voir le badge sur
    *  /recherches. Absent = "vente". */
   activity?: ListingActivity;
+  /** Photos illustrant ce qui est recherché (ex: photo du modèle vu
+   *  ailleurs par le client) — affichées côté admin et sur /recherches,
+   *  jamais obligatoires. */
+  photos?: string[];
+  /** Vidéo illustrant ce qui est recherché (optionnel), même convention que
+   *  Machine.videoUrl. */
+  videoUrl?: string | null;
   status: WantedStatus;
   createdAt: string;
   /** Référence au BuyerProfile (lib/buyers.ts) demandeur — admin-only,
@@ -46,6 +53,8 @@ export type WantedListingInput = {
   wilaya?: string;
   quantity?: string | null;
   activity?: ListingActivity;
+  photos?: string[];
+  videoUrl?: string | null;
   status: WantedStatus;
   buyerId?: string | null;
   sourceConversationId?: string | null;
@@ -81,6 +90,8 @@ function buildListing(id: string, slug: string, input: WantedListingInput, now: 
     wilaya: input.wilaya || undefined,
     quantity: input.quantity ?? null,
     activity: input.activity ?? "vente",
+    photos: input.photos ?? [],
+    videoUrl: input.videoUrl ?? null,
     status: input.status,
     createdAt: now,
     buyerId: input.buyerId ?? null,

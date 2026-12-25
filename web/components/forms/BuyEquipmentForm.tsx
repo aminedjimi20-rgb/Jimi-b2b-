@@ -7,6 +7,7 @@ import { useLeadForm } from "./useLeadForm";
 import { FieldWrapper, TextInput, TextArea, Select } from "./fields";
 import { SuccessMessage, ErrorMessage, HoneypotField } from "./FormStatusMessages";
 import { WhatsAppAlternative } from "./WhatsAppAlternative";
+import { PhotoUploader, VideoUploader } from "./MediaUploader";
 import { Button } from "@/components/ui/Button";
 import { Link } from "@/i18n/navigation";
 import { wilayas } from "@/lib/wilayas";
@@ -102,6 +103,8 @@ export function GenericBuyRequestForm({
 }) {
   const t = useTranslations();
   const { status, submit } = useLeadForm("buy");
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
 
   if (status === "success") {
     return (
@@ -142,6 +145,14 @@ export function GenericBuyRequestForm({
         </div>
         <FieldWrapper label={t("forms.fields.description")} className="mt-4">
           <TextArea name="description" placeholder={t("forms.placeholders.description")} rows={4} />
+        </FieldWrapper>
+        <FieldWrapper label={t("forms.fields.photos")} className="mt-4">
+          <PhotoUploader value={photos} onChange={setPhotos} />
+          <input type="hidden" name="photos" value={JSON.stringify(photos)} />
+        </FieldWrapper>
+        <FieldWrapper label={t("forms.fields.videoUpload")} className="mt-4">
+          <VideoUploader value={videoUrl} onChange={setVideoUrl} />
+          <input type="hidden" name="videoUrl" value={videoUrl ?? ""} />
         </FieldWrapper>
       </div>
 
