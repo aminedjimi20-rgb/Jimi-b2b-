@@ -2,6 +2,7 @@
 
 import { useMemo, useState, FormEvent } from "react";
 import type { RealEstateListing, RealEstateKind, RealEstateActivity, RealEstateStatus } from "@/lib/realEstateStore";
+import type { SellerProfile } from "@/lib/sellers";
 import { PhotoUploader } from "@/components/forms/MediaUploader";
 import { wilayas } from "@/lib/wilayas";
 import { Plus, Trash2, Lock, RefreshCw, Pencil, X, Search } from "lucide-react";
@@ -40,7 +41,16 @@ const STATUS_STYLES: Record<RealEstateStatus, string> = {
   rented: "bg-blue-50 text-blue-700",
 };
 
-export function RealEstateTab({ initialListings }: { initialListings: RealEstateListing[] }) {
+export function RealEstateTab({
+  initialListings,
+  sellers = [],
+}: {
+  initialListings: RealEstateListing[];
+  /** Pour pouvoir rattacher un bien ajouté directement depuis l'admin à un
+   *  vendeur/propriétaire déjà enregistré (ownerId) — sinon l'onglet
+   *  « Vendeurs » ne peut jamais l'afficher dans sa fiche (SellersTab.tsx). */
+  sellers?: SellerProfile[];
+}) {
   const [listings, setListings] = useState(initialListings);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -213,6 +223,15 @@ export function RealEstateTab({ initialListings }: { initialListings: RealEstate
           </select>
           <input name="commune" defaultValue={editingListing?.commune ?? ""} placeholder="Commune (optionnel)" className="admin-input" />
           <input name="surface" defaultValue={editingListing?.surface ?? ""} placeholder="Superficie (ex: 800 m²)" className="admin-input" />
+          <select name="ownerId" defaultValue={editingListing?.ownerId ?? ""} className="admin-input sm:col-span-3">
+            <option value="">Aucun propriétaire (ajouté directement par l&apos;admin)</option>
+            {sellers.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+                {s.company ? ` — ${s.company}` : ""} ({s.phone})
+              </option>
+            ))}
+          </select>
           <input
             name="price"
             type="number"

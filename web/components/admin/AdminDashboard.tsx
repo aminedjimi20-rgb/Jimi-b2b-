@@ -256,8 +256,8 @@ export function AdminDashboard({
           focusId={focusId}
         />
       )}
-      {tab === "machines" && <MachinesTab initialMachines={initialMachines} />}
-      {tab === "parts" && <PartsTab initialParts={initialParts} />}
+      {tab === "machines" && <MachinesTab initialMachines={initialMachines} sellers={initialSellers} />}
+      {tab === "parts" && <PartsTab initialParts={initialParts} sellers={initialSellers} />}
       {tab === "projects" && <ProjectsTab initialProjects={initialProjects} />}
       {tab === "articles" && <ArticlesTab initialArticles={initialArticles} />}
       {tab === "testimonials" && <TestimonialsTab initialTestimonials={initialTestimonials} />}
@@ -282,7 +282,7 @@ export function AdminDashboard({
       )}
       {tab === "contactNotes" && <ContactNotesTab initialNotes={initialContactNotes} />}
       {tab === "wantedListings" && <WantedListingsTab initialListings={initialWantedListings} />}
-      {tab === "realEstate" && <RealEstateTab initialListings={initialRealEstate} />}
+      {tab === "realEstate" && <RealEstateTab initialListings={initialRealEstate} sellers={initialSellers} />}
       {tab === "conversations" && <ConversationsTab initialSelectedId={focusId} initialPhoneSearch={focusPhone} />}
       {tab === "finance" && (
         <FinanceTab initialRelatedCollection={relatedCollection} initialRelatedId={relatedId} initialReference={reference} />

@@ -2,6 +2,7 @@
 
 import { useMemo, useState, FormEvent, Fragment } from "react";
 import type { Machine, MachineDrive, MachineStatus, MachineCondition, MachineSpecs, ListingActivity } from "@/lib/types";
+import type { SellerProfile } from "@/lib/sellers";
 import { PhotoUploader, VideoUploader } from "@/components/forms/MediaUploader";
 import {
   Plus,
@@ -16,6 +17,7 @@ import {
   Eye,
   Tag,
   Search,
+  ImageOff,
 } from "lucide-react";
 
 const STATUS_LABELS: Record<MachineStatus, string> = {
@@ -66,8 +68,18 @@ const SPEC_FIELDS: { key: keyof MachineSpecs; label: string }[] = [
   { key: "hours", label: "Heures de fonctionnement" },
 ];
 
-export function MachinesTab({ initialMachines }: { initialMachines: Machine[] }) {
+export function MachinesTab({
+  initialMachines,
+  sellers,
+}: {
+  initialMachines: Machine[];
+  /** Pour retrouver, à côté de la miniature photo, le nom du vendeur à
+   *  l'origine de chaque machine réelle — l'admin confondait des machines
+   *  qui se ressemblent sur la liste sans repère visuel ni nom. */
+  sellers: SellerProfile[];
+}) {
   const [machines, setMachines] = useState(initialMachines);
+  const sellerById = useMemo(() => new Map(sellers.map((s) => [s.id, s])), [sellers]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -356,6 +368,15 @@ export function MachinesTab({ initialMachines }: { initialMachines: Machine[] })
               />{" "}
               Prix sur demande
             </label>
+            <select name="sellerId" defaultValue={editingMachine?.sellerId ?? ""} className="admin-input">
+              <option value="">Aucun vendeur (ajoutée directement par l&apos;admin)</option>
+              {sellers.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                  {s.company ? ` — ${s.company}` : ""} ({s.phone})
+                </option>
+              ))}
+            </select>
           </div>
 
           <textarea
@@ -496,10 +517,12 @@ export function MachinesTab({ initialMachines }: { initialMachines: Machine[] })
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-[var(--color-border)] bg-white">
-        <table className="w-full min-w-[780px] text-sm">
+        <table className="w-full min-w-[980px] text-sm">
           <thead>
             <tr className="border-b border-[var(--color-border)] text-start text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
+              <th className="px-4 py-3 text-start">Photo</th>
               <th className="px-4 py-3 text-start">Machine</th>
+              <th className="px-4 py-3 text-start">Vendeur</th>
               <th className="px-4 py-3 text-start">Tonnage</th>
               <th className="px-4 py-3 text-start">Wilaya</th>
               <th className="px-4 py-3 text-start">Statut</th>
@@ -513,6 +536,22 @@ export function MachinesTab({ initialMachines }: { initialMachines: Machine[] })
             {filtered.map((m) => (
               <Fragment key={m.id}>
                 <tr className="border-b border-[var(--color-border)] last:border-0">
+                  <td className="px-4 py-3">
+                    {m.photos?.[0] ? (
+                      <a href={m.photos[0]} target="_blank" rel="noopener noreferrer">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- miniature admin depuis une URL Cloudinary externe, pas une image du site public à optimiser */}
+                        <img
+                          src={m.photos[0]}
+                          alt={`${m.brand} ${m.model}`}
+                          className="h-12 w-12 rounded-md border border-[var(--color-border)] object-cover"
+                        />
+                      </a>
+                    ) : (
+                      <span className="flex h-12 w-12 items-center justify-center rounded-md border border-dashed border-[var(--color-border)] text-slate-300">
+                        <ImageOff size={18} />
+                      </span>
+                    )}
+                  </td>
                   <td className="px-4 py-3 font-medium text-[var(--color-ink)]">
                     {m.brand} {m.model}
                     {m.activity === "location" && (
@@ -524,6 +563,25 @@ export function MachinesTab({ initialMachines }: { initialMachines: Machine[] })
                       <p className="mt-0.5 text-xs font-normal text-[var(--color-text-muted)]">
                         Réf. {m.reference}
                       </p>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-xs">
+                    {m.isDemo ? (
+                      <span className="text-slate-400">—</span>
+                    ) : m.sellerId && sellerById.get(m.sellerId) ? (
+                      (() => {
+                        const seller = sellerById.get(m.sellerId!)!;
+                        return (
+                          <>
+                            <p className="font-semibold text-[var(--color-ink)]">{seller.name}</p>
+                            {seller.company && <p className="text-[var(--color-text-muted)]">{seller.company}</p>}
+                          </>
+                        );
+                      })()
+                    ) : m.sellerId ? (
+                      <span className="text-slate-400">Vendeur inconnu</span>
+                    ) : (
+                      <span className="text-slate-400">Ajoutée par l&apos;admin</span>
                     )}
                   </td>
                   <td className="px-4 py-3">{m.tonnage} T</td>
@@ -646,7 +704,7 @@ export function MachinesTab({ initialMachines }: { initialMachines: Machine[] })
                 </tr>
                 {editingVideoId === m.id && (
                   <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-2)]">
-                    <td colSpan={8} className="px-4 py-4">
+                    <td colSpan={10} className="px-4 py-4">
                       <form
                         onSubmit={(e) => saveVideo(m.id, e)}
                         className="flex flex-col gap-3 sm:max-w-md"
@@ -674,7 +732,7 @@ export function MachinesTab({ initialMachines }: { initialMachines: Machine[] })
             ))}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-4 py-8 text-center text-sm text-[var(--color-text-muted)]">
+                <td colSpan={10} className="px-4 py-8 text-center text-sm text-[var(--color-text-muted)]">
                   Aucune machine ne correspond à la recherche.
                 </td>
               </tr>

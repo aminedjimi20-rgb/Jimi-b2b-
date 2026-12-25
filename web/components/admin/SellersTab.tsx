@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { Machine, Part } from "@/lib/types";
 import type { SellerProfile } from "@/lib/sellers";
 import type { BuyerProfile } from "@/lib/buyers";
 import type { RealEstateListing } from "@/lib/realEstateStore";
-import { RefreshCw, MessageCircle, Phone, Mail, MessageSquareText, UserCheck2 } from "lucide-react";
+import { RefreshCw, MessageCircle, Phone, Mail, MessageSquareText, UserCheck2, Search } from "lucide-react";
 
 // Même numéro WhatsApp = même contact — mais SellerProfile et BuyerProfile
 // restent deux fiches séparées (une personne peut vendre ET acheter). Ce
@@ -72,8 +72,19 @@ export function SellersTab({
 }) {
   const [sellers, setSellers] = useState(initialSellers);
   const [loading, setLoading] = useState(false);
+  const [search, setSearch] = useState("");
 
   useDeepLinkHighlight(focusId ? `seller-${focusId}` : null, sellers.length);
+
+  const filteredSellers = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return sellers;
+    return sellers.filter((s) =>
+      [s.name, s.company, s.phone, s.whatsapp, s.email, s.wilaya]
+        .filter(Boolean)
+        .some((field) => field!.toLowerCase().includes(q))
+    );
+  }, [sellers, search]);
 
   async function refresh() {
     setLoading(true);
@@ -100,13 +111,32 @@ export function SellersTab({
         </button>
       </div>
 
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <div className="relative min-w-[200px] flex-1">
+          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Rechercher : nom, société, téléphone, email, wilaya..."
+            className="admin-input w-full pl-8"
+          />
+        </div>
+        <span className="text-xs text-[var(--color-text-muted)]">
+          {filteredSellers.length} / {sellers.length}
+        </span>
+      </div>
+
       {sellers.length === 0 ? (
         <p className="rounded-xl border border-dashed border-[var(--color-border)] bg-white p-10 text-center text-sm text-[var(--color-text-muted)]">
           Aucun vendeur pour le moment.
         </p>
+      ) : filteredSellers.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-[var(--color-border)] bg-white p-10 text-center text-sm text-[var(--color-text-muted)]">
+          Aucun vendeur ne correspond à la recherche.
+        </p>
       ) : (
         <div className="flex flex-col gap-3">
-          {sellers.map((s) => {
+          {filteredSellers.map((s) => {
             const sellerMachines = machines.filter((m) => m.sellerId === s.id);
             const sellerParts = parts.filter((p) => p.sellerId === s.id);
             const sellerRealEstate = realEstate.filter((r) => r.ownerId === s.id);
