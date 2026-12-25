@@ -3,8 +3,10 @@
 import { useMemo, useState, FormEvent } from "react";
 import type { WantedListing, WantedCategory, WantedStatus } from "@/lib/wantedListingsStore";
 import type { ListingActivity } from "@/lib/types";
+import type { BuyerProfile } from "@/lib/buyers";
 import { wilayas } from "@/lib/wilayas";
-import { Plus, Trash2, Pencil, X, Search, Eye, EyeOff } from "lucide-react";
+import { PhotoUploader, VideoUploader } from "@/components/forms/MediaUploader";
+import { Plus, Trash2, Pencil, X, Search, Eye, EyeOff, Phone, MessageCircle } from "lucide-react";
 
 const CATEGORY_LABELS: Record<WantedCategory, string> = {
   machine: "Machine",
@@ -24,12 +26,24 @@ const ACTIVITY_LABELS: Record<ListingActivity, string> = {
   location: "Recherche de location",
 };
 
-export function WantedListingsTab({ initialListings }: { initialListings: WantedListing[] }) {
+export function WantedListingsTab({
+  initialListings,
+  buyers = [],
+}: {
+  initialListings: WantedListing[];
+  /** Pour afficher, à côté de chaque recherche publiée par l'admin, qui en
+   *  est le demandeur (resolu depuis buyerId) — jamais exposé sur la page
+   *  publique /recherches, seulement ici côté admin. */
+  buyers?: BuyerProfile[];
+}) {
   const [listings, setListings] = useState(initialListings);
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState<WantedStatus | "all">("all");
   const [editingId, setEditingId] = useState<string | "new" | null>(null);
+  const [newPhotos, setNewPhotos] = useState<string[]>([]);
+  const [newVideo, setNewVideo] = useState<string | null>(null);
   const editingListing = listings.find((l) => l.id === editingId) ?? null;
+  const buyerById = useMemo(() => new Map(buyers.map((b) => [b.id, b])), [buyers]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -42,12 +56,18 @@ export function WantedListingsTab({ initialListings }: { initialListings: Wanted
 
   function startAdd() {
     setEditingId("new");
+    setNewPhotos([]);
+    setNewVideo(null);
   }
   function startEdit(listing: WantedListing) {
     setEditingId(listing.id);
+    setNewPhotos(listing.photos ?? []);
+    setNewVideo(listing.videoUrl ?? null);
   }
   function cancelForm() {
     setEditingId(null);
+    setNewPhotos([]);
+    setNewVideo(null);
   }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -61,6 +81,8 @@ export function WantedListingsTab({ initialListings }: { initialListings: Wanted
       quantity: String(form.get("quantity") ?? ""),
       status: String(form.get("status") ?? "draft") as WantedStatus,
       activity: String(form.get("activity") ?? "vente") as ListingActivity,
+      photos: newPhotos,
+      videoUrl: newVideo,
     };
 
     if (editingId && editingId !== "new") {
@@ -84,7 +106,7 @@ export function WantedListingsTab({ initialListings }: { initialListings: Wanted
         setListings((prev) => [json.listing, ...prev]);
       }
     }
-    setEditingId(null);
+    cancelForm();
   }
 
   async function toggleStatus(listing: WantedListing) {
@@ -203,6 +225,21 @@ export function WantedListingsTab({ initialListings }: { initialListings: Wanted
               ))}
             </select>
           </div>
+
+          <div className="mt-3">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--color-accent)]">
+              Photos (optionnel)
+            </p>
+            <PhotoUploader value={newPhotos} onChange={setNewPhotos} />
+          </div>
+
+          <div className="mt-3">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--color-accent)]">
+              Vidéo (optionnel)
+            </p>
+            <VideoUploader value={newVideo} onChange={setNewVideo} />
+          </div>
+
           <button
             type="submit"
             className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-ink)] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90"
@@ -221,7 +258,18 @@ export function WantedListingsTab({ initialListings }: { initialListings: Wanted
           {filtered.map((listing) => (
             <div key={listing.id} className="rounded-xl border border-[var(--color-border)] bg-white p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
+                <div className="flex items-start gap-3">
+                  {listing.photos?.[0] ? (
+                    <a href={listing.photos[0]} target="_blank" rel="noopener noreferrer" className="shrink-0">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- miniature admin depuis une URL Cloudinary externe */}
+                      <img
+                        src={listing.photos[0]}
+                        alt={listing.title}
+                        className="h-12 w-12 rounded-md border border-[var(--color-border)] object-cover"
+                      />
+                    </a>
+                  ) : null}
+                  <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
                       {CATEGORY_LABELS[listing.category]}
@@ -247,6 +295,7 @@ export function WantedListingsTab({ initialListings }: { initialListings: Wanted
                         .join(" · ")}
                     </p>
                   )}
+                  </div>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button
@@ -269,6 +318,40 @@ export function WantedListingsTab({ initialListings }: { initialListings: Wanted
                   {listing.description}
                 </p>
               )}
+              {listing.videoUrl && (
+                <a
+                  href={listing.videoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-block text-xs font-semibold text-[var(--color-accent)] hover:underline"
+                >
+                  Voir la vidéo →
+                </a>
+              )}
+              {listing.buyerId &&
+                (() => {
+                  const buyer = buyerById.get(listing.buyerId!);
+                  if (!buyer) return null;
+                  return (
+                    <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-[var(--color-border)] pt-3 text-xs">
+                      <span className="font-semibold text-[var(--color-ink)]">Demandeur : {buyer.name}</span>
+                      <a
+                        href={`https://wa.me/${(buyer.whatsapp || buyer.phone).replace(/[^\d]/g, "")}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-[#1fa855] hover:underline"
+                      >
+                        <MessageCircle size={13} /> WhatsApp
+                      </a>
+                      <a
+                        href={`tel:${buyer.phone}`}
+                        className="inline-flex items-center gap-1 font-semibold text-[var(--color-accent)] hover:underline"
+                      >
+                        <Phone size={13} /> {buyer.phone}
+                      </a>
+                    </div>
+                  );
+                })()}
             </div>
           ))}
         </div>

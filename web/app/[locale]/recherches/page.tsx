@@ -71,9 +71,18 @@ export default async function WantedListingsPage({
                 return (
                   <div key={listing.id} className="rounded-xl border border-[var(--color-border)] bg-white p-5">
                     <div className="flex items-start gap-3">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--color-ink)] text-white">
-                        <Icon size={18} />
-                      </span>
+                      {listing.photos?.[0] ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- photo Cloudinary illustrant une recherche, affichée telle quelle
+                        <img
+                          src={listing.photos[0]}
+                          alt={listing.title}
+                          className="h-10 w-10 shrink-0 rounded-lg border border-[var(--color-border)] object-cover"
+                        />
+                      ) : (
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--color-ink)] text-white">
+                          <Icon size={18} />
+                        </span>
+                      )}
                       <div className="min-w-0 flex-1">
                         <h3 className="flex flex-wrap items-center gap-2 text-base font-bold text-[var(--color-ink)]">
                           {listing.title}
