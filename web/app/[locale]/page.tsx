@@ -2,8 +2,6 @@ import { setRequestLocale } from "next-intl/server";
 import { Hero } from "@/components/sections/Hero";
 import { QuickCta } from "@/components/sections/QuickCta";
 import { HomeExplainerVideo } from "@/components/sections/HomeExplainerVideo";
-import { HomeGuideModal } from "@/components/HomeGuideModal";
-import { getHomeGuideVideos, type HomeGuideLocale } from "@/lib/homeGuideVideoStore";
 import { MainCategories } from "@/components/sections/MainCategories";
 import { FeaturedMachines } from "@/components/sections/FeaturedMachines";
 import { NewArrivals } from "@/components/sections/NewArrivals";
@@ -27,12 +25,9 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const guideVideos = await getHomeGuideVideos();
-  const guideVideoUrl = guideVideos[locale as HomeGuideLocale] ?? null;
 
   return (
     <>
-      <HomeGuideModal videoUrl={guideVideoUrl} />
       <Hero />
       <QuickCta />
       <HomeExplainerVideo />

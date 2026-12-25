@@ -110,7 +110,7 @@
   },
   "siteGuide": {
     "title": "Guide du site",
-    "skip": "Passer",
+    "close": "Fermer",
     "enableSound": "Activer le son"
   },
   "home": {

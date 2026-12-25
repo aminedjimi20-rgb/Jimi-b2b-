@@ -110,7 +110,7 @@
   },
   "siteGuide": {
     "title": "Site guide",
-    "skip": "Skip",
+    "close": "Close",
     "enableSound": "Enable sound"
   },
   "home": {

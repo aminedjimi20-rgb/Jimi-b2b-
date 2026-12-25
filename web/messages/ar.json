@@ -110,7 +110,7 @@
   },
   "siteGuide": {
     "title": "دليل الموقع",
-    "skip": "تخطي",
+    "close": "إغلاق",
     "enableSound": "تفعيل الصوت"
   },
   "home": {
