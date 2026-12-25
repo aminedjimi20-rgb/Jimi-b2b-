@@ -5,7 +5,7 @@ import type { Part, PartCategory, PartCondition, PartStatus, ListingActivity } f
 import type { SellerProfile } from "@/lib/sellers";
 import { PhotoUploader } from "@/components/forms/MediaUploader";
 import { wilayas } from "@/lib/wilayas";
-import { Plus, Trash2, Lock, RefreshCw, EyeOff, Eye, Tag, Pencil, X, Search } from "lucide-react";
+import { Plus, Trash2, Lock, RefreshCw, EyeOff, Eye, Tag, Pencil, X, Search, ImageOff } from "lucide-react";
 
 const CATEGORY_LABELS: Record<PartCategory, string> = {
   electrique: "Électrique",
@@ -63,6 +63,7 @@ export function PartsTab({
   const [filterStatus, setFilterStatus] = useState<PartStatus | "all">("all");
 
   const editingPart = editingId ? parts.find((p) => p.id === editingId) ?? null : null;
+  const sellerById = useMemo(() => new Map(sellers.map((s) => [s.id, s])), [sellers]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -366,10 +367,12 @@ export function PartsTab({
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-[var(--color-border)] bg-white">
-        <table className="w-full min-w-[720px] text-sm">
+        <table className="w-full min-w-[920px] text-sm">
           <thead>
             <tr className="border-b border-[var(--color-border)] text-start text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
+              <th className="px-4 py-3 text-start">Photo</th>
               <th className="px-4 py-3 text-start">Pièce</th>
+              <th className="px-4 py-3 text-start">Vendeur</th>
               <th className="px-4 py-3 text-start">Référence</th>
               <th className="px-4 py-3 text-start">Catégorie</th>
               <th className="px-4 py-3 text-start">État</th>
@@ -381,6 +384,22 @@ export function PartsTab({
           <tbody>
             {filtered.map((p) => (
               <tr key={p.id} className="border-b border-[var(--color-border)] last:border-0">
+                <td className="px-4 py-3">
+                  {p.photos?.[0] ? (
+                    <a href={p.photos[0]} target="_blank" rel="noopener noreferrer">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- miniature admin depuis une URL Cloudinary externe, pas une image du site public à optimiser */}
+                      <img
+                        src={p.photos[0]}
+                        alt={p.name}
+                        className="h-12 w-12 rounded-md border border-[var(--color-border)] object-cover"
+                      />
+                    </a>
+                  ) : (
+                    <span className="flex h-12 w-12 items-center justify-center rounded-md border border-dashed border-[var(--color-border)] text-slate-300">
+                      <ImageOff size={18} />
+                    </span>
+                  )}
+                </td>
                 <td className="px-4 py-3 font-medium text-[var(--color-ink)]">
                   {p.name}
                   {p.activity === "location" && (
@@ -394,6 +413,25 @@ export function PartsTab({
                         .filter(Boolean)
                         .join(" · ")}
                     </p>
+                  )}
+                </td>
+                <td className="px-4 py-3 text-xs">
+                  {p.isDemo ? (
+                    <span className="text-slate-400">—</span>
+                  ) : p.sellerId && sellerById.get(p.sellerId) ? (
+                    (() => {
+                      const seller = sellerById.get(p.sellerId!)!;
+                      return (
+                        <>
+                          <p className="font-semibold text-[var(--color-ink)]">{seller.name}</p>
+                          {seller.company && <p className="text-[var(--color-text-muted)]">{seller.company}</p>}
+                        </>
+                      );
+                    })()
+                  ) : p.sellerId ? (
+                    <span className="text-slate-400">Vendeur inconnu</span>
+                  ) : (
+                    <span className="text-slate-400">Ajoutée par l&apos;admin</span>
                   )}
                 </td>
                 <td className="px-4 py-3">{p.reference}</td>
@@ -490,7 +528,7 @@ export function PartsTab({
             ))}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-sm text-[var(--color-text-muted)]">
+                <td colSpan={9} className="px-4 py-8 text-center text-sm text-[var(--color-text-muted)]">
                   Aucune pièce ne correspond à la recherche.
                 </td>
               </tr>
