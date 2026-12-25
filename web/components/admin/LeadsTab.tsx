@@ -56,6 +56,18 @@ const EQUIPMENT_TYPE_TO_CATEGORY: Record<string, PartCategory> = {
   piece: "autre",
 };
 
+/** Même libellés que RealEstateTab.tsx (admin, toujours en français) —
+ *  utilisés ici pour composer le titre d'une annonce "Recherché" immobilière
+ *  à partir d'une demande "Rechercher un bien" (RealEstateRequestForm). */
+const REAL_ESTATE_KIND_LABELS: Record<string, string> = {
+  terrain: "Terrain industriel",
+  usine: "Usine / unité de production",
+  hangar: "Hangar / entrepôt",
+  local: "Local industriel/commercial",
+  atelier: "Atelier / espace professionnel",
+  autre: "Autre bien",
+};
+
 /** The "Vendre un équipement" form (pièce/moule) stores its photos as a JSON
  *  array string in lead.data.photos — parse it back for a thumbnail preview
  *  instead of dumping raw JSON in the generic key/value list below. */
@@ -100,14 +112,26 @@ function isAcceptableLead(lead: Lead): boolean {
 function buildWantedListingFromBuyLead(lead: Lead) {
   const d = lead.data;
   const category: WantedCategory =
-    d.equipmentType === "piece" ? "piece" : d.equipmentType === "moule" ? "moule" : d.equipmentType === "equipement" ? "autre" : "machine";
+    d.equipmentType === "piece"
+      ? "piece"
+      : d.equipmentType === "moule"
+        ? "moule"
+        : d.equipmentType === "immobilier"
+          ? "immobilier"
+          : d.equipmentType === "equipement"
+            ? "autre"
+            : "machine";
 
   const title =
     category === "machine"
       ? d.brand
         ? `Machine ${d.brand} recherchée`
         : "Machine recherchée"
-      : d.reference?.trim() || "Pièce recherchée";
+      : category === "immobilier"
+        ? `${REAL_ESTATE_KIND_LABELS[d.realEstateKind ?? ""] ?? "Bien immobilier"} recherché${
+            d.wilaya ? ` — ${d.wilaya}` : ""
+          }`
+        : d.reference?.trim() || "Pièce recherchée";
 
   const details: string[] = [];
   if (d.description) details.push(d.description);
@@ -115,6 +139,9 @@ function buildWantedListingFromBuyLead(lead: Lead) {
     if (d.tonnageMin || d.tonnageMax) details.push(`Tonnage : ${d.tonnageMin || "?"}–${d.tonnageMax || "?"} T`);
     if (d.yearMin) details.push(`Année ≥ ${d.yearMin}`);
     if (d.budgetMin || d.budgetMax) details.push(`Budget : ${d.budgetMin || "?"}–${d.budgetMax || "?"} DA`);
+  } else if (category === "immobilier") {
+    if (d.surface) details.push(`Superficie souhaitée : ${d.surface}`);
+    if (d.budget) details.push(`Budget : ${d.budget} DA`);
   } else if (d.budget) {
     details.push(`Budget : ${d.budget} DA`);
   }
@@ -124,6 +151,10 @@ function buildWantedListingFromBuyLead(lead: Lead) {
     category,
     description: details.join(" · ") || "Détails à préciser — contactez-nous.",
     wilaya: d.wilaya || undefined,
+    // Seule une recherche immobilière déclare explicitement vente/location
+    // (RealEstateRequestForm) — les autres recherches n'ont pas ce choix et
+    // restent "vente" par défaut (absent = vente, voir WantedListing.activity).
+    activity: category === "immobilier" && d.realEstateActivity === "location" ? ("location" as const) : undefined,
     status: "published" as const,
     photos: parsePhotos(d.photos),
     videoUrl: d.videoUrl || undefined,
@@ -212,7 +243,39 @@ export function LeadsTab({
   async function accept(lead: Lead) {
     setAcceptingId(lead.id);
     try {
-      if (isAcceptableSellLead(lead)) {
+      if (isAcceptableSellLead(lead) && lead.data.equipmentType === "immobilier") {
+        const price = Number(lead.data.price);
+        // Le propriétaire doit exister AVANT le bien pour pouvoir lui être
+        // lié (ownerId) — sans quoi l'annonce n'apparaîtrait jamais dans
+        // l'historique de ce vendeur (voir SellersTab.tsx).
+        const { ok: ownerOk, id: ownerId } = await registerContact(lead, "sellers");
+        const realEstateRes = await fetch("/api/admin/real-estate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            kind: lead.data.realEstateKind || "autre",
+            activity: lead.data.realEstateActivity === "location" ? "location" : "vente",
+            title: lead.data.title?.trim() || "Bien immobilier à identifier",
+            wilaya: lead.data.wilaya || "",
+            commune: lead.data.commune || undefined,
+            surface: lead.data.surface || undefined,
+            description: lead.data.description || "",
+            price: price > 0 ? price : null,
+            priceOnRequest: !(price > 0),
+            photos: parsePhotos(lead.data.photos),
+            videoUrl: lead.data.videoUrl || undefined,
+            status: "draft",
+            ownerId,
+          }),
+        });
+        if (!realEstateRes.ok) {
+          alert("Erreur lors de la création de l'annonce immobilière.");
+          return;
+        }
+        if (!ownerOk) {
+          alert("Annonce créée, mais l'enregistrement du propriétaire a échoué — à ajouter manuellement dans Vendeurs.");
+        }
+      } else if (isAcceptableSellLead(lead)) {
         const priceWanted = Number(lead.data.priceWanted);
         const nameOrRef = lead.data.reference?.trim() || lead.data.description?.trim() || "Pièce à identifier";
         const condition = ["neuf", "occasion", "renove"].includes(lead.data.condition ?? "")
@@ -456,11 +519,13 @@ export function LeadsTab({
                 <div className="mt-3 border-t border-[var(--color-border)] pt-3">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
                     <CheckCircle2 size={14} />
-                    {isAcceptableSellLead(lead)
-                      ? "Fiche créée en brouillon (à publier depuis l'onglet Pièces) et vendeur enregistré dans Vendeurs"
-                      : isAcceptableOfferLead(lead)
-                        ? "Fournisseur enregistré dans l'onglet Vendeurs"
-                        : "Acheteur enregistré dans Acheteurs et recherche publiée sur la page Recherches"}
+                    {isAcceptableSellLead(lead) && lead.data.equipmentType === "immobilier"
+                      ? "Annonce créée en brouillon (à publier depuis l'onglet Immobilier) et propriétaire enregistré dans Vendeurs"
+                      : isAcceptableSellLead(lead)
+                        ? "Fiche créée en brouillon (à publier depuis l'onglet Pièces) et vendeur enregistré dans Vendeurs"
+                        : isAcceptableOfferLead(lead)
+                          ? "Fournisseur enregistré dans l'onglet Vendeurs"
+                          : "Acheteur enregistré dans Acheteurs et recherche publiée sur la page Recherches"}
                   </span>
                 </div>
               )}

@@ -51,6 +51,7 @@ export async function POST(request: NextRequest) {
     photos: Array.isArray(body.photos)
       ? body.photos.map((p) => sanitizeUrl(p)).filter((p): p is string => Boolean(p)).slice(0, 10)
       : [],
+    videoUrl: body.videoUrl ? sanitizeUrl(body.videoUrl) : null,
     ownerId: typeof body.ownerId === "string" ? body.ownerId : null,
   });
 

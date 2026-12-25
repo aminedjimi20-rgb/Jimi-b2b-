@@ -108,4 +108,16 @@ describe("realEstateStore", () => {
     const listing = await addRealEstateListing(makeInput({ status: "pending", title: "Terrain en attente" }));
     expect(await getPublicRealEstateListingBySlug(listing.slug)).toBeNull();
   });
+
+  it("stocke une vidéo (optionnelle) et la conserve lors d'une mise à jour", async () => {
+    const listing = await addRealEstateListing(makeInput());
+    expect(listing.videoUrl).toBeNull();
+
+    const added = await addRealEstateListing(makeInput({ videoUrl: "https://res.cloudinary.com/demo/video/upload/v1/hangar.mp4" }));
+    expect(added.videoUrl).toBe("https://res.cloudinary.com/demo/video/upload/v1/hangar.mp4");
+
+    const updated = await updateRealEstateListing(listing.id, { videoUrl: "https://res.cloudinary.com/demo/video/upload/v1/terrain.mp4" });
+    expect(updated?.videoUrl).toBe("https://res.cloudinary.com/demo/video/upload/v1/terrain.mp4");
+    expect(updated?.title).toBe(listing.title);
+  });
 });

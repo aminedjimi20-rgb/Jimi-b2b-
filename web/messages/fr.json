@@ -776,6 +776,10 @@
         "label": "Moule",
         "description": "Moule d'injection plastique ou moule industriel"
       },
+      "immobilier": {
+        "label": "Bien immobilier",
+        "description": "Terrain, usine, hangar, local ou atelier à vendre ou à louer"
+      },
       "autre": {
         "label": "Autre",
         "description": "Un autre type d'équipement industriel"
@@ -876,6 +880,10 @@
       "moule": {
         "label": "Moule",
         "description": "Moule d'injection plastique ou moule industriel"
+      },
+      "immobilier": {
+        "label": "Bien immobilier",
+        "description": "Terrain, usine, hangar, local ou atelier à vendre ou à louer"
       },
       "equipement": {
         "label": "Autre équipement",
@@ -1329,10 +1337,26 @@
       "surface": "Superficie",
       "price": "Prix",
       "priceOnRequest": "Prix sur demande",
-      "description": "Description"
+      "description": "Description",
+      "kind": "Type de bien",
+      "activity": "Vente ou location",
+      "title": "Titre de l'annonce"
     },
     "viewDetails": "Voir le bien",
     "backToList": "Retour aux biens immobiliers",
-    "whatsappRequest": "Bonjour JIMI, je suis intéressé(e) par le bien \"{title}\". Pouvez-vous me donner plus d'informations ?"
+    "whatsappRequest": "Bonjour JIMI, je suis intéressé(e) par le bien \"{title}\". Pouvez-vous me donner plus d'informations ?",
+    "explorer": {
+      "allKinds": "Tous les biens",
+      "searchPlaceholder": "Titre, wilaya, commune...",
+      "noSearchResults": "Aucun bien ne correspond à votre recherche.",
+      "titlePlaceholder": "Ex : Hangar 800 m² zone industrielle Oran",
+      "ctaSellTitle": "Vendre un bien",
+      "ctaSellSubtitle": "Terrain, usine, hangar, local...",
+      "ctaRentTitle": "Louer un bien",
+      "ctaRentSubtitle": "Mettre un bien en location",
+      "ctaSearchTitle": "Rechercher un bien",
+      "ctaSearchSubtitle": "Publier ce que vous cherchez",
+      "wantedSectionTitle": "Ce que nos clients recherchent comme bien immobilier"
+    }
   }
 }

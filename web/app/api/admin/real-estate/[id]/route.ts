@@ -59,6 +59,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       ? body.photos.map((p) => sanitizeUrl(p)).filter((p): p is string => Boolean(p)).slice(0, 10)
       : [];
   }
+  if ("videoUrl" in body) patch.videoUrl = body.videoUrl ? sanitizeUrl(body.videoUrl) : null;
   if (typeof body.ownerId === "string") patch.ownerId = body.ownerId;
 
   const listing = await updateRealEstateListing(id, patch);

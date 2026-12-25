@@ -20,7 +20,7 @@ export async function generateMetadata({
   };
 }
 
-const VALID_TYPES = ["machine", "piece", "moule", "equipement"] as const;
+const VALID_TYPES = ["machine", "piece", "moule", "equipement", "immobilier"] as const;
 type BuyType = (typeof VALID_TYPES)[number];
 
 function isValidType(value: string | undefined): value is BuyType {

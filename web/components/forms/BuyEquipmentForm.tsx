@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { BuyerRequestForm } from "./BuyerRequestForm";
+import { RealEstateRequestForm } from "./RealEstateRequestForm";
 import { useLeadForm } from "./useLeadForm";
 import { FieldWrapper, TextInput, TextArea, Select } from "./fields";
 import { SuccessMessage, ErrorMessage, HoneypotField } from "./FormStatusMessages";
@@ -11,10 +12,10 @@ import { PhotoUploader, VideoUploader } from "./MediaUploader";
 import { Button } from "@/components/ui/Button";
 import { Link } from "@/i18n/navigation";
 import { wilayas } from "@/lib/wilayas";
-import { Factory, Cog, Box, Wrench, LifeBuoy, Send, ArrowLeft } from "lucide-react";
+import { Factory, Cog, Box, Wrench, LifeBuoy, Send, ArrowLeft, Warehouse } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-type BuyType = "machine" | "piece" | "moule" | "equipement" | "service";
+type BuyType = "machine" | "piece" | "moule" | "equipement" | "service" | "immobilier";
 /** "service" never sets state — its card is a plain Link to /contact — so
  *  the state type excludes it and TypeScript can narrow the render branch
  *  below without a redundant runtime check. */
@@ -26,6 +27,7 @@ const TYPE_ICONS: Record<BuyType, LucideIcon> = {
   moule: Box,
   equipement: Wrench,
   service: LifeBuoy,
+  immobilier: Warehouse,
 };
 
 export function BuyEquipmentForm({ initialType = null }: { initialType?: SelectableBuyType | null }) {
@@ -39,7 +41,7 @@ export function BuyEquipmentForm({ initialType = null }: { initialType?: Selecta
           {t("acheterHub.typePrompt")}
         </h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {(["machine", "piece", "moule", "equipement", "service"] as BuyType[]).map((type) => {
+          {(["machine", "piece", "moule", "equipement", "immobilier", "service"] as BuyType[]).map((type) => {
             const Icon = TYPE_ICONS[type];
             const cardClass =
               "flex flex-col items-start gap-3 rounded-xl border border-[var(--color-border)] bg-white p-5 text-start shadow-sm transition-all hover:-translate-y-1 hover:border-[var(--color-accent)] hover:shadow-lg";
@@ -87,7 +89,13 @@ export function BuyEquipmentForm({ initialType = null }: { initialType?: Selecta
         {t("acheterHub.changeType")}
       </button>
 
-      {buyType === "machine" ? <BuyerRequestForm /> : <GenericBuyRequestForm buyType={buyType} />}
+      {buyType === "machine" ? (
+        <BuyerRequestForm />
+      ) : buyType === "immobilier" ? (
+        <RealEstateRequestForm />
+      ) : (
+        <GenericBuyRequestForm buyType={buyType} />
+      )}
     </div>
   );
 }
