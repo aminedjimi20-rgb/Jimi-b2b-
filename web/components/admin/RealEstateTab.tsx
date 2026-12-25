@@ -5,7 +5,7 @@ import type { RealEstateListing, RealEstateKind, RealEstateActivity, RealEstateS
 import type { SellerProfile } from "@/lib/sellers";
 import { PhotoUploader, VideoUploader } from "@/components/forms/MediaUploader";
 import { wilayas } from "@/lib/wilayas";
-import { Plus, Trash2, Lock, RefreshCw, Pencil, X, Search } from "lucide-react";
+import { Plus, Trash2, Lock, RefreshCw, Pencil, X, Search, ImageOff } from "lucide-react";
 
 const KIND_LABELS: Record<RealEstateKind, string> = {
   terrain: "Terrain industriel",
@@ -62,6 +62,7 @@ export function RealEstateTab({
   const [filterStatus, setFilterStatus] = useState<RealEstateStatus | "all">("all");
 
   const editingListing = editingId ? listings.find((l) => l.id === editingId) ?? null : null;
+  const sellerById = useMemo(() => new Map(sellers.map((s) => [s.id, s])), [sellers]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -298,10 +299,12 @@ export function RealEstateTab({
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-[var(--color-border)] bg-white">
-        <table className="w-full min-w-[760px] text-sm">
+        <table className="w-full min-w-[920px] text-sm">
           <thead>
             <tr className="border-b border-[var(--color-border)] text-start text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
+              <th className="px-4 py-3 text-start">Photo</th>
               <th className="px-4 py-3 text-start">Bien</th>
+              <th className="px-4 py-3 text-start">Propriétaire</th>
               <th className="px-4 py-3 text-start">Type</th>
               <th className="px-4 py-3 text-start">Activité</th>
               <th className="px-4 py-3 text-start">Disponibilité</th>
@@ -312,11 +315,46 @@ export function RealEstateTab({
           <tbody>
             {filtered.map((l) => (
               <tr key={l.id} className="border-b border-[var(--color-border)] last:border-0">
+                <td className="px-4 py-3">
+                  {l.photos[0] ? (
+                    <a href={l.photos[0]} target="_blank" rel="noopener noreferrer">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- miniature admin depuis une URL Cloudinary externe, pas une image du site public à optimiser */}
+                      <img
+                        src={l.photos[0]}
+                        alt={l.title}
+                        className="h-12 w-12 rounded-md border border-[var(--color-border)] object-cover"
+                      />
+                    </a>
+                  ) : (
+                    <span className="flex h-12 w-12 items-center justify-center rounded-md border border-dashed border-[var(--color-border)] text-slate-300">
+                      <ImageOff size={18} />
+                    </span>
+                  )}
+                </td>
                 <td className="px-4 py-3 font-medium text-[var(--color-ink)]">
                   {l.title}
                   <p className="mt-0.5 text-xs font-normal text-[var(--color-text-muted)]">
                     {[l.wilaya, l.commune, l.surface].filter(Boolean).join(" · ")}
                   </p>
+                </td>
+                <td className="px-4 py-3 text-xs">
+                  {l.isDemo ? (
+                    <span className="text-slate-400">—</span>
+                  ) : l.ownerId && sellerById.get(l.ownerId) ? (
+                    (() => {
+                      const owner = sellerById.get(l.ownerId!)!;
+                      return (
+                        <>
+                          <p className="font-semibold text-[var(--color-ink)]">{owner.name}</p>
+                          {owner.company && <p className="text-[var(--color-text-muted)]">{owner.company}</p>}
+                        </>
+                      );
+                    })()
+                  ) : l.ownerId ? (
+                    <span className="text-slate-400">Propriétaire inconnu</span>
+                  ) : (
+                    <span className="text-slate-400">Ajouté par l&apos;admin</span>
+                  )}
                 </td>
                 <td className="px-4 py-3">{KIND_LABELS[l.kind]}</td>
                 <td className="px-4 py-3">{ACTIVITY_LABELS[l.activity]}</td>
@@ -367,7 +405,7 @@ export function RealEstateTab({
             ))}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-sm text-[var(--color-text-muted)]">
+                <td colSpan={8} className="px-4 py-8 text-center text-sm text-[var(--color-text-muted)]">
                   Aucun bien immobilier ne correspond à la recherche.
                 </td>
               </tr>
