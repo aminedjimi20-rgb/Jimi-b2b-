@@ -108,6 +108,11 @@
     "title": "كيفاش يخدم موقع JIMI Industrie؟",
     "subtitle": "فيديو قصير يشرح كيفاش تشري، تبيع، أو تطلب خدمة من الموقع."
   },
+  "siteGuide": {
+    "title": "دليل الموقع",
+    "skip": "تخطي",
+    "enableSound": "تفعيل الصوت"
+  },
   "home": {
     "categories": {
       "eyebrow": "مجالاتنا",

@@ -108,6 +108,11 @@
     "title": "Comment fonctionne JIMI Industrie ?",
     "subtitle": "Une courte vidéo pour comprendre comment acheter, vendre ou demander un service sur le site."
   },
+  "siteGuide": {
+    "title": "Guide du site",
+    "skip": "Passer",
+    "enableSound": "Activer le son"
+  },
   "home": {
     "categories": {
       "eyebrow": "Nos domaines",

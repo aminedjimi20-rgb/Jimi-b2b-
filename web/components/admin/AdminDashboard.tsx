@@ -30,6 +30,7 @@ import type { BusinessInfo } from "@/lib/businessInfoStore";
 import type { ContactNote } from "@/lib/contactNotesStore";
 import type { PartnerLogo } from "@/lib/partnerLogosStore";
 import type { HomeVideo } from "@/lib/homeVideoStore";
+import type { HomeGuideVideos } from "@/lib/homeGuideVideoStore";
 import type { WantedListing } from "@/lib/wantedListingsStore";
 import type { RealEstateListing } from "@/lib/realEstateStore";
 import {
@@ -144,6 +145,7 @@ export function AdminDashboard({
   initialWantedListings,
   initialRealEstate,
   initialHomeVideo,
+  initialHomeGuideVideos,
   usingDefaultPassword,
 }: {
   initialLeads: Lead[];
@@ -162,6 +164,7 @@ export function AdminDashboard({
   initialWantedListings: WantedListing[];
   initialRealEstate: RealEstateListing[];
   initialHomeVideo: HomeVideo;
+  initialHomeGuideVideos: HomeGuideVideos;
   usingDefaultPassword: boolean;
 }) {
   // Jamais lu depuis window.location.search au premier rendu : `window` est
@@ -295,6 +298,7 @@ export function AdminDashboard({
           initialBusinessInfo={initialBusinessInfo}
           initialPartnerLogos={initialPartnerLogos}
           initialHomeVideo={initialHomeVideo}
+          initialHomeGuideVideos={initialHomeGuideVideos}
         />
       )}
     </div>
