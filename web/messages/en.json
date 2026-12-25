@@ -108,6 +108,10 @@
     "title": "How does JIMI Industrie work?",
     "subtitle": "A short video explaining how to buy, sell, or request a service on the site."
   },
+  "siteGuide": {
+    "title": "Site guide",
+    "enableSound": "Enable sound"
+  },
   "home": {
     "categories": {
       "eyebrow": "What we do",

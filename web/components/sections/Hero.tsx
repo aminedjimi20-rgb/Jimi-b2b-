@@ -1,12 +1,17 @@
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { buildWhatsAppLink } from "@/config/site.config";
+import { HomeGuideVideo } from "@/components/HomeGuideVideo";
+import { getHomeGuideVideos, type HomeGuideLocale } from "@/lib/homeGuideVideoStore";
 import { ShoppingCart, MessageCircle, ShieldCheck, Tag, PackageSearch, FileText, Megaphone } from "lucide-react";
 
 export async function Hero() {
   const t = await getTranslations();
   const waLink = buildWhatsAppLink(t("whatsappMessages.generalContact"));
+  const locale = (await getLocale()) as HomeGuideLocale;
+  const guideVideos = await getHomeGuideVideos();
+  const guideVideoUrl = guideVideos[locale] ?? null;
 
   return (
     <section className="relative overflow-hidden bg-[var(--color-ink)] text-white">
@@ -104,6 +109,8 @@ export async function Hero() {
               </div>
             ))}
           </div>
+
+          <HomeGuideVideo videoUrl={guideVideoUrl} />
         </div>
       </Container>
     </section>

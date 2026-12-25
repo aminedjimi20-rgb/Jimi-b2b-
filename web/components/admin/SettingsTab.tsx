@@ -3,10 +3,12 @@ import { ServiceVideosSettings } from "./ServiceVideosSettings";
 import { BusinessInfoSettings } from "./BusinessInfoSettings";
 import { PartnerLogosSettings } from "./PartnerLogosSettings";
 import { HomeVideoSettings } from "./HomeVideoSettings";
+import { HomeGuideVideoSettings } from "./HomeGuideVideoSettings";
 import type { ServiceVideos } from "@/lib/serviceVideos";
 import type { BusinessInfo } from "@/lib/businessInfoStore";
 import type { PartnerLogo } from "@/lib/partnerLogosStore";
 import type { HomeVideo } from "@/lib/homeVideoStore";
+import type { HomeGuideVideos } from "@/lib/homeGuideVideoStore";
 import { AlertTriangle, Settings2 } from "lucide-react";
 
 export function SettingsTab({
@@ -15,12 +17,14 @@ export function SettingsTab({
   initialBusinessInfo,
   initialPartnerLogos,
   initialHomeVideo,
+  initialHomeGuideVideos,
 }: {
   usingDefaultPassword: boolean;
   initialServiceVideos: ServiceVideos;
   initialBusinessInfo: BusinessInfo;
   initialPartnerLogos: PartnerLogo[];
   initialHomeVideo: HomeVideo;
+  initialHomeGuideVideos: HomeGuideVideos;
 }) {
   const defaultPwd = usingDefaultPassword;
 
@@ -71,6 +75,8 @@ export function SettingsTab({
           ))}
         </dl>
       </div>
+
+      <HomeGuideVideoSettings initialVideos={initialHomeGuideVideos} />
 
       <HomeVideoSettings initialHomeVideo={initialHomeVideo} />
 
