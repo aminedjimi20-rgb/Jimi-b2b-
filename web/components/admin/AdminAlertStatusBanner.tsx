@@ -61,7 +61,7 @@ export function AdminAlertStatusBanner() {
     }
   }
 
-  const recentFailures = attempts.filter((a) => !a.success);
+  const recentFailures = attempts.filter((a) => !a.success || a.deliveryStatus === "failed");
 
   return (
     <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800">
@@ -142,7 +142,7 @@ export function AdminAlertStatusBanner() {
               {a.skipped ? (
                 <span className="text-amber-700">non tentée (config absente)</span>
               ) : a.success ? (
-                <span className="text-emerald-700">envoyée (wamid {a.metaMessageId})</span>
+                <span className="text-emerald-700">acceptée par Meta (wamid {a.metaMessageId})</span>
               ) : (
                 <span className="text-red-700">
                   échec{a.httpStatus ? ` HTTP ${a.httpStatus}` : ""}
@@ -153,6 +153,28 @@ export function AdminAlertStatusBanner() {
                 <>
                   <br />
                   <span className="whitespace-pre-line text-slate-600">{a.errorMessage}</span>
+                </>
+              )}
+              {a.success && (
+                <>
+                  <br />
+                  {a.deliveryStatus === "failed" ? (
+                    <span className="font-semibold text-red-700">
+                      ⚠ Échec de livraison confirmé par Meta (asynchrone)
+                      {a.deliveryErrorCode ? ` — code ${a.deliveryErrorCode}` : ""}
+                      {a.deliveryErrorMessage ? ` : ${a.deliveryErrorMessage}` : ""}
+                    </span>
+                  ) : a.deliveryStatus === "read" ? (
+                    <span className="text-emerald-700">✓✓ lue sur le téléphone</span>
+                  ) : a.deliveryStatus === "delivered" ? (
+                    <span className="text-emerald-700">✓✓ livrée sur le téléphone</span>
+                  ) : a.deliveryStatus === "sent" ? (
+                    <span className="text-slate-500">✓ envoyée au réseau WhatsApp — livraison non confirmée</span>
+                  ) : (
+                    <span className="text-amber-700">
+                      en attente de confirmation de livraison par Meta…
+                    </span>
+                  )}
                 </>
               )}
             </li>
