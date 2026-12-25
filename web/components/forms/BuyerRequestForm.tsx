@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useLeadForm } from "./useLeadForm";
 import { FieldWrapper, TextInput, TextArea, Select } from "./fields";
 import { SuccessMessage, ErrorMessage, HoneypotField } from "./FormStatusMessages";
 import { WhatsAppAlternative } from "./WhatsAppAlternative";
+import { PhotoUploader, VideoUploader } from "./MediaUploader";
 import { Button } from "@/components/ui/Button";
 import { wilayas } from "@/lib/wilayas";
 import { Send } from "lucide-react";
@@ -12,6 +14,8 @@ import { Send } from "lucide-react";
 export function BuyerRequestForm() {
   const t = useTranslations();
   const { status, submit } = useLeadForm("buy");
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
 
   if (status === "success") {
     return (
@@ -83,6 +87,14 @@ export function BuyerRequestForm() {
         </div>
         <FieldWrapper label={t("forms.fields.specificNeed")} className="mt-4">
           <TextArea name="specificNeed" placeholder={t("forms.placeholders.specificNeed")} rows={3} />
+        </FieldWrapper>
+        <FieldWrapper label={t("forms.fields.photos")} className="mt-4">
+          <PhotoUploader value={photos} onChange={setPhotos} />
+          <input type="hidden" name="photos" value={JSON.stringify(photos)} />
+        </FieldWrapper>
+        <FieldWrapper label={t("forms.fields.videoUpload")} className="mt-4">
+          <VideoUploader value={videoUrl} onChange={setVideoUrl} />
+          <input type="hidden" name="videoUrl" value={videoUrl ?? ""} />
         </FieldWrapper>
       </div>
 

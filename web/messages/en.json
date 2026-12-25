@@ -820,7 +820,19 @@
     "offerMessagePlaceholder": "Condition, price, your location...",
     "offerSubmit": "Send my details",
     "offerSuccessTitle": "Thanks, your message was sent",
-    "offerSuccessMessage": "We're checking your offer and will get back to you shortly."
+    "offerSuccessMessage": "We're checking your offer and will get back to you shortly.",
+    "allCategories": "All searches",
+    "searchPlaceholder": "Title, description...",
+    "viewGrid": "Grid",
+    "viewList": "List",
+    "noSearchResults": "No search matches your query.",
+    "categories": {
+      "machine": "Machines",
+      "piece": "Parts",
+      "moule": "Molds",
+      "immobilier": "Real estate",
+      "autre": "Other"
+    }
   },
   "search": {
     "eyebrow": "Search",
@@ -1176,6 +1188,7 @@
       "availability": "Availability",
       "photos": "Photos",
       "video": "Video link (YouTube, Drive, etc.)",
+      "videoUpload": "Video (optional)",
       "serviceType": "Service needed"
     },
     "placeholders": {

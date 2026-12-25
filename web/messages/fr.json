@@ -820,7 +820,19 @@
     "offerMessagePlaceholder": "Précisez l'état, le prix, votre localisation...",
     "offerSubmit": "Envoyer mes coordonnées",
     "offerSuccessTitle": "Merci, votre message a bien été envoyé",
-    "offerSuccessMessage": "Nous vérifions votre proposition et vous recontactons rapidement."
+    "offerSuccessMessage": "Nous vérifions votre proposition et vous recontactons rapidement.",
+    "allCategories": "Toutes les recherches",
+    "searchPlaceholder": "Titre, description...",
+    "viewGrid": "Grille",
+    "viewList": "Liste",
+    "noSearchResults": "Aucune recherche ne correspond à votre recherche.",
+    "categories": {
+      "machine": "Machines",
+      "piece": "Pièces",
+      "moule": "Moules",
+      "immobilier": "Immobilier",
+      "autre": "Autre"
+    }
   },
   "search": {
     "eyebrow": "Recherche",
@@ -1176,6 +1188,7 @@
       "availability": "Disponibilité",
       "photos": "Photos",
       "video": "Lien vidéo (YouTube, Drive, etc.)",
+      "videoUpload": "Vidéo (optionnel)",
       "serviceType": "Service recherché"
     },
     "placeholders": {

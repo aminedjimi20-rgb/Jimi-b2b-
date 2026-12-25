@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useLeadForm } from "./useLeadForm";
 import { FieldWrapper, TextInput, TextArea } from "./fields";
 import { SuccessMessage, ErrorMessage, HoneypotField } from "./FormStatusMessages";
+import { PhotoUploader, VideoUploader } from "./MediaUploader";
 import { Button } from "@/components/ui/Button";
 import { Send } from "lucide-react";
 
@@ -12,6 +13,8 @@ export function OfferForm({ wantedListingId, wantedTitle }: { wantedListingId: s
   const t = useTranslations();
   const { status, submit } = useLeadForm("offer");
   const [open, setOpen] = useState(false);
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
 
   if (status === "success") {
     return (
@@ -41,6 +44,14 @@ export function OfferForm({ wantedListingId, wantedTitle }: { wantedListingId: s
       </FieldWrapper>
       <FieldWrapper label={t("forms.fields.message")}>
         <TextArea name="message" rows={3} placeholder={t("wanted.offerMessagePlaceholder")} />
+      </FieldWrapper>
+      <FieldWrapper label={t("forms.fields.photos")}>
+        <PhotoUploader value={photos} onChange={setPhotos} />
+        <input type="hidden" name="photos" value={JSON.stringify(photos)} />
+      </FieldWrapper>
+      <FieldWrapper label={t("forms.fields.videoUpload")}>
+        <VideoUploader value={videoUrl} onChange={setVideoUrl} />
+        <input type="hidden" name="videoUrl" value={videoUrl ?? ""} />
       </FieldWrapper>
 
       {status === "error" && <ErrorMessage message={t("forms.errors.generic")} />}

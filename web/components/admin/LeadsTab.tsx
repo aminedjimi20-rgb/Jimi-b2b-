@@ -125,6 +125,8 @@ function buildWantedListingFromBuyLead(lead: Lead) {
     description: details.join(" · ") || "Détails à préciser — contactez-nous.",
     wilaya: d.wilaya || undefined,
     status: "published" as const,
+    photos: parsePhotos(d.photos),
+    videoUrl: d.videoUrl || undefined,
   };
 }
 
@@ -384,7 +386,7 @@ export function LeadsTab({
 
               <div className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
                 {Object.entries(lead.data)
-                  .filter(([key]) => key !== "photos")
+                  .filter(([key]) => key !== "photos" && key !== "videoUrl")
                   .map(([key, value]) => (
                     <div key={key} className="flex gap-1.5">
                       <span className="shrink-0 font-medium text-[var(--color-text-muted)]">{key}:</span>
@@ -406,6 +408,17 @@ export function LeadsTab({
                     </a>
                   ))}
                 </div>
+              )}
+
+              {lead.data.videoUrl && (
+                <a
+                  href={lead.data.videoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-block text-xs font-semibold text-[var(--color-accent)] hover:underline"
+                >
+                  Voir la vidéo jointe →
+                </a>
               )}
 
               {(lead.data.phone || lead.data.email) && (
